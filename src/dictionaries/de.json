@@ -1,0 +1,560 @@
+{
+  "server-component": {
+    "welcome": "Willkommen"
+  },
+  "counter": {
+    "increment": "Zuwachs",
+    "decrement": "Dekrementieren"
+  },
+  "adminMenu": {
+    "dashboard": "Dashboard",
+    "categories": "Kategorien",
+    "subCategory": {
+      "categoryList": "Kategorie Liste",
+      "categoryCreate": "Kategorie erstellen"
+    },
+    "brands": "Marken",
+    "subBrands": {
+      "brandsList": "Liste der Marken",
+      "createBrands": "Marken erstellen"
+    },
+    "products": "Produkte",
+    "subProducts": {
+      "productList": "Produktliste",
+      "createProduct": "Produkt erstellen"
+    },
+    "orders": "Bestellungen",
+    "subOrders": {
+      "ordersList": "Liste der Aufträge",
+      "createOrders": "Aufträge erstellen",
+      "commisionList": "Kommissionsliste",
+      "shippingRules": "Versandregeln"
+    },
+    "coupons": "Coupons",
+    "subCoupons": {
+      "couponsList": "Coupons Liste",
+      "createCoupon": "Coupon erstellen",
+      "couponHistory": "Coupon-Historie"
+    },
+    "users": "Benutzer",
+    "subUsers": {
+      "usersList": "Benutzerliste",
+      "createUser": "Benutzer erstellen",
+      "salesPersonList": "Liste der Vertriebsmitarbeiter"
+    },
+    "roles": "Rollen",
+    "subRoles": {
+      "roleList": "Rollenliste",
+      "createRole": "Rolle erstellen"
+    },
+    "others": "Andere",
+    "subOthers": {
+      "notifications": "Benachrichtigungen",
+      "productsNotifications": "Produktbenachrichtigungen"
+    },
+    "logout": "Abmelden",
+    "ProductRequests": "Produktanfragen",
+    "Inventory": "Inventar"
+  },
+  "adminPannelHeadings": {
+    "categories": {
+      "new": {
+        "title": "Neue Kategorie erstellen",
+        "subtitle": "Willkommen bei Admin Create new Category Seite"
+      },
+      "update": {
+        "title": "Kategorie aktualisieren",
+        "subtitle": "Willkommen auf der Seite Admin update Kategorie"
+      }
+    },
+    "brands": {
+      "new": {
+        "title": "Neue Marke erstellen",
+        "subtitle": "Willkommen bei Admin Create new brand page"
+      },
+      "update": {
+        "title": "Marke aktualisieren",
+        "subtitle": "Willkommen bei Admin update Brand Page"
+      }
+    },
+    "products": {
+      "new": {
+        "title": "Neues Produkt erstellen",
+        "subtitle": "Willkommen auf der Admin-Seite Neues Produkt erstellen"
+      },
+      "update": {
+        "title": "Produkt aktualisieren",
+        "subtitle": "Willkommen bei Admin update Produktseite"
+      }
+    },
+    "orders": {
+      "new": {
+        "title": "Neuen Auftrag erstellen",
+        "subtitle": "Willkommen bei Admin Create new order page"
+      },
+      "update": {
+        "title": "Bestellung aktualisieren",
+        "subtitle": "Willkommen auf der Seite Admin update Order"
+      }
+    },
+    "coupons": {
+      "new": {
+        "title": "Neuen Coupon erstellen",
+        "subtitle": "Willkommen auf der Seite Admin Create new Coupon"
+      },
+      "update": {
+        "title": "Coupon aktualisieren",
+        "subtitle": "Willkommen auf der Admin Update Coupon Seite"
+      }
+    },
+    "users": {
+      "new": {
+        "title": "Neuen Benutzer anlegen",
+        "subtitle": "Willkommen bei Admin Create new user page"
+      },
+      "update": {
+        "title": "Benutzer aktualisieren",
+        "subtitle": "Willkommen bei Admin update user page"
+      }
+    },
+    "roles": {
+      "new": {
+        "title": "Neue Rolle erstellen",
+        "subtitle": "Willkommen auf der Seite Admin Neue Rolle erstellen"
+      },
+      "update": {
+        "title": "Rolle aktualisieren",
+        "subtitle": "Willkommen auf der Seite Admin update Role"
+      },
+      "permissions": {
+        "title": "Rollenberechtigungen festlegen",
+        "subtitle": "Willkommen auf der Seite für die Aktualisierung der Admin-Rollenberechtigung."
+      }
+    }
+  },
+  "common": {
+    "Required": "Erforderlich",
+    "404Title": "Leider konnten wir diese Seite nicht finden.",
+    "404SubTitle": "Aber keine Sorge, auf unserer Homepage finden Sie noch viele andere Dinge.",
+    "backToHome": "Zurück zur Startseite",
+    "topHeader": {
+      "heading1": "Brauchen Sie Hilfe? Rufen Sie uns an oder schicken Sie uns eine E-Mail an:",
+      "logIn": "Anmeldung",
+      "signUp": "Registrierung",
+      "cardDropdown": {
+        "noItem": "Noch kein Artikel hinzugefügt",
+        "subtotal": "Zwischensumme:",
+        "viewCart": "Warenkorb ansehen"
+      }
+    },
+    "monthName": {
+      "January": "Januar",
+      "February": "Februar",
+      "March": "März",
+      "April": "April",
+      "May": "Mai",
+      "June": "Juni",
+      "July": "Juli",
+      "August": "August",
+      "September": "September",
+      "October": "Oktober",
+      "November": "November",
+      "Dezember": "December"
+    },
+    "onSale": "ON SALE!",
+    "addedToCardUpdateQty": "In den Warenkorb gelegt! Menge an der Kasse aktualisieren.",
+    "itemInCartoon": "ist Gegenstand in der Karikatur",
+    "pricePerCartoon": "ist der Preis pro Cartoon und",
+    "quantityOrdered": "ist die bestellte Menge.",
+    "userDashboard": {
+      "DASHBOARD": "DASHBOARD",
+      "ORDERS": "ORDERS",
+      "ADDRESSES": "ADRESSEN",
+      "ACCOUNT_DETAILS": "KONTO_DETAILS",
+      "PRODUCT_REQUEST": "PRODUKT ANFORDERN"
+    },
+    "cookiePopup": {
+      "heading": "Cookie-Zustimmung verwalten",
+      "body": "Um Ihnen ein optimales Erlebnis zu bieten, verwenden wir Technologien wie Cookies, um Geräteinformationen zu speichern und/oder darauf zuzugreifen. Wenn Sie diesen Technologien zustimmen, können wir Daten wie das Surfverhalten oder eindeutige IDs auf dieser Website verarbeiten. Wenn Sie Ihre Zustimmung nicht erteilen oder widerrufen, kann dies bestimmte Funktionen beeinträchtigen.",
+      "acceptCookie": "Cookie-Richtlinie",
+      "Impressum": "Impressum"
+    },
+    "productDetails": {
+      "Cent": "Pfand",
+      "expiryDate": "Verfallsdatum",
+      "InStock": "Vorrätig",
+      "OutOfStock": "Nicht auf Lager",
+      "Category": "Kategorie:",
+      "OtherCategory": "Andere Kategorie",
+      "EANNumber": "EAN-Nummer:",
+      "AboutThisItem": "Über diesen Artikel:",
+      "productNotFound": "Produkt nicht gefunden",
+      "backToShop": "zurück Zum Shop"
+    },
+    "yourComment": "Ihr Kommentar",
+    "yourCommentPlaceHolder": "Bitte schreiben Sie Ihren Kommentar....",
+    "orderAgainMessage": "Alle Produkte werden entweder zum bestehenden Warenkorb hinzugefügt oder durch diese Produkte ersetzt.",
+    "orderAgainHeading": "Neu bestellen",
+    "AppendToCart": "An den Warenkorb anhängen",
+    "ReplaceProductToCart": "Produkt in den Warenkorb legen",
+    "AcceptCookiePolicy": "Cookie-Richtlinie akzeptieren",
+    "cancel": "Abbrechen",
+    "ok": "ok",
+    "GoToCheckout": "Zur Kasse gehen",
+    "shoppingCart": "Einkaufswagen",
+    "totalPrice": "Gesamtpreis:",
+    "totalItems": "Artikel insgesamt:",
+    "popUpMsg": "In Ihrer E-Mail finden Sie den Link zum Zurücksetzen des Passworts.",
+    "selectAddress": "Wählen Sie eine gespeicherte Adresse",
+    "Coupon": "Coupon",
+    "EnterCoupon": "Geben Sie Ihren Gutscheincode ein",
+    "Apply": "Einreichen",
+    "SubTotal": "Zwischensumme:",
+    "TotalQuantity": "Gesamtmenge:",
+    "shippingFee": "Versandkosten",
+    "couponDiscount:": "Coupon-Rabatt:",
+    "grandTotal": "Gesamtbetrag:",
+    "close": "schließen",
+    "okay": "OK",
+    "YouHave": "Sie haben",
+    "itemsInYourCart": "Artikel in Ihrem Warenkorb",
+    "Checkout": "Kasse",
+    "Invoice": "Einzelheiten",
+    "title": "Details zur Bestellung",
+    "wait": "Warte...",
+    "next": "nächste >",
+    "previous": "< vorherige",
+    "showing": "anzeigen",
+    "results": "Ergebnisse",
+    "of": "von",
+    "clickHere": "Klicken Sie hier",
+    "tax": "mwst.",
+    "inPercentage": "Prozentualer Anteil",
+    "cardDisplay": "Anmelden, um Preise zu sehen",
+    "addCard": "Zum Warenkorb hinzufügen",
+    "stock": "Vorrätig",
+    "outStock": "Nicht auf Lager",
+    "Notifyme": "Benachrichtigen Sie mich",
+    "navbar": {
+      "home": "Startseite",
+      "shop": "Shop",
+      "contact": "Kontakt",
+      "about": "Über",
+      "dropdown": {
+        "dashboard": "Dashboard",
+        "new": "Neu",
+        "settings": "Einstellungen",
+        "earnings": "Ergebnis",
+        "resetPassword": "Passwort zurücksetzen",
+        "signOut": "Abmelden"
+      }
+    },
+    "slider": {
+      "exculsiveOffer": "Exculsive Angebot",
+      "weSupply": "Wir liefern amerikanische Produkte von hoher Qualität.",
+      "description": "Willkommen in einer Welt, in der Effizienz auf Innovation trifft und Transaktionen vereinfacht werden. Unsere Plattform wurde entwickelt, um Ihr Unternehmen zu stärken, Sie mit einem Netzwerk vertrauenswürdiger Partner zu verbinden und Ihre Beschaffungsprozesse zu rationalisieren.",
+      "buyNow": "Jetzt kaufen",
+      "getUpdates": "Updates erhalten"
+    },
+    "NewsletterSelection": {
+      "heading": "Abonnieren Sie unseren Newsletter, um weitere Informationen zu erhalten.",
+      "subHeading": "Melden Sie sich jetzt für unser E-Mail-Abonnement an, um aktuelle Informationen zu Sonderangeboten und Gutscheinen zu erhalten.",
+      "Subscribe": "Abonnieren",
+      "enterYour": "Ihre E-Mail eingeben"
+    },
+    "footer": {
+      "companyDescription": "Elevating Business, Uniting Europe - Ihr Tor zum nahtlosen Handel auf einem Kontinent der Möglichkeiten!",
+      "followUs": "Folgen Sie uns auf:",
+      "facebookPage": "Facebook-Seite",
+      "discordCommunity": "Discord-Gemeinschaft",
+      "twitterPage": "Twitter-Seite",
+      "gitHubAccount": "GitHub-Konto",
+      "dribbbleAccount": "Dribbble-Konto",
+      "Support": "Kategorie",
+      "Home": "Startseite",
+      "FAQ": "FAQ",
+      "Account": "Konto",
+      "News": "Nachrichten",
+      "orderTracking": "Auftragsverfolgung",
+      "services": "Dienstleistungen",
+      "snacksChips": "Snacks & Chips",
+      "candiesGums": "Bonbons und Kaugummis",
+      "chocolates": "Pralinen",
+      "drinks": "Getränke",
+      "contact": "Kontakt",
+      "newProductsUpdate": "Neue Produkte Update",
+      "contactUs:": "Kontaktieren Sie uns unter:",
+      "privacyPolicy": "Datenschutzbestimmungen",
+      "termsConditions": "Bedingungen und Konditionen 2023",
+      "allRights": "Bazaarb2b | Alle Rechte vorbehalten | "
+    }
+  },
+  "loginPage": {
+    "Login": "Einloggen",
+    "heading": "Bitte geben Sie Ihre Anmeldedaten ein",
+    "Username": "Benutzername",
+    "userPlaceHolder": "Ihren Benutzernamen eingeben",
+    "Password": "Passwort",
+    "passwordPlaceHolder": "Ihr Passwort eingeben",
+    "LogIn": "Einloggen",
+    "dontHaveAccount": "Sie haben noch kein Konto?",
+    "forgotPassword": "Passwort vergessen",
+    "signUp": "Anmeldung",
+    "dontRememberYourPassword": "Sie wissen Ihr Passwort nicht mehr"
+  },
+  "registrationPage": {
+    "RegistrationForm": "Anmeldeformular",
+    "FirstName": "Vorname",
+    "fNamePlaceHolder": "Vornamen des Benutzers eingeben",
+    "LastName": "Nachname",
+    "lNamePlaceHolder": "Nachname des Benutzers eingeben",
+    "Email": "E-Mail",
+    "EPlaceHolder": "Benutzer-E-Mail eingeben",
+    "PhoneNumber": "Rufnummer",
+    "PhonePlaceHolder": "Rufnummer des Benutzers eingeben",
+    "BusinessInfo": "Geschäftliche Infos",
+    "VATID": "VAT-ID",
+    "BusinessNameField": "Name des Unternehmens",
+    "BusinessRegistrationNumber": "Registrierungsnummer des Unternehmens",
+    "BusinessRegistrationCertificate": "Bescheinigung über die Gewerbeanmeldung",
+    "RegisterUser": "Benutzer registrieren",
+    "alreadyHave": "Sie haben bereits ein Konto?",
+    "Home": "Startseite",
+    "goTo": "Zur Anmeldung gehen",
+    "toastMessage": "Vielen Dank, dass Sie sich bei bazaarb2b registriert haben. Wir werden Ihr Konto überprüfen und dann genehmigen. Nach der Genehmigung erhalten Sie eine E-Mail mit weiteren Details.",
+    "DontHaveAnAccount": "Sie haben bereits ein Konto",
+    "Login": "Einloggen",
+    "forgotPassword": "Passwort vergessen",
+    "dontRememberYourPassword": "Sie wissen Ihr Passwort nicht mehr"
+  },
+  "myAccount": {
+    "hello": "Hallo",
+    "body1": "Herzlich willkommen!",
+    "body2": "Über Ihr Konto-Dashboard können Sie Ihr Profil aktualisieren, Ihre letzten Bestellungen einsehen und Ihre Versand- und Rechnungsadressen verwalten.",
+    "RecentOrder": "Aktuelle Bestellung",
+    "ShippingBillingAddress": "Versand- und Rechnungsadressen"
+  },
+  "orderPage": {
+    "order": "Bestellung",
+    "date": "Datum",
+    "status": "Status",
+    "total": "Insgesamt",
+    "actions": "Aktionen",
+    "time": "Zeit",
+    "view": "Siehe",
+    "for": "für",
+    "items": "Artikel",
+    "popupHead": "Die folgenden Produkte sind nicht auf Lager",
+    "message": "Möchten Sie die Bestellung ohne diese Produkte bearbeiten, bitte bestätigen?",
+    "outOfStockMessage": "Alle Produkte in Ihrem Warenkorb sind derzeit nicht auf Lager. Bitte entfernen Sie diese Artikel aus Ihrem Warenkorb oder wählen Sie verfügbare Produkte aus.",
+    "yes": "Ja",
+    "no": "Nein",
+    "orderRequest": "Bestellung anfragen",
+    "orderRequestPlaced": "Vielen Dank für Ihre Bestellung, wir werden Ihre Bestellung überprüfen und Sie werden eine weitere Bestätigung per E-Mail erhalten.",
+    "redirectInfo": "Automatische Weiterleitung zur Shop-Seite in 5 Sekunden.",
+    "orderSummary": "Zusammenfassung Ihrer Bestellung",
+    "orderBucket": "Ihr Auftragseimer",
+    "noAddressFound": "Keine Adresse gefunden.",
+    "pleaseAddShippingAddressfirst": "Bitte fügen Sie zuerst eine Lieferadresse hinzu.",
+    "pleaseChooseDeliveryAddress": "Bitte wählen Sie eine Lieferadresse.",
+    "youNeedToCreateOrEditAddressPlease": "Sie müssen eine Adresse erstellen oder bearbeiten, bevor Sie fortfahren können.",
+    "Details": {
+      "image": "Bild",
+      "placedOn": "wurde auf",
+      "currently": "und ist derzeit",
+      "details": "DETAILS BESTELLEN",
+      "product": "Produkt",
+      "total": " Insgesamt",
+      "Subtotal": "Zwischensumme",
+      "Discount": "Rabatt",
+      "PaymentMethod": "Zahlungsmethode",
+      "OrderAgain": "Neu bestellen",
+      "BillingAddress": "RECHNUNGSADRESSE",
+      "ShippingAddress": "LIEFERADRESSE",
+      "OtherAddress": "ANDERE ADRESSE"
+    }
+  },
+  "addressPage": {
+    "mainHead": "Die folgenden Adressen werden standardmäßig auf der Kassenseite verwendet.",
+    "Edit": "Bearbeiten",
+    "add": "Hinzufügen",
+    "default": "Standardadresse",
+    "notStatement": "Sie haben diese Art von Adresse noch nicht eingerichtet.",
+    "form": {
+      "Firstname": " Vornamen",
+      "Lastname": "Nachname",
+      "companyName": "Name des Unternehmens (optional)",
+      "country": "Land/Region",
+      "countrySelect": "Wählen Sie ein Land/eine Region...",
+      "Streetaddress": "Straße und Hausnummer",
+      "line1": "Hausnummer und Straßenname",
+      "line2": "Wohnung, Appartement, Einheit, usw. (fakultativ)",
+      "Postcode": " Postleitzahl/ZIP",
+      "Town": "Stadt/Stadt",
+      "state": "Staat/Land (fakultativ)",
+      "mark": "Als Standard markieren",
+      "SaveAddress": "Adresse speichern"
+    }
+  },
+  "accountDetails": {
+    "Firstname": "Vornamen",
+    "Lastname": "Nachname",
+    "Displayname": "Name anzeigen",
+    "text": "So wird Ihr Name im Kontobereich und in den Bewertungen angezeigt.",
+    "Emailaddress": "E-Mail Adresse",
+    "Passwordchange": "Passwort ändern",
+    "passwordInfo": "(leer lassen, um es unverändert zu lassen)",
+    "Current": "Aktuelles Passwort",
+    "password": "Neues Passwort",
+    "Confirm": "Bestätigen Sie das neue Passwort",
+    "vat": "UMSATZSTEUER-ID",
+    "Business": "Nummer der Gewerbeanmeldung",
+    "CurrentUpload": "Hochgeladene Gewerbeanmeldebescheinigung",
+    "button": "Änderungen speichern",
+    "preview": "Vorschau"
+  },
+  "landingPage": {
+    "popup": {
+      "heading1": "Wilkommen bei BazaarB2B.",
+      "heading2": " Ihr Online Shop für internationale Produkte aus aller Welt.",
+      "customer": "  Ich bin ein Privatkunde",
+      "owner": " Ich bin ein Geschäftskunde"
+    },
+    "categorySection": {
+      "ourCtaegory": "Unsere Kategorie",
+      "subHeading": "Verpassen Sie nicht die aktuellen Angebote bis Ende "
+    },
+    "WhyChooseUsSection": {
+      "heading": "Warum uns wählen?",
+      "sortPara": "Ganz gleich, ob Sie ein kleines Unternehmen oder ein Großkonzern sind, unsere Plattform passt sich an Ihre individuellen Bedürfnisse an. Genießen Sie eine personalisierte Erfahrung, die auf die spezifischen Anforderungen Ihrer Branche abgestimmt ist.",
+      "EffortlessTransactions": "Mühelose Transaktionen",
+      "EffortlessTransactionsDescription": "Navigieren Sie durch eine benutzerfreundliche Oberfläche, die die Komplexität von B2B-Transaktionen vereinfacht. Sparen Sie Zeit und Ressourcen und konzentrieren Sie sich auf das, was am wichtigsten ist - das Wachstum Ihres Unternehmens.",
+      "TrustedNetwork": "Vertrauenswürdiges Netzwerk",
+      "TrustedNetworkDescription": "Schließen Sie sich einer Gemeinschaft seriöser Unternehmen an und knüpfen Sie dauerhafte Partnerschaften. Unsere Plattform basiert auf Vertrauen, Zuverlässigkeit und dem Engagement, sinnvolle Verbindungen innerhalb Ihrer Branche zu fördern.",
+      "AdvancedAnalytics": "Erweiterte Analytik",
+      "AdvancedAnalyticsDescription": "Treffen Sie fundierte Entscheidungen mit unseren robusten Analysetools. Gewinnen Sie Einblicke in Ihr Einkaufsverhalten, verfolgen Sie Ihre Leistung und optimieren Sie Ihre Beschaffungsstrategie für maximale Effizienz.",
+      "SecureTransactions": "Sichere Transaktionen",
+      "SecureTransactionsDescription": "Ihre Datensicherheit ist unsere Priorität. Sie können sich darauf verlassen, dass Ihre Transaktionen mit modernsten Verschlüsselungs- und Authentifizierungsprotokollen geschützt sind.",
+      "readMore": "Mehr lesen"
+    },
+    "OurRecentUpdates": {
+      "heading": "Unsere jüngsten Updates",
+      "UnveilingTomorrow": {
+        "title": "Neue Produkte verfügbar",
+        "subtitle": "Das Morgen enthüllen: Entdecken Sie heute unsere neuesten B2B-Innovationen!"
+      },
+      "SavorSuccess": {
+        "title": "Ermäßigungen für Snacks",
+        "subtitle": "Genießen Sie den Erfolg: Unwiderstehliche B2B-Snack-Angebote warten auf Sie - verbessern Sie Ihre Pausen!"
+      },
+      "GlobalTriumphs": {
+        "title": "Internationale Erfrischungsgetränke",
+        "subtitle": "Globale Schlucke, lokale Triumphe: Stillen Sie Ihren B2B-Durst nach internationaler Erfrischung!"
+      }
+    },
+    "shoppingPage": {
+      "quantityErrorMessage": {
+        "min": "Die nächstmögliche Menge ist",
+        "max": "Die nächstmögliche Menge ist",
+        "customValue": "Die Menge ist nicht gültig, die nächstmögliche Menge ist"
+      },
+      "sidebar": {
+        "productOnSale": "Produkt zum Verkauf",
+        "ProductCategories": "Produkt-Kategorien",
+        "ExpiredDiscounted": "Abgelaufen/Rabattiert",
+        "NewProducts": "Neue Produkte"
+      },
+      "filterBar": {
+        "defaultSorting": "Standard-Sortierung",
+        "sortOffer": "Nach Angeboten sortieren",
+        "sortLatest": "Sortieren nach neuesten",
+        "sortHigh": "Sortierung nach Preis: niedrig bis hoch",
+        "sortLow": "Sortieren nach Preis: hoch bis niedrig",
+        "sortAvailability": "Nach Verfügbarkeit sortieren",
+        "showingResults": "Zeigt 1-15 von 50 Ergebnissen",
+        "Search": "Suche..."
+      }
+    },
+    "contactPage": {
+      "getTouch": "Kontakt aufnehmen",
+      "contactMe": " Wenn Sie Fragen oder Anmerkungen haben, können Sie mich gerne kontaktieren.",
+      "Schützenstraße": "Ludwig-Rinn-Str 47, 35398 Giessen",
+      "sendUs": "Senden Sie uns",
+      "contactForm": {
+        "yourName": "Ihr Name",
+        "enterName": "Geben Sie Ihren Namen ein",
+        "yourEmail": "  Deine E-Mail",
+        "enterEmail": "E-Mail eingeben",
+        "Phone": " Telefon",
+        "enterPhone": "Geben Sie Ihr Telefon ein",
+        "subject": " Thema",
+        "enterSubject": "Betreff eingeben",
+        "yourMessage": " Ihre Nachricht",
+        "sendMessage": " Nachricht senden"
+      }
+    }
+  },
+  "productRequest": {
+    "buttonText": "Produkt anfragen",
+    "modalTitle": "Produkt nicht gefunden? Jetzt anfragen!",
+    "modalSubtitle": "Füllen Sie das Formular aus, um uns mitzuteilen, welches Produkt Sie benötigen. Unser Einkaufsteam kümmert sich darum.",
+    "productInfoSection": "Produktinformationen",
+    "companyInfoSection": "Unternehmensangaben",
+    "additionalSection": "Zusätzliche Details & Anhänge",
+    "legalSection": "Rechtliches & Abonnements",
+    "fields": {
+      "productName": "Produktname",
+      "preferredBrand": "Bevorzugte Marke",
+      "category": "Produktkategorie",
+      "quantity": "Benötigte Menge",
+      "unit": "Einheit",
+      "targetPrice": "Zielpreis",
+      "currency": "Währung",
+      "requiredByDate": "Benötigt bis Datum",
+      "companyName": "Firmenname",
+      "contactName": "Ansprechpartner Name",
+      "email": "E-Mail-Adresse",
+      "whatsapp": "WhatsApp-Nummer",
+      "phone": "Telefonnummer",
+      "country": "Land",
+      "city": "Stadt",
+      "notes": "Zusätzliche Informationen / Anmerkungen",
+      "productImage": "Produktbild (Optional)",
+      "attachment": "Anhang (PDF/Bild, max 5MB)",
+      "newsletter": "Newsletter abonnieren für Produkt-Updates",
+      "privacyPolicy": "Ich akzeptiere die Datenschutzbestimmungen"
+    },
+    "units": {
+      "carton": "Karton",
+      "case": "Kiste",
+      "box": "Box",
+      "piece": "Stück",
+      "kg": "Kg",
+      "pallet": "Palette",
+      "pack": "Packung"
+    },
+    "placeholders": {
+      "productName": "z.B. Bio Kokoswasser 1L",
+      "preferredBrand": "z.B. Markenname",
+      "category": "z.B. Getränke",
+      "quantity": "z.B. 50",
+      "targetPrice": "z.B. 12,50",
+      "companyName": "z.B. Mustermann GmbH",
+      "contactName": "z.B. Max Mustermann",
+      "email": "z.B. max@beispiel.de",
+      "whatsapp": "z.B. +49 151 12345678",
+      "phone": "z.B. +49 30 123456",
+      "country": "Deutschland",
+      "city": "Berlin",
+      "notes": "Spezifikationen, Verpackungswünsche oder Hinweise angeben..."
+    },
+    "submitButton": "Produktanfrage absenden",
+    "submitting": "Wird gesendet...",
+    "successTitle": "Vielen Dank!",
+    "successMessage": "Ihre Produktanfrage wurde erfolgreich eingereicht. Unser Team wird sie prüfen und Sie in Kürze kontaktieren.",
+    "ctaHeading": "Suchen Sie etwas, das nicht im Katalog ist?",
+    "ctaText": "Wir beschaffen es für Ihr Unternehmen zu attraktiven B2B-Großhandelspreisen.",
+    "noProductsFoundTitle": "Keine Produkte gefunden",
+    "noProductsFoundDesc": "Suchen Sie ein bestimmtes Produkt? Fragen Sie es jetzt an und wir beschaffen es für Sie."
+  }
+}

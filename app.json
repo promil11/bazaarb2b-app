@@ -1,0 +1,67 @@
+{
+  "expo": {
+    "name": "BazaarB2B",
+    "slug": "bazaar-b2b",
+    "version": "1.3.1",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.BazaarB2B",
+      "googleServicesFile": "./credentials/GoogleService-Info.plist",
+      "infoPlist": {
+        "NSCameraUsageDescription": "We need access to your camera to scan barcodes",
+        "NSLocationWhenInUseUsageDescription": "We need your location to help you find nearby sellers and provide a better shopping experience.",
+        "NSPhotoLibraryUsageDescription": "We need access to your photo library to allow you to upload photos.",
+        "UIBackgroundModes": [
+          "fetch",
+          "remote-notification"
+        ]
+      }
+    },
+    "android": {
+      "package": "com.BazaarB2B",
+      "googleServicesFile": "./credentials/google-services.json",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.VIBRATE"
+      ]
+    },
+    "plugins": [
+      "@react-native-firebase/app",
+      [
+        "react-native-vision-camera",
+        {
+          "cameraPermissionText": "We need access to your camera to scan barcodes"
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#ffffff"
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "extraMavenRepos": [
+              "../../node_modules/@notifee/react-native/android/libs"
+            ]
+          }
+        }
+      ],
+      "@react-native-community/datetimepicker"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "a3cde195-6a22-43ad-b1a6-f37b995be800"
+      }
+    },
+    "owner": "bazaarapp"
+  }
+}

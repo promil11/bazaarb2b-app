@@ -1,0 +1,102 @@
+import { StyleSheet } from "react-native";
+
+const styles = StyleSheet.create({
+    container: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      backgroundColor: 'rgba(15, 23, 42, 0.65)',
+    },
+    popup: {
+      width: '88%',
+      backgroundColor: '#fff',
+      borderRadius: 24,
+      padding: 24,
+      alignItems: 'center',
+      shadowColor: '#0F172A',
+      shadowOffset: { width: 0, height: 12 },
+      shadowOpacity: 0.15,
+      shadowRadius: 24,
+      elevation: 8,
+    },
+    title: {
+      fontSize: 18,
+      fontWeight: '800',
+      color: '#1E293B',
+      marginBottom: 16,
+      fontFamily: 'SF Pro Text',
+      textAlign: 'center',
+    },
+    linkContainer: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      backgroundColor: '#F8FAFC',
+      borderWidth: 1,
+      borderColor: '#E2E8F0',
+      borderRadius: 12,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+      width: '100%',
+      marginBottom: 8,
+    },
+    linkText: {
+      color: '#475569',
+      fontSize: 14,
+      fontFamily: 'SF Pro Text',
+      flex: 1,
+      marginRight: 10,
+    },
+    copyIconBadge: {
+      padding: 6,
+      backgroundColor: '#F1F5F9',
+      borderRadius: 8,
+    },
+    buttonContainer: {
+      width: '100%',
+      marginTop: 8,
+      gap: 10,
+    },
+    whatsappButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      height: 48,
+      borderRadius: 12,
+      backgroundColor: '#25D366',
+    },
+    emailButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      height: 48,
+      borderRadius: 12,
+      backgroundColor: '#1E293B',
+    },
+    buttonText: {
+      fontWeight: '700',
+      fontSize: 14,
+      color: '#FFFFFF',
+      fontFamily: 'SF Pro Text',
+    },
+    buttonIcon: {
+      marginRight: 10,
+    },
+    cancelBtn: {
+      height: 48,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: '#E2E8F0',
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginTop: 4,
+    },
+    cancelBtnText: {
+      color: '#64748B',
+      fontWeight: '700',
+      fontSize: 14,
+      fontFamily: 'SF Pro Text',
+    },
+});
+
+export default styles;

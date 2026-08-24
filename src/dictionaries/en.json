@@ -1,0 +1,575 @@
+{
+  "server-component": {
+    "welcome": "Welcome"
+  },
+  "counter": {
+    "increment": "Increment",
+    "decrement": "Decrement"
+  },
+
+  "adminMenu": {
+    "dashboard": "Dashboard",
+    "categories": "Categories",
+    "subCategory": {
+      "categoryList": "Category List",
+      "categoryCreate": "Category Create"
+    },
+    "brands": "Brands",
+    "subBrands": {
+      "brandsList": "Brands List",
+      "createBrands": "Create Brands"
+    },
+    "products": "Products",
+    "subProducts": {
+      "productList": "Product List",
+      "createProduct": "Create Product"
+    },
+    "orders": "Orders",
+    "subOrders": {
+      "ordersList": "Orders List",
+      "createOrders": "Create Orders",
+      "commisionList": "Commision List",
+      "shippingRules": "Shipping Rules"
+    },
+    "coupons": "Coupons",
+    "subCoupons": {
+      "couponsList": "Coupons List",
+      "createCoupon": "Create Coupon",
+      "couponHistory": "Coupon History"
+    },
+    "users": "Users",
+    "subUsers": {
+      "usersList": "Users List",
+      "createUser": "Create User",
+      "salesPersonList": "Sales Person List"
+    },
+    "roles": "Roles",
+    "subRoles": {
+      "roleList": "Role List",
+      "createRole": "Create Role"
+    },
+    "others": "Others",
+    "subOthers": {
+      "notifications": "Notifications",
+      "productsNotifications": "Products Notifications"
+    },
+    "logout": "Logout"
+  },
+  "adminPannelHeadings": {
+    "categories": {
+      "new": {
+        "title": "Create New Category",
+        "subtitle": "Welcome to Admin Create new Category page"
+      },
+      "update": {
+        "title": "Update Category",
+        "subtitle": "Welcome to Admin update Category page"
+      }
+    },
+    "brands": {
+      "new": {
+        "title": "Create New Brand",
+        "subtitle": "Welcome to Admin Create new brand page"
+      },
+      "update": {
+        "title": "Update Brand",
+        "subtitle": "Welcome to Admin update Brand Page"
+      }
+    },
+    "products": {
+      "new": {
+        "title": "Create New product",
+        "subtitle": "Welcome to Admin Create new product page"
+      },
+      "update": {
+        "title": "Update Product",
+        "subtitle": "Welcome to Admin update Product page"
+      }
+    },
+    "orders": {
+      "new": {
+        "title": "Create New Order",
+        "subtitle": "Welcome to Admin Create new order page"
+      },
+      "update": {
+        "title": "Update Order",
+        "subtitle": "Welcome to Admin update Order page"
+      }
+    },
+    "coupons": {
+      "new": {
+        "title": "Create New Coupon",
+        "subtitle": "Welcome to Admin Create new Coupon page"
+      },
+      "update": {
+        "title": "Update Coupon",
+        "subtitle": "Welcome to Admin update coupon page"
+      }
+    },
+    "users": {
+      "new": {
+        "title": "Create New User",
+        "subtitle": "Welcome to Admin Create new user page"
+      },
+      "update": {
+        "title": "Update User",
+        "subtitle": "Welcome to Admin update user page"
+      }
+    },
+    "roles": {
+      "new": {
+        "title": "Create New Role",
+        "subtitle": "Welcome to Admin Create new role page"
+      },
+      "update": {
+        "title": "Update Role",
+        "subtitle": "Welcome to Admin update Role page"
+      },
+      "permissions": {
+        "title": "Set Role Permissions",
+        "subtitle": "Welcome to the admin role permission update page."
+      }
+    }
+  },
+  "common": {
+    "Required": "Required",
+    "404Title": "Sorry we couldn't find this page.",
+    "404SubTitle": "But dont worry, you can find plenty of other things on our homepage.",
+    "backToHome": "Back to homepage",
+    "topHeader": {
+      "heading1": "Need help? Call or email us at:",
+      "logIn": "Login",
+      "signUp": "Signup",
+
+      "cardDropdown": {
+        "noItem": "No item added yet",
+        "subtotal": "Subtotal:",
+        "viewCart": "View cart"
+      }
+    },
+    "monthName": {
+      "January": "January",
+      "February": "February",
+      "March": "March",
+      "April": "April",
+      "May": "May",
+      "June": "June",
+      "July": "July",
+      "August": "August",
+      "September": "September",
+      "October": "October",
+      "November": "November",
+      "December": "December"
+    },
+    "onSale": "ON SALE!",
+    "addedToCardUpdateQty": "Added to cart! Update quantity at checkout.",
+    "itemInCartoon": "is item in cartoon",
+    "pricePerCartoon": "is price per cartoon and",
+    "quantityOrdered": "is quantity ordered.",
+    "userDashboard": {
+      "DASHBOARD": "DASHBOARD",
+      "ORDERS": "ORDERS",
+      "ADDRESSES": "ADDRESSES",
+      "ACCOUNT_DETAILS": "ACCOUNT_DETAILS",
+      "PRODUCT_REQUEST": "REQUEST A PRODUCT"
+    },
+    "cookiePopup": {
+      "heading": "Manage Cookie Consent",
+      "body": "To provide you with an optimal experience, we use technologies such as cookies to store and/or access device information. If you consent to these technologies, we may process data such as browsing behavior or unique IDs on this site. If you do not give or withdraw your consent, this may affect certain functions.",
+      "acceptCookie": "Cookie Policy",
+      "Impressum": "Impressum"
+    },
+    "productDetails": {
+      "Cent": "Pfand",
+      "expiryDate": "Expiry Date",
+      "InStock": "In stock",
+      "OutOfStock": "Out of Stock",
+      "Category": " Category:",
+      "OtherCategory": "Other category",
+      "EANNumber": "EAN Number:",
+      "AboutThisItem": "About This Item:",
+      "productNotFound": "Product not found",
+      "backToShop": "Back to Shop"
+    },
+    "yourComment": "Your comment",
+    "yourCommentPlaceHolder": "Please write your comment....",
+    "orderAgainMessage": "All products will either be added to your existing cart or replaced with these products.",
+    "orderAgainHeading": "Order Again",
+    "AppendToCart": "Append To Cart",
+    "ReplaceProductToCart": "Replace Product To Cart",
+    "AcceptCookiePolicy": "Accept Cookie policy",
+    "cancel": "Cancel",
+    "ok": "ok",
+    "GoToCheckout": "Go To Checkout",
+    "shoppingCart": "Shopping Cart",
+    "totalPrice": "Total Price:",
+    "totalItems": "Total Items:",
+    "popUpMsg": "Check you email for the reset password page link.",
+    "selectAddress": "Select a saved Address",
+    "Coupon": "Coupon",
+    "EnterCoupon": "Enter your coupon code",
+    "Apply": "Apply",
+    "SubTotal": "Sub Total:",
+    "TotalQuantity": "Total Quantity:",
+    "shippingFee": "Shipping Fee",
+    "couponDiscount:": "Coupon discount:",
+    "grandTotal": "Grand Total:",
+    "close": "close",
+    "okay": "okay",
+    "YouHave": "You have",
+    "itemsInYourCart": "items in your cart",
+    "Checkout": "Checkout",
+    "Invoice": "Details",
+    "title": "Order Details",
+    "wait": "wait...",
+    "next": "next >",
+    "previous": "< previous",
+    "showing": "Showing",
+    "results": "results",
+    "of": "of",
+    "clickHere": "Click here",
+    "addCard": "Add to Cart",
+    "tax": "VAT",
+    "inPercentage": "In Percentage",
+    "cardDisplay": "Login to see prices",
+    "stock": "In stock",
+    "outStock": "Out of Stock",
+    "Notifyme": "Notify me",
+    "navbar": {
+      "home": "Home",
+      "shop": "Shop",
+      "contact": "Contact",
+      "role": "Role",
+      "updateNow": "Update Now",
+      "logout": "Log Out",
+      "about": "About",
+      "resetPassword": "RESET PASSWORD",
+      "checkout": "CHECKOUT",
+      "dropdown": {
+        "dashboard": "Dashboard",
+        "new": "New",
+        "settings": "Settings",
+        "earnings": "Earnings",
+        "resetPassword": "Reset Password",
+        "signOut": "Sign out"
+      }
+    },
+    "slider": {
+      "exculsiveOffer": "Exculsive Offer",
+      "weSupply": "We Supply High Quality American Products.",
+      "description": "Welcome to a world where efficiency meets innovation, and transactions are simplified. Our platform is designed to empower your business, connecting you with a network of trusted partners and streamlining your procurement processes.",
+      "buyNow": "Buy Now",
+      "getUpdates": "Get Updates"
+    },
+    "NewsletterSelection": {
+      "heading": "Subscribe our newsletter to get more update.",
+      "subHeading": "Join our email subscription now to get updates on promotions and coupons.",
+      "Subscribe": "Subscribe",
+      "enterYour": "Enter your email"
+    },
+    "footer": {
+      "companyDescription": "Elevating Business, Uniting Europe – Your Gateway to Seamless Commerce on a Continent of Opportunities!",
+      "followUs": "Follow us on:",
+      "facebookPage": "Facebook page",
+      "discordCommunity": "Discord community",
+      "twitterPage": "Twitter page",
+      "gitHubAccount": "GitHub account",
+      "dribbbleAccount": "Dribbble account",
+      "Support": "Category",
+      "Home": "Home",
+      "FAQ": "FAQ",
+      "Account": "Account",
+      "News": "News",
+      "orderTracking": "Order Tracking",
+      "services": "Services",
+      "snacksChips": "Snacks & Chips",
+      "candiesGums": "Candies & Gums",
+      "chocolates": "Chocolates",
+      "drinks": "Drinks",
+      "contact": "Contact",
+      "newProductsUpdate": "New Products Update",
+      "contactUs:": "Contact us at:",
+      "privacyPolicy": "Privacy Policy",
+      "termsConditions": "Terms & Conditions 2023",
+      "allRights": " Bazaarb2b | All Rights Reserved | "
+    }
+  },
+  "loginPage": {
+    "Login": "Login",
+    "heading": "Please enter your credentials",
+    "Username": "Username",
+    "userPlaceHolder": "Enter Your Username",
+    "Password": "Password",
+    "passwordPlaceHolder": "Enter Your Password",
+    "LogIn": "Log In",
+    "dontHaveAccount": "Don't have an account?",
+    "forgotPassword": "Forgot Password",
+    "signUp": "Sign up",
+    "dontRememberYourPassword": "Don't remember your password"
+  },
+  "registrationPage": {
+    "RegistrationForm": "Registration Form",
+    "FirstName": "First Name",
+    "fNamePlaceHolder": "Enter user First Name",
+    "LastName": "Last name",
+    "lNamePlaceHolder": "Enter user Last Name",
+    "Email": "Email",
+    "EPlaceHolder": "Enter user email",
+    "PhoneNumber": "Phone Number",
+    "PhonePlaceHolder": "Enter user Phone Number",
+    "BusinessInfo": " Business Info",
+    "VATID": "VAT-ID",
+    "BusinessNameField": "Business Name",
+    "BusinessRegistrationNumber": "Business Registration Number",
+    "BusinessRegistrationCertificate": "Business Registration Certificate",
+    "RegisterUser": "Register User",
+    "alreadyHave": "Already have an account?",
+    "Home": "Home",
+    "goTo": "Go to login",
+    "toastMessage": "Thank you for registering with bazaarb2b. We will review your account and then approve it, once approved you will receive an email with further details.",
+    "DontHaveAnAccount": "Don't have an account",
+    "Login": "Login",
+    "forgotPassword": "Forgot Password",
+    "dontRememberYourPassword": "Don't remember your password"
+  },
+  "myAccount": {
+    "hello": "Hello",
+    "body1": "Welcome!",
+    "body2": "From your account dashboard you can update your profile, view your recent orders and manage your shipping and billing addresses.",
+    "RecentOrder": "Recent Order",
+    "ShippingBillingAddress": "Shipping & Billing Addresses"
+  },
+  "orderPage": {
+    "order": "Order",
+    "date": "Date",
+    "status": "Status",
+    "total": "Total",
+    "actions": "Actions",
+    "time": "Time",
+    "view": "View",
+    "for": "for",
+    "all": "All",
+    "awaiting": "Awaiting",
+    "approved": "Approved",
+    "cancelled": "Cancelled",
+    "items": "items",
+    "popupHead": "The following products are out of stock-",
+    "message": "Would you like to process order without these products, please confirm?",
+    "outOfStockMessage": "All products in your cart are currently out of stock. Please remove these items from your cart or select available products.",
+    "yes": "Yes",
+    "no": "No",
+    "orderRequest": "Request to order",
+    "orderRequestPlaced": "Thank you for placing order, we will review your order and you will get further confirmation on email.",
+    "redirectInfo": "Automatic redirect to shop page in __s__ sec.",
+    "redirectInfo1": "Automatic redirect to shop page in {{redirectCount}} sec.",
+    "orderSummary": "Your order summary",
+    "orderBucket": "Your order bucket",
+    "noAddressFound": "No address found",
+    "pleaseAddShippingAddressfirst": "Please add shipping address first",
+    "pleaseChooseDeliveryAddress": "Please choose delivery address",
+    "youNeedToCreateOrEditAddressPlease": "You need to create or edit address please",
+    "Details": {
+      "image": "Image",
+      "placedOn": "was placed on",
+      "currently": "and is currently",
+      "details": "ORDER DETAILS",
+      "product": "Product",
+      "total": " Total",
+      "Subtotal": "Subtotal",
+      "Discount": "Discount",
+      "PaymentMethod": "Payment method",
+      "OrderAgain": "Order again",
+      "BillingAddress": "BILLING ADDRESS",
+      "ShippingAddress": "SHIPPING ADDRESS",
+      "OtherAddress": "OTHER ADDRESS"
+    }
+  },
+  "addressPage": {
+    "mainHead": "The following addresses will be used on the checkout page by default.",
+    "Edit": "Edit",
+    "add": "Add",
+    "default": "Default adddress",
+    "notStatement": "You have not set up this type of address yet.",
+    "form": {
+      "Firstname": " First name",
+      "Lastname": "Last name",
+      "companyName": " Company name(optional)",
+      "country": " Country/Region",
+      "countrySelect": "Select a country/region...",
+      "Streetaddress": "Street address",
+      "line1": "House number and street name",
+      "line2": "Apartment,suite,unit,etc(optional)",
+      "Postcode": " Postcode/ZIP",
+      "Town": "Town/City",
+      "state": " State/Country(optional)",
+      "mark": " Mark as default",
+      "SaveAddress": "Save address"
+    }
+  },
+  "accountDetails": {
+    "Firstname": "First name",
+    "Lastname": "Last name",
+    "Displayname": "Display name",
+    "text": "This will be how your name will be displayed in the account section and in reviews.",
+    "Emailaddress": "Email address",
+    "Passwordchange": "Password change",
+    "passwordInfo": "(leave blank to leave unchanged)",
+    "Current": "Current password",
+    "password": "New password",
+    "Confirm": "Confirm new password",
+    "vat": "VAT-ID",
+    "Business": "Business registration number",
+    "CurrentUpload": "Uploaded business registration certificate",
+    "button": "Save changes",
+    "preview": "Preview image"
+  },
+
+  "landingPage": {
+    "popup": {
+      "heading1": "Welcome to BazaarB2B.",
+      "heading2": " Your online store for international products from all over the world.",
+      "customer": "I am a private customer",
+      "owner": "I am a business customer"
+    },
+    "categorySection": {
+      "top_Categories": "Top Categories",
+      "ourCtaegory": "Our Category",
+      "subHeading": "Do Not Miss The Current Offers Until The End Of "
+    },
+    "WhyChooseUsSection": {
+      "heading": "Why Choose Us?",
+      "sortPara": "Whether you're a small enterprise or a large corporation, our platform adapts to your unique needs. Enjoy a personalized experience that aligns with the specific requirements of your industry.",
+      "EffortlessTransactions": "Effortless Transactions",
+      "EffortlessTransactionsDescription": " Navigate through a user-friendly interface that simplifies the complexities of B2B transactions. Save time and resources, focusing on what matters most – growing your business.",
+      "TrustedNetwork": "Trusted Network",
+      "TrustedNetworkDescription": "Join a community of reputable businesses and forge lasting partnerships. Our platform is built on trust, reliability, and a commitment to fostering meaningful connections within your industry.",
+      "AdvancedAnalytics": "Advanced Analytics",
+      "AdvancedAnalyticsDescription": "Make informed decisions with our robust analytics tools. Gain insights into your purchasing patterns, track your performance, and optimize your procurement strategy for maximum efficiency.",
+      "SecureTransactions": "Secure Transactions",
+      "SecureTransactionsDescription": "Your data security is our priority. Rest easy knowing that your transactions are protected with state-of-the-art encryption and authentication protocols.",
+      "readMore": "Read More"
+    },
+    "OurRecentUpdates": {
+      "heading": "Our Recent Updates",
+      "UnveilingTomorrow": {
+        "title": "New Products Available",
+        "subtitle": "Unveiling Tomorrow: Explore Our Latest B2B Innovations Today!"
+      },
+      "SavorSuccess": {
+        "title": "Discounts On Snacks",
+        "subtitle": "Savor Success: Irresistible B2B Snack Deals Await – Elevate Your Breaks!"
+      },
+      "GlobalTriumphs": {
+        "title": "International Soft Drinks",
+        "subtitle": "Global Sips, Local Triumphs: Quenching Your B2B Thirst for International Refreshment!"
+      }
+    },
+    "shoppingPage": {
+      "quantityErrorMessage": {
+        "min": "Nearest possible quantity is",
+        "max": "Nearest possible quantity is",
+        "customValue": "Quantity is not valid . Nearest possible quantity is"
+      },
+      "sidebar": {
+        "productOnSale": "Product on sale",
+        "ProductCategories": "Product Categories",
+        "ExpiredDiscounted": "Expired/Discounted",
+        "NewProducts": "New Products"
+      },
+      "filterBar": {
+        "defaultSorting": "Default sorting",
+        "sortOffer": "Sort by offers",
+        "sortLatest": "Sort by latest",
+        "sortHigh": "Sort by price: low to high",
+        "sortLow": "Sort by price: high to low",
+        "sortAvailability": "Sort by availability",
+        "showingResults": "Showing 1-15 of 50 results",
+        "Search": "Search…"
+      }
+    },
+    "contactPage": {
+      "getTouch": "Get In Touch",
+      "address": "Address",
+      "callUsNow": "Call Us Now",
+      "sendYourMail": "Send Your Mail",
+      "contactMe": "  If you have any questions or comments, please feel free to contact me.",
+      "Schützenstraße": "Ludwig-Rinn-Str 47, 35452 Heuchelheim",
+      "sendUs": "Send Us",
+      "contactForm": {
+        "yourName": "Your Name",
+        "enterName": "Enter your name",
+        "yourEmail": "  Your email",
+        "enterEmail": "Enter email",
+        "Phone": " Phone",
+        "enterPhone": "Enter your phone",
+        "subject": " Subject",
+        "enterSubject": "Enter subject",
+        "yourMessage": " Your message",
+        "sendMessage": " Send Message"
+      }
+    }
+  },
+  "productRequest": {
+    "buttonText": "Request a Product",
+    "modalTitle": "Can't find a product? Request it here!",
+    "modalSubtitle": "Fill out the form below to let us know which product you need. Our procurement team will source it for you.",
+    "productInfoSection": "Product Information",
+    "companyInfoSection": "Company Information",
+    "additionalSection": "Additional Details & Attachments",
+    "legalSection": "Legal & Subscriptions",
+    "fields": {
+      "productName": "Product Name",
+      "preferredBrand": "Preferred Brand",
+      "category": "Product Category",
+      "quantity": "Quantity Required",
+      "unit": "Unit",
+      "targetPrice": "Target Price",
+      "currency": "Currency",
+      "requiredByDate": "Required By Date",
+      "companyName": "Company Name",
+      "contactName": "Contact Person Name",
+      "email": "Email Address",
+      "whatsapp": "WhatsApp Number",
+      "phone": "Phone Number",
+      "country": "Country",
+      "city": "City",
+      "notes": "Additional Information / Notes",
+      "productImage": "Product Image (Optional)",
+      "attachment": "Attachment (PDF/Image, max 5MB)",
+      "newsletter": "Subscribe to our newsletter for product updates",
+      "privacyPolicy": "I accept the Privacy Policy"
+    },
+    "units": {
+      "carton": "Carton",
+      "case": "Case",
+      "box": "Box",
+      "piece": "Piece",
+      "kg": "Kg",
+      "pallet": "Pallet",
+      "pack": "Pack"
+    },
+    "placeholders": {
+      "productName": "e.g., Organic Coconut Water 1L",
+      "preferredBrand": "e.g., Brand Name",
+      "category": "e.g., Beverages",
+      "quantity": "e.g., 50",
+      "targetPrice": "e.g., 12.50",
+      "companyName": "e.g., Global Import GmbH",
+      "contactName": "e.g., John Doe",
+      "email": "e.g., john@example.com",
+      "whatsapp": "e.g., +49 151 12345678",
+      "phone": "e.g., +49 30 123456",
+      "country": "Germany",
+      "city": "Berlin",
+      "notes": "Add any specific specifications, packaging requirements, or notes..."
+    },
+    "submitButton": "Submit Product Request",
+    "submitting": "Submitting...",
+    "successTitle": "Thank You!",
+    "successMessage": "Your product request has been submitted successfully. Our team will review it and contact you shortly.",
+    "ctaHeading": "Looking for something not in our catalog?",
+    "ctaText": "Let us source it for your business at competitive B2B wholesale rates.",
+    "noProductsFoundTitle": "No Products Found",
+    "noProductsFoundDesc": "Can't find the product you're searching for? Request it now and we'll source it for you."
+  }
+}

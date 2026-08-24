@@ -1,0 +1,725 @@
+{"_e":"root:init","_t":1787142633569,"format":"v0-jsonl","version":"57.0.16"}
+{"_e":"devserver:start","_t":1787142633619,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../../../app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1787142634878,"serverRoot":"../../..","projectRoot":"../../..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"expo:dev-tools-plugin:load","_t":1787142635501,"plugins":[]}
+{"_e":"root:init","_t":1787145910434,"format":"v0-jsonl","version":"57.0.16"}
+{"_e":"devserver:start","_t":1787145910467,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../../../app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1787145911138,"serverRoot":"../../..","projectRoot":"../../..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"expo:dev-tools-plugin:load","_t":1787145911767,"plugins":[]}
+{"_e":"metro:instantiate","_t":1787145926701,"atlas":false,"workers":17,"host":"::","port":8081}
+{"_e":"metro:bundling:started","_t":1787145932611,"id":"1","platform":"android","environment":null,"entry":"index.js"}
+{"_e":"metro:bundling:progress","_t":1787145932612,"id":"1","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1787145932625,"id":"1","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:failed","_t":1787145932638,"id":"1","message":"Cannot read properties of undefined (reading 'transformFile')","importStack":null,"filename":null,"targetModuleName":null,"originModulePath":null}
+{"_e":"root:init","_t":1787145977885,"format":"v0-jsonl","version":"57.0.16"}
+{"_e":"devserver:start","_t":1787145977908,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../../../app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1787145978547,"serverRoot":"../../..","projectRoot":"../../..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"expo:dev-tools-plugin:load","_t":1787145979088,"plugins":[]}
+{"_e":"metro:instantiate","_t":1787145993604,"atlas":false,"workers":17,"host":"::","port":8081}
+{"_e":"metro:bundling:started","_t":1787145999195,"id":"1","platform":"android","environment":null,"entry":"index.js"}
+{"_e":"metro:bundling:progress","_t":1787145999196,"id":"1","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1787145999210,"id":"1","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1787146001609,"id":"1","progress":0.010000000000000002,"total":1,"current":1}
+{"_e":"metro:bundling:progress","_t":1787146001710,"id":"1","progress":0.010000000000000002,"total":8,"current":1}
+{"_e":"metro:bundling:progress","_t":1787146001784,"id":"1","progress":0.04000000000000001,"total":8,"current":2}
+{"_e":"metro:bundling:progress","_t":1787146001885,"id":"1","progress":0.04000000000000001,"total":31,"current":2}
+{"_e":"metro:bundling:progress","_t":1787146001947,"id":"1","progress":0.04000000000000001,"total":31,"current":3}
+{"_e":"metro:bundling:progress","_t":1787146002047,"id":"1","progress":0.04000000000000001,"total":51,"current":4}
+{"_e":"metro:bundling:progress","_t":1787146002155,"id":"1","progress":0.04000000000000001,"total":80,"current":9}
+{"_e":"metro:bundling:progress","_t":1787146002256,"id":"1","progress":0.04000000000000001,"total":83,"current":10}
+{"_e":"metro:bundling:progress","_t":1787146002356,"id":"1","progress":0.04000000000000001,"total":88,"current":12}
+{"_e":"metro:bundling:progress","_t":1787146002774,"id":"1","progress":0.04000000000000001,"total":88,"current":13}
+{"_e":"metro:bundling:progress","_t":1787146002874,"id":"1","progress":0.04000000000000001,"total":98,"current":17}
+{"_e":"metro:bundling:progress","_t":1787146002977,"id":"1","progress":0.05778476331360947,"total":104,"current":25}
+{"_e":"metro:bundling:progress","_t":1787146003078,"id":"1","progress":0.07628117913832201,"total":105,"current":29}
+{"_e":"metro:bundling:progress","_t":1787146003179,"id":"1","progress":0.07628117913832201,"total":132,"current":31}
+{"_e":"metro:bundling:progress","_t":1787146003279,"id":"1","progress":0.07628117913832201,"total":136,"current":33}
+{"_e":"metro:bundling:progress","_t":1787146003692,"id":"1","progress":0.07628117913832201,"total":136,"current":34}
+{"_e":"metro:bundling:progress","_t":1787146003827,"id":"1","progress":0.07628117913832201,"total":241,"current":37}
+{"_e":"metro:bundling:progress","_t":1787146003927,"id":"1","progress":0.07628117913832201,"total":259,"current":48}
+{"_e":"metro:bundling:progress","_t":1787146004030,"id":"1","progress":0.07628117913832201,"total":273,"current":56}
+{"_e":"metro:bundling:progress","_t":1787146004130,"id":"1","progress":0.07628117913832201,"total":303,"current":66}
+{"_e":"metro:bundling:progress","_t":1787146004230,"id":"1","progress":0.07628117913832201,"total":321,"current":72}
+{"_e":"metro:bundling:progress","_t":1787146004330,"id":"1","progress":0.07628117913832201,"total":381,"current":89}
+{"_e":"metro:bundling:progress","_t":1787146004430,"id":"1","progress":0.07628117913832201,"total":385,"current":106}
+{"_e":"metro:bundling:progress","_t":1787146004531,"id":"1","progress":0.09433673469387756,"total":420,"current":129}
+{"_e":"metro:bundling:progress","_t":1787146004631,"id":"1","progress":0.10603822090896001,"total":433,"current":141}
+{"_e":"metro:bundling:progress","_t":1787146004735,"id":"1","progress":0.11013000234944006,"total":452,"current":150}
+{"_e":"metro:bundling:progress","_t":1787146004844,"id":"1","progress":0.1325147072983965,"total":467,"current":170}
+{"_e":"metro:bundling:progress","_t":1787146004944,"id":"1","progress":0.1460601901774336,"total":505,"current":193}
+{"_e":"metro:bundling:progress","_t":1787146005044,"id":"1","progress":0.17899408284023668,"total":546,"current":231}
+{"_e":"metro:bundling:progress","_t":1787146005148,"id":"1","progress":0.19596626945245402,"total":567,"current":251}
+{"_e":"metro:bundling:progress","_t":1787146005248,"id":"1","progress":0.22145328719723184,"total":578,"current":272}
+{"_e":"metro:bundling:progress","_t":1787146005353,"id":"1","progress":0.23418393786092004,"total":591,"current":286}
+{"_e":"metro:bundling:progress","_t":1787146005453,"id":"1","progress":0.2583189011970504,"total":606,"current":308}
+{"_e":"metro:bundling:progress","_t":1787146005553,"id":"1","progress":0.2787315304193511,"total":644,"current":340}
+{"_e":"metro:bundling:progress","_t":1787146005653,"id":"1","progress":0.2787315304193511,"total":674,"current":353}
+{"_e":"metro:bundling:progress","_t":1787146005755,"id":"1","progress":0.2891165478572831,"total":703,"current":378}
+{"_e":"metro:bundling:progress","_t":1787146005858,"id":"1","progress":0.30110641514008,"total":749,"current":411}
+{"_e":"metro:bundling:progress","_t":1787146005958,"id":"1","progress":0.32072573927530196,"total":784,"current":444}
+{"_e":"metro:bundling:progress","_t":1787146006060,"id":"1","progress":0.35083969418763017,"total":807,"current":478}
+{"_e":"metro:bundling:progress","_t":1787146006161,"id":"1","progress":0.3861734693877551,"total":840,"current":522}
+{"_e":"metro:bundling:progress","_t":1787146006262,"id":"1","progress":0.3861734693877551,"total":909,"current":556}
+{"_e":"metro:bundling:progress","_t":1787146006362,"id":"1","progress":0.3861734693877551,"total":950,"current":575}
+{"_e":"metro:bundling:progress","_t":1787146006462,"id":"1","progress":0.3861734693877551,"total":952,"current":580}
+{"_e":"metro:bundling:progress","_t":1787146007172,"id":"1","progress":0.3861734693877551,"total":953,"current":582}
+{"_e":"metro:bundling:progress","_t":1787146007272,"id":"1","progress":0.3861734693877551,"total":998,"current":612}
+{"_e":"metro:bundling:progress","_t":1787146007607,"id":"1","progress":0.3861734693877551,"total":999,"current":614}
+{"_e":"metro:bundling:progress","_t":1787146007711,"id":"1","progress":0.4094476332199546,"total":1008,"current":645}
+{"_e":"metro:bundling:progress","_t":1787146007811,"id":"1","progress":0.460793515979519,"total":1015,"current":689}
+{"_e":"metro:bundling:progress","_t":1787146007912,"id":"1","progress":0.5121797006236695,"total":1034,"current":740}
+{"_e":"metro:bundling:progress","_t":1787146008013,"id":"1","progress":0.5319437342229365,"total":1053,"current":768}
+{"_e":"metro:bundling:progress","_t":1787146008115,"id":"1","progress":0.5534247532535593,"total":1070,"current":796}
+{"_e":"metro:bundling:progress","_t":1787146008244,"id":"1","progress":0.5933546996909083,"total":1084,"current":835}
+{"_e":"metro:bundling:progress","_t":1787146008345,"id":"1","progress":0.6292132668256534,"total":1093,"current":867}
+{"_e":"metro:bundling:progress","_t":1787146008445,"id":"1","progress":0.6292132668256534,"total":1138,"current":895}
+{"_e":"metro:bundling:progress","_t":1787146008545,"id":"1","progress":0.6333449325596825,"total":1151,"current":916}
+{"_e":"metro:bundling:progress","_t":1787146008645,"id":"1","progress":0.6333449325596825,"total":1178,"current":923}
+{"_e":"metro:bundling:progress","_t":1787146008756,"id":"1","progress":0.6333449325596825,"total":1194,"current":937}
+{"_e":"metro:bundling:progress","_t":1787146008858,"id":"1","progress":0.6333449325596825,"total":1256,"current":961}
+{"_e":"metro:bundling:progress","_t":1787146008958,"id":"1","progress":0.6333449325596825,"total":1300,"current":980}
+{"_e":"metro:bundling:progress","_t":1787146009061,"id":"1","progress":0.6333449325596825,"total":1318,"current":1006}
+{"_e":"metro:bundling:progress","_t":1787146009161,"id":"1","progress":0.6333449325596825,"total":1343,"current":1030}
+{"_e":"metro:bundling:progress","_t":1787146009261,"id":"1","progress":0.6333449325596825,"total":1355,"current":1055}
+{"_e":"metro:bundling:progress","_t":1787146009361,"id":"1","progress":0.6337679570489504,"total":1383,"current":1101}
+{"_e":"metro:bundling:progress","_t":1787146009461,"id":"1","progress":0.6337679570489504,"total":1435,"current":1122}
+{"_e":"metro:bundling:progress","_t":1787146009568,"id":"1","progress":0.6337679570489504,"total":1464,"current":1137}
+{"_e":"metro:bundling:progress","_t":1787146009668,"id":"1","progress":0.6337679570489504,"total":1489,"current":1159}
+{"_e":"metro:bundling:progress","_t":1787146009768,"id":"1","progress":0.6337679570489504,"total":1500,"current":1179}
+{"_e":"metro:bundling:progress","_t":1787146009869,"id":"1","progress":0.6337679570489504,"total":1516,"current":1193}
+{"_e":"metro:bundling:progress","_t":1787146009972,"id":"1","progress":0.6337679570489504,"total":1527,"current":1199}
+{"_e":"metro:bundling:progress","_t":1787146010072,"id":"1","progress":0.6337679570489504,"total":1534,"current":1210}
+{"_e":"metro:bundling:progress","_t":1787146010172,"id":"1","progress":0.6337679570489504,"total":1561,"current":1228}
+{"_e":"metro:bundling:progress","_t":1787146010273,"id":"1","progress":0.6337679570489504,"total":1604,"current":1257}
+{"_e":"metro:bundling:progress","_t":1787146010374,"id":"1","progress":0.6337679570489504,"total":1636,"current":1273}
+{"_e":"metro:bundling:progress","_t":1787146010474,"id":"1","progress":0.6337679570489504,"total":1657,"current":1294}
+{"_e":"metro:bundling:progress","_t":1787146010574,"id":"1","progress":0.6337679570489504,"total":1677,"current":1313}
+{"_e":"metro:bundling:progress","_t":1787146010675,"id":"1","progress":0.6337679570489504,"total":1694,"current":1340}
+{"_e":"metro:bundling:progress","_t":1787146010776,"id":"1","progress":0.6337679570489504,"total":1713,"current":1362}
+{"_e":"metro:bundling:progress","_t":1787146010879,"id":"1","progress":0.6452107955963646,"total":1723,"current":1384}
+{"_e":"metro:bundling:progress","_t":1787146010986,"id":"1","progress":0.6452107955963646,"total":1751,"current":1401}
+{"_e":"metro:bundling:progress","_t":1787146011086,"id":"1","progress":0.6549829212079309,"total":1783,"current":1443}
+{"_e":"metro:bundling:progress","_t":1787146011187,"id":"1","progress":0.6794859741766125,"total":1810,"current":1492}
+{"_e":"metro:bundling:progress","_t":1787146011289,"id":"1","progress":0.6794859741766125,"total":1864,"current":1519}
+{"_e":"metro:bundling:progress","_t":1787146011388,"id":"1","progress":0.6889621072255052,"total":1871,"current":1553}
+{"_e":"metro:bundling:progress","_t":1787146011488,"id":"1","progress":0.6997120193365554,"total":1902,"current":1591}
+{"_e":"metro:bundling:progress","_t":1787146011588,"id":"1","progress":0.6997120193365554,"total":1927,"current":1609}
+{"_e":"metro:bundling:progress","_t":1787146011688,"id":"1","progress":0.6997120193365554,"total":1965,"current":1630}
+{"_e":"metro:bundling:progress","_t":1787146011790,"id":"1","progress":0.706315074694432,"total":1974,"current":1659}
+{"_e":"metro:bundling:progress","_t":1787146011889,"id":"1","progress":0.706315074694432,"total":2007,"current":1681}
+{"_e":"metro:bundling:progress","_t":1787146011990,"id":"1","progress":0.706315074694432,"total":2089,"current":1701}
+{"_e":"metro:bundling:progress","_t":1787146012090,"id":"1","progress":0.706315074694432,"total":2120,"current":1741}
+{"_e":"metro:bundling:progress","_t":1787146012190,"id":"1","progress":0.706315074694432,"total":2157,"current":1778}
+{"_e":"metro:bundling:progress","_t":1787146012290,"id":"1","progress":0.706315074694432,"total":2187,"current":1803}
+{"_e":"metro:bundling:progress","_t":1787146012391,"id":"1","progress":0.706315074694432,"total":2213,"current":1844}
+{"_e":"metro:bundling:progress","_t":1787146012491,"id":"1","progress":0.7153363525492444,"total":2237,"current":1892}
+{"_e":"metro:bundling:progress","_t":1787146012592,"id":"1","progress":0.7216348319769957,"total":2259,"current":1919}
+{"_e":"metro:bundling:progress","_t":1787146012877,"id":"1","progress":0.7233225734837392,"total":2274,"current":1934}
+{"_e":"metro:bundling:progress","_t":1787146012978,"id":"1","progress":0.7233225734837392,"total":2296,"current":1951}
+{"_e":"metro:bundling:progress","_t":1787146013077,"id":"1","progress":0.730545326645982,"total":2299,"current":1965}
+{"_e":"metro:bundling:progress","_t":1787146013183,"id":"1","progress":0.730545326645982,"total":2338,"current":1996}
+{"_e":"metro:bundling:progress","_t":1787146013303,"id":"1","progress":0.730545326645982,"total":2342,"current":2001}
+{"_e":"metro:bundling:progress","_t":1787146013421,"id":"1","progress":0.730545326645982,"total":2356,"current":2010}
+{"_e":"metro:bundling:progress","_t":1787146013540,"id":"1","progress":0.7400952564632937,"total":2362,"current":2032}
+{"_e":"metro:bundling:progress","_t":1787146013640,"id":"1","progress":0.7638686088973714,"total":2365,"current":2067}
+{"_e":"metro:bundling:progress","_t":1787146013746,"id":"1","progress":0.7887899153285162,"total":2369,"current":2104}
+{"_e":"metro:bundling:progress","_t":1787146013847,"id":"1","progress":0.7970608511647764,"total":2397,"current":2140}
+{"_e":"metro:bundling:progress","_t":1787146013948,"id":"1","progress":0.8097747340621333,"total":2397,"current":2157}
+{"_e":"metro:bundling:progress","_t":1787146014047,"id":"1","progress":0.8114262212562168,"total":2399,"current":2161}
+{"_e":"metro:bundling:progress","_t":1787146014147,"id":"1","progress":0.8130766352559264,"total":2401,"current":2165}
+{"_e":"metro:bundling:progress","_t":1787146014247,"id":"1","progress":0.8336814197635111,"total":2404,"current":2195}
+{"_e":"metro:bundling:progress","_t":1787146014360,"id":"1","progress":0.8336814197635111,"total":2458,"current":2243}
+{"_e":"metro:bundling:progress","_t":1787146014461,"id":"1","progress":0.8447936460232296,"total":2473,"current":2273}
+{"_e":"metro:bundling:progress","_t":1787146014561,"id":"1","progress":0.8664637942795096,"total":2487,"current":2315}
+{"_e":"metro:bundling:progress","_t":1787146014836,"id":"1","progress":0.8665155447110763,"total":2488,"current":2316}
+{"_e":"metro:bundling:progress","_t":1787146014936,"id":"1","progress":0.8780660624434532,"total":2510,"current":2352}
+{"_e":"metro:bundling:progress","_t":1787146015036,"id":"1","progress":0.8851667507353677,"total":2569,"current":2417}
+{"_e":"metro:bundling:progress","_t":1787146015136,"id":"1","progress":0.8865743200954169,"total":2619,"current":2466}
+{"_e":"metro:bundling:progress","_t":1787146015236,"id":"1","progress":0.8898895768579564,"total":2665,"current":2514}
+{"_e":"metro:bundling:progress","_t":1787146015336,"id":"1","progress":0.9153031346352124,"total":2703,"current":2586}
+{"_e":"metro:bundling:progress","_t":1787146015437,"id":"1","progress":0.9278170752247977,"total":2747,"current":2646}
+{"_e":"metro:bundling:progress","_t":1787146015538,"id":"1","progress":0.9343274890398912,"total":2755,"current":2663}
+{"_e":"metro:bundling:progress","_t":1787146016007,"id":"1","progress":0.9350293312604373,"total":2755,"current":2664}
+{"_e":"metro:bundling:progress","_t":1787146016107,"id":"1","progress":0.9364791622840479,"total":2757,"current":2668}
+{"_e":"metro:bundling:progress","_t":1787146016217,"id":"1","progress":0.9385863714337324,"total":2757,"current":2671}
+{"_e":"metro:bundling:progress","_t":1787146016319,"id":"1","progress":0.9532973910916619,"total":2793,"current":2727}
+{"_e":"metro:bundling:progress","_t":1787146016429,"id":"1","progress":0.9532973910916619,"total":2851,"current":2754}
+{"_e":"metro:bundling:progress","_t":1787146016530,"id":"1","progress":0.9532973910916619,"total":2908,"current":2788}
+{"_e":"metro:bundling:progress","_t":1787146016630,"id":"1","progress":0.9532973910916619,"total":2908,"current":2790}
+{"_e":"metro:bundling:progress","_t":1787146016730,"id":"1","progress":0.9532973910916619,"total":2909,"current":2791}
+{"_e":"metro:bundling:progress","_t":1787146017837,"id":"1","progress":0.9532973910916619,"total":2909,"current":2792}
+{"_e":"metro:bundling:progress","_t":1787146017937,"id":"1","progress":0.9532973910916619,"total":2910,"current":2792}
+{"_e":"metro:bundling:progress","_t":1787146018023,"id":"1","progress":0.9532973910916619,"total":2910,"current":2793}
+{"_e":"metro:bundling:progress","_t":1787146018124,"id":"1","progress":0.9532973910916619,"total":2973,"current":2845}
+{"_e":"metro:bundling:progress","_t":1787146018225,"id":"1","progress":0.9532973910916619,"total":3021,"current":2911}
+{"_e":"metro:bundling:progress","_t":1787146018326,"id":"1","progress":0.982234273660005,"total":3026,"current":2999}
+{"_e":"metro:bundling:progress","_t":1787146018426,"id":"1","progress":0.9953970141646669,"total":3038,"current":3031}
+{"_e":"metro:bundling:progress","_t":1787146018526,"id":"1","progress":0.9953970141646669,"total":3046,"current":3037}
+{"_e":"metro:bundling:progress","_t":1787146018626,"id":"1","progress":0.9960642871893389,"total":3046,"current":3040}
+{"_e":"metro:bundling:progress","_t":1787146018678,"id":"1","progress":0.996719700421939,"total":3046,"current":3041}
+{"_e":"metro:bundling:progress","_t":1787146018778,"id":"1","progress":0.9973753292155433,"total":3046,"current":3042}
+{"_e":"metro:bundling:progress","_t":1787146018911,"id":"1","progress":0.9980311735701516,"total":3046,"current":3043}
+{"_e":"metro:bundling:progress","_t":1787146018950,"id":"1","progress":0.9986872334857638,"total":3046,"current":3044}
+{"_e":"metro:bundling:progress","_t":1787146019050,"id":"1","progress":0.999,"total":3046,"current":3045}
+{"_e":"metro:bundling:progress","_t":1787146019949,"id":"1","progress":0.999,"total":3046,"current":3046}
+{"_e":"metro:bundling:progress","_t":1787146020050,"id":"1","progress":0.999,"total":3048,"current":3047}
+{"_e":"metro:bundling:progress","_t":1787146020177,"id":"1","progress":0.999,"total":3048,"current":3048}
+{"_e":"metro:bundling:done","_t":1787146021019,"id":"1","total":3048,"ms":21823.994969}
+{"_e":"metro:client_log","_t":1787146035036,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/authSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146035037,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146035037,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/Util/Utilities.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146035037,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/Util/Utilities.tsx -> src/redux/store.ts -> src/redux/slices/address/addressSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146035037,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/Util/Utilities.tsx -> src/redux/store.ts -> src/redux/slices/cart/cartSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146035037,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/Util/Utilities.tsx -> src/redux/store.ts -> src/redux/slices/coupon/couponSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146035037,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/Util/Utilities.tsx -> src/redux/store.ts -> src/redux/slices/notification/notificationSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146035038,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/Util/Utilities.tsx -> src/redux/store.ts -> src/redux/slices/order/orderSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146035038,"level":"warn","data":["Require cycle: src/Util/Utilities.tsx -> src/redux/store.ts -> src/redux/slices/order/orderSlice.tsx -> src/Util/Utilities.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146035038,"level":"warn","data":["Require cycle: src/redux/slices/productSlice/productSlice.tsx -> src/Util/Utilities.tsx -> src/redux/store.ts -> src/redux/slices/productSlice/productSlice.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146035038,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/Util/Utilities.tsx -> src/redux/store.ts -> src/redux/slices/userSlice/userSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146035038,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/Util/Utilities.tsx -> src/redux/store.ts -> src/redux/slices/balanceSheet/balanceSheetSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146035038,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/Util/Utilities.tsx -> src/redux/store.ts -> src/redux/slices/banner/bannerSlice.js -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146035038,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/Util/Utilities.tsx -> src/redux/store.ts -> src/redux/slices/brand/brandSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146035038,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/Util/Utilities.tsx -> src/redux/store.ts -> src/redux/slices/category/categorySlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146035038,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/Util/Utilities.tsx -> src/redux/store.ts -> src/redux/slices/flavour/flavorSlice.js -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146035039,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/Util/Utilities.tsx -> src/redux/store.ts -> src/redux/slices/origin/originSlice.js -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146035039,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/Util/Utilities.tsx -> src/redux/store.ts -> src/redux/slices/role/roleSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146035039,"level":"warn","data":["Require cycle: src/Util/Utilities.tsx -> src/redux/store.ts -> src/redux/slices/role/roleSlice.tsx -> src/Util/Utilities.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146035039,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/Util/Utilities.tsx -> src/redux/store.ts -> src/redux/slices/versions/versionSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146035040,"level":"error","data":["No reducer provided for key \"product\""]}
+{"_e":"metro:client_log","_t":1787146035041,"level":"warn","data":["Require cycle: src/screens/AccountsDetails/AccountDetails.tsx -> src/screens/AccountsDetails/AccountsPage.tsx -> src/screens/AccountsDetails/AccountDetails.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146035041,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146035041,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `setBackgroundMessageHandler`. Please use `setBackgroundMessageHandler()` instead."]}
+{"_e":"metro:client_log","_t":1787146035525,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146035526,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `requestPermission`. Please use `requestPermission()` instead."]}
+{"_e":"metro:client_log","_t":1787146035526,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146035526,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `onMessage`. Please use `onMessage()` instead."]}
+{"_e":"metro:client_log","_t":1787146035526,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146035526,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `onNotificationOpenedApp`. Please use `onNotificationOpenedApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146035526,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146035526,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `onTokenRefresh`. Please use `onTokenRefresh()` instead."]}
+{"_e":"metro:client_log","_t":1787146035526,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146035526,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `getInitialNotification`. Please use `getInitialNotification()` instead."]}
+{"_e":"metro:client_log","_t":1787146035541,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `AuthorizationStatus`. Please use `AuthorizationStatus` instead."]}
+{"_e":"metro:client_log","_t":1787146035653,"level":"warn","data":["SafeAreaView has been deprecated and will be removed in a future release. Please use 'react-native-safe-area-context' instead. See https://github.com/AppAndFlow/react-native-safe-area-context"]}
+{"_e":"metro:client_log","_t":1787146041605,"level":"warn","data":["[Reanimated] The `isReanimated3` function is deprecated. Please use the exported variable `reanimatedVersion` instead."]}
+{"_e":"metro:client_log","_t":1787146041654,"level":"warn","data":["[Reanimated] The `isReanimated3` function is deprecated. Please use the exported variable `reanimatedVersion` instead."]}
+{"_e":"metro:client_log","_t":1787146041692,"level":"error","data":["[Error: The `useLegacyImplementation` prop is not available with Reanimated 3 as it no longer includes support for Reanimated 1 legacy API. Remove the `useLegacyImplementation` prop from `Drawer.Navigator` to be able to use it.]"]}
+{"_e":"root:init","_t":1787146135826,"format":"v0-jsonl","version":"57.0.16"}
+{"_e":"devserver:start","_t":1787146135852,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../../../app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1787146136537,"serverRoot":"../../..","projectRoot":"../../..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"expo:dev-tools-plugin:load","_t":1787146137091,"plugins":[]}
+{"_e":"metro:instantiate","_t":1787146152178,"atlas":false,"workers":17,"host":"::","port":8081}
+{"_e":"metro:bundling:started","_t":1787146157650,"id":"1","platform":"android","environment":null,"entry":"index.js"}
+{"_e":"metro:bundling:progress","_t":1787146157651,"id":"1","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1787146157663,"id":"1","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1787146159527,"id":"1","progress":0.010000000000000002,"total":1,"current":1}
+{"_e":"metro:bundling:progress","_t":1787146159628,"id":"1","progress":0.04000000000000001,"total":9,"current":2}
+{"_e":"metro:bundling:progress","_t":1787146159774,"id":"1","progress":0.09,"total":9,"current":3}
+{"_e":"metro:bundling:progress","_t":1787146159874,"id":"1","progress":0.09,"total":108,"current":4}
+{"_e":"metro:bundling:progress","_t":1787146159978,"id":"1","progress":0.09,"total":111,"current":6}
+{"_e":"metro:bundling:progress","_t":1787146160077,"id":"1","progress":0.09,"total":119,"current":9}
+{"_e":"metro:bundling:progress","_t":1787146160177,"id":"1","progress":0.09,"total":125,"current":12}
+{"_e":"metro:bundling:progress","_t":1787146160316,"id":"1","progress":0.09,"total":125,"current":13}
+{"_e":"metro:bundling:progress","_t":1787146160417,"id":"1","progress":0.09,"total":139,"current":14}
+{"_e":"metro:bundling:progress","_t":1787146160552,"id":"1","progress":0.09,"total":143,"current":16}
+{"_e":"metro:bundling:progress","_t":1787146160665,"id":"1","progress":0.09,"total":143,"current":17}
+{"_e":"metro:bundling:progress","_t":1787146160765,"id":"1","progress":0.09,"total":143,"current":18}
+{"_e":"metro:bundling:progress","_t":1787146160868,"id":"1","progress":0.09,"total":143,"current":19}
+{"_e":"metro:bundling:progress","_t":1787146160968,"id":"1","progress":0.09,"total":146,"current":19}
+{"_e":"metro:bundling:progress","_t":1787146161006,"id":"1","progress":0.09,"total":146,"current":20}
+{"_e":"metro:bundling:progress","_t":1787146161107,"id":"1","progress":0.09,"total":150,"current":21}
+{"_e":"metro:bundling:progress","_t":1787146161226,"id":"1","progress":0.09,"total":150,"current":23}
+{"_e":"metro:bundling:progress","_t":1787146161327,"id":"1","progress":0.09,"total":150,"current":27}
+{"_e":"metro:bundling:progress","_t":1787146161427,"id":"1","progress":0.09,"total":157,"current":33}
+{"_e":"metro:bundling:progress","_t":1787146161529,"id":"1","progress":0.09,"total":162,"current":38}
+{"_e":"metro:bundling:progress","_t":1787146161633,"id":"1","progress":0.09,"total":172,"current":47}
+{"_e":"metro:bundling:progress","_t":1787146161736,"id":"1","progress":0.09517881394296061,"total":188,"current":58}
+{"_e":"metro:bundling:progress","_t":1787146161837,"id":"1","progress":0.10999722229236635,"total":199,"current":66}
+{"_e":"metro:bundling:progress","_t":1787146161937,"id":"1","progress":0.14018103816176633,"total":211,"current":79}
+{"_e":"metro:bundling:progress","_t":1787146162037,"id":"1","progress":0.18853878116343492,"total":228,"current":99}
+{"_e":"metro:bundling:progress","_t":1787146162137,"id":"1","progress":0.22457702295124274,"total":249,"current":118}
+{"_e":"metro:bundling:progress","_t":1787146162240,"id":"1","progress":0.24821109697974073,"total":279,"current":139}
+{"_e":"metro:bundling:progress","_t":1787146162340,"id":"1","progress":0.29050272910083313,"total":295,"current":159}
+{"_e":"metro:bundling:progress","_t":1787146162440,"id":"1","progress":0.2998011287288363,"total":305,"current":167}
+{"_e":"metro:bundling:progress","_t":1787146162542,"id":"1","progress":0.31600912892208494,"total":354,"current":199}
+{"_e":"metro:bundling:progress","_t":1787146162641,"id":"1","progress":0.31600912892208494,"total":415,"current":220}
+{"_e":"metro:bundling:progress","_t":1787146162743,"id":"1","progress":0.31600912892208494,"total":437,"current":241}
+{"_e":"metro:bundling:progress","_t":1787146162843,"id":"1","progress":0.3450903899133303,"total":446,"current":262}
+{"_e":"metro:bundling:progress","_t":1787146162943,"id":"1","progress":0.41884990910964937,"total":462,"current":299}
+{"_e":"metro:bundling:progress","_t":1787146163046,"id":"1","progress":0.4426648888960285,"total":499,"current":332}
+{"_e":"metro:bundling:progress","_t":1787146163153,"id":"1","progress":0.4426648888960285,"total":561,"current":360}
+{"_e":"metro:bundling:progress","_t":1787146163252,"id":"1","progress":0.4426648888960285,"total":610,"current":392}
+{"_e":"metro:bundling:progress","_t":1787146163361,"id":"1","progress":0.4624000000000001,"total":625,"current":425}
+{"_e":"metro:bundling:progress","_t":1787146163463,"id":"1","progress":0.5032882713940695,"total":647,"current":459}
+{"_e":"metro:bundling:progress","_t":1787146163571,"id":"1","progress":0.5277403527116974,"total":669,"current":486}
+{"_e":"metro:bundling:progress","_t":1787146163671,"id":"1","progress":0.5679479101029196,"total":690,"current":520}
+{"_e":"metro:bundling:progress","_t":1787146163771,"id":"1","progress":0.6178179862095945,"total":715,"current":562}
+{"_e":"metro:bundling:progress","_t":1787146163871,"id":"1","progress":0.6178179862095945,"total":794,"current":589}
+{"_e":"metro:bundling:progress","_t":1787146163973,"id":"1","progress":0.6178179862095945,"total":814,"current":620}
+{"_e":"metro:bundling:progress","_t":1787146164073,"id":"1","progress":0.6178179862095945,"total":874,"current":643}
+{"_e":"metro:bundling:progress","_t":1787146164176,"id":"1","progress":0.6178179862095945,"total":893,"current":668}
+{"_e":"metro:bundling:progress","_t":1787146164277,"id":"1","progress":0.6178179862095945,"total":904,"current":708}
+{"_e":"metro:bundling:progress","_t":1787146164380,"id":"1","progress":0.6212743845464427,"total":916,"current":722}
+{"_e":"metro:bundling:progress","_t":1787146164480,"id":"1","progress":0.6400000000000001,"total":930,"current":744}
+{"_e":"metro:bundling:progress","_t":1787146164580,"id":"1","progress":0.6480333941877673,"total":959,"current":772}
+{"_e":"metro:bundling:progress","_t":1787146164680,"id":"1","progress":0.666557978020893,"total":986,"current":805}
+{"_e":"metro:bundling:progress","_t":1787146164788,"id":"1","progress":0.666557978020893,"total":1028,"current":827}
+{"_e":"metro:bundling:progress","_t":1787146164888,"id":"1","progress":0.666557978020893,"total":1046,"current":839}
+{"_e":"metro:bundling:progress","_t":1787146164988,"id":"1","progress":0.666557978020893,"total":1085,"current":860}
+{"_e":"metro:bundling:progress","_t":1787146165096,"id":"1","progress":0.6690173086011343,"total":1104,"current":903}
+{"_e":"metro:bundling:progress","_t":1787146165195,"id":"1","progress":0.7045087255144731,"total":1108,"current":930}
+{"_e":"metro:bundling:progress","_t":1787146165296,"id":"1","progress":0.7238594310484622,"total":1126,"current":958}
+{"_e":"metro:bundling:progress","_t":1787146165395,"id":"1","progress":0.7238594310484622,"total":1166,"current":992}
+{"_e":"metro:bundling:progress","_t":1787146165617,"id":"1","progress":0.7238594310484622,"total":1199,"current":1011}
+{"_e":"metro:bundling:progress","_t":1787146165717,"id":"1","progress":0.7238594310484622,"total":1233,"current":1043}
+{"_e":"metro:bundling:progress","_t":1787146165817,"id":"1","progress":0.7543763007284079,"total":1240,"current":1077}
+{"_e":"metro:bundling:progress","_t":1787146165938,"id":"1","progress":0.771968471169653,"total":1244,"current":1093}
+{"_e":"metro:bundling:progress","_t":1787146166038,"id":"1","progress":0.7882912870719783,"total":1293,"current":1148}
+{"_e":"metro:bundling:progress","_t":1787146166137,"id":"1","progress":0.7882912870719783,"total":1323,"current":1163}
+{"_e":"metro:bundling:progress","_t":1787146166240,"id":"1","progress":0.7882912870719783,"total":1333,"current":1168}
+{"_e":"metro:bundling:progress","_t":1787146166341,"id":"1","progress":0.7882912870719783,"total":1352,"current":1175}
+{"_e":"metro:bundling:progress","_t":1787146166441,"id":"1","progress":0.7882912870719783,"total":1368,"current":1179}
+{"_e":"metro:bundling:progress","_t":1787146166542,"id":"1","progress":0.7882912870719783,"total":1391,"current":1193}
+{"_e":"metro:bundling:progress","_t":1787146166654,"id":"1","progress":0.7882912870719783,"total":1435,"current":1201}
+{"_e":"metro:bundling:progress","_t":1787146166764,"id":"1","progress":0.7882912870719783,"total":1488,"current":1214}
+{"_e":"metro:bundling:progress","_t":1787146166864,"id":"1","progress":0.7882912870719783,"total":1515,"current":1258}
+{"_e":"metro:bundling:progress","_t":1787146166966,"id":"1","progress":0.7882912870719783,"total":1543,"current":1288}
+{"_e":"metro:bundling:progress","_t":1787146167067,"id":"1","progress":0.7882912870719783,"total":1575,"current":1319}
+{"_e":"metro:bundling:progress","_t":1787146167328,"id":"1","progress":0.7882912870719783,"total":1594,"current":1330}
+{"_e":"metro:bundling:progress","_t":1787146167436,"id":"1","progress":0.7882912870719783,"total":1626,"current":1340}
+{"_e":"metro:bundling:progress","_t":1787146167538,"id":"1","progress":0.7882912870719783,"total":1658,"current":1366}
+{"_e":"metro:bundling:progress","_t":1787146167652,"id":"1","progress":0.7882912870719783,"total":1703,"current":1392}
+{"_e":"metro:bundling:progress","_t":1787146167752,"id":"1","progress":0.7882912870719783,"total":1755,"current":1412}
+{"_e":"metro:bundling:progress","_t":1787146167853,"id":"1","progress":0.7882912870719783,"total":1764,"current":1423}
+{"_e":"metro:bundling:progress","_t":1787146167954,"id":"1","progress":0.7882912870719783,"total":1772,"current":1431}
+{"_e":"metro:bundling:progress","_t":1787146168054,"id":"1","progress":0.7882912870719783,"total":1774,"current":1437}
+{"_e":"metro:bundling:progress","_t":1787146168155,"id":"1","progress":0.7882912870719783,"total":1792,"current":1451}
+{"_e":"metro:bundling:progress","_t":1787146168256,"id":"1","progress":0.7882912870719783,"total":1809,"current":1469}
+{"_e":"metro:bundling:progress","_t":1787146168356,"id":"1","progress":0.7882912870719783,"total":1840,"current":1495}
+{"_e":"metro:bundling:progress","_t":1787146168457,"id":"1","progress":0.7882912870719783,"total":1930,"current":1515}
+{"_e":"metro:bundling:progress","_t":1787146168559,"id":"1","progress":0.7882912870719783,"total":1939,"current":1544}
+{"_e":"metro:bundling:progress","_t":1787146168658,"id":"1","progress":0.7882912870719783,"total":1965,"current":1576}
+{"_e":"metro:bundling:progress","_t":1787146168760,"id":"1","progress":0.7882912870719783,"total":1979,"current":1594}
+{"_e":"metro:bundling:progress","_t":1787146168860,"id":"1","progress":0.7882912870719783,"total":2016,"current":1625}
+{"_e":"metro:bundling:progress","_t":1787146168962,"id":"1","progress":0.7882912870719783,"total":2059,"current":1654}
+{"_e":"metro:bundling:progress","_t":1787146169063,"id":"1","progress":0.7882912870719783,"total":2092,"current":1683}
+{"_e":"metro:bundling:progress","_t":1787146169176,"id":"1","progress":0.7882912870719783,"total":2123,"current":1709}
+{"_e":"metro:bundling:progress","_t":1787146169276,"id":"1","progress":0.7882912870719783,"total":2149,"current":1737}
+{"_e":"metro:bundling:progress","_t":1787146169376,"id":"1","progress":0.7882912870719783,"total":2161,"current":1764}
+{"_e":"metro:bundling:progress","_t":1787146169477,"id":"1","progress":0.7882912870719783,"total":2161,"current":1785}
+{"_e":"metro:bundling:progress","_t":1787146169577,"id":"1","progress":0.7882912870719783,"total":2177,"current":1812}
+{"_e":"metro:bundling:progress","_t":1787146169677,"id":"1","progress":0.7882912870719783,"total":2192,"current":1834}
+{"_e":"metro:bundling:progress","_t":1787146169778,"id":"1","progress":0.7882912870719783,"total":2193,"current":1865}
+{"_e":"metro:bundling:progress","_t":1787146169881,"id":"1","progress":0.7882912870719783,"total":2212,"current":1922}
+{"_e":"metro:bundling:progress","_t":1787146169980,"id":"1","progress":0.7882912870719783,"total":2261,"current":1970}
+{"_e":"metro:bundling:progress","_t":1787146170080,"id":"1","progress":0.7882912870719783,"total":2286,"current":2016}
+{"_e":"metro:bundling:progress","_t":1787146170182,"id":"1","progress":0.7890976555911621,"total":2310,"current":2052}
+{"_e":"metro:bundling:progress","_t":1787146170282,"id":"1","progress":0.7937605785618059,"total":2338,"current":2083}
+{"_e":"metro:bundling:progress","_t":1787146170385,"id":"1","progress":0.7937605785618059,"total":2364,"current":2105}
+{"_e":"metro:bundling:progress","_t":1787146170485,"id":"1","progress":0.7937605785618059,"total":2387,"current":2123}
+{"_e":"metro:bundling:progress","_t":1787146170585,"id":"1","progress":0.7946661669012949,"total":2395,"current":2135}
+{"_e":"metro:bundling:progress","_t":1787146170869,"id":"1","progress":0.811277098737488,"total":2397,"current":2159}
+{"_e":"metro:bundling:progress","_t":1787146170976,"id":"1","progress":0.8278202562840793,"total":2407,"current":2190}
+{"_e":"metro:bundling:progress","_t":1787146171076,"id":"1","progress":0.8474604142322478,"total":2430,"current":2237}
+{"_e":"metro:bundling:progress","_t":1787146171178,"id":"1","progress":0.8680267736961814,"total":2459,"current":2291}
+{"_e":"metro:bundling:progress","_t":1787146171278,"id":"1","progress":0.8697719132905484,"total":2508,"current":2339}
+{"_e":"metro:bundling:progress","_t":1787146171378,"id":"1","progress":0.8866051730236775,"total":2517,"current":2370}
+{"_e":"metro:bundling:progress","_t":1787146171480,"id":"1","progress":0.8999119726142573,"total":2531,"current":2401}
+{"_e":"metro:bundling:progress","_t":1787146171580,"id":"1","progress":0.9108841620189074,"total":2544,"current":2428}
+{"_e":"metro:bundling:progress","_t":1787146171713,"id":"1","progress":0.9168789871263159,"total":2567,"current":2458}
+{"_e":"metro:bundling:progress","_t":1787146171822,"id":"1","progress":0.9168789871263159,"total":2575,"current":2464}
+{"_e":"metro:bundling:progress","_t":1787146171922,"id":"1","progress":0.9168789871263159,"total":2631,"current":2518}
+{"_e":"metro:bundling:progress","_t":1787146172023,"id":"1","progress":0.9168789871263159,"total":2715,"current":2597}
+{"_e":"metro:bundling:progress","_t":1787146172122,"id":"1","progress":0.9306410857992342,"total":2776,"current":2678}
+{"_e":"metro:bundling:progress","_t":1787146172223,"id":"1","progress":0.9384127180234804,"total":2845,"current":2756}
+{"_e":"metro:bundling:progress","_t":1787146172322,"id":"1","progress":0.9460022552538145,"total":2886,"current":2807}
+{"_e":"metro:bundling:progress","_t":1787146172422,"id":"1","progress":0.9460022552538145,"total":2979,"current":2858}
+{"_e":"metro:bundling:progress","_t":1787146172525,"id":"1","progress":0.9460022552538145,"total":3026,"current":2924}
+{"_e":"metro:bundling:progress","_t":1787146172625,"id":"1","progress":0.9914516255981154,"total":3035,"current":3022}
+{"_e":"metro:bundling:progress","_t":1787146172725,"id":"1","progress":0.9967110694858757,"total":3038,"current":3033}
+{"_e":"metro:bundling:progress","_t":1787146172826,"id":"1","progress":0.9967110694858757,"total":3046,"current":3040}
+{"_e":"metro:bundling:progress","_t":1787146172940,"id":"1","progress":0.996719700421939,"total":3046,"current":3041}
+{"_e":"metro:bundling:progress","_t":1787146173040,"id":"1","progress":0.9980311735701516,"total":3046,"current":3043}
+{"_e":"metro:bundling:progress","_t":1787146173192,"id":"1","progress":0.9986872334857638,"total":3046,"current":3044}
+{"_e":"metro:bundling:progress","_t":1787146173316,"id":"1","progress":0.999,"total":3046,"current":3045}
+{"_e":"metro:bundling:progress","_t":1787146174401,"id":"1","progress":0.999,"total":3046,"current":3046}
+{"_e":"metro:bundling:progress","_t":1787146174502,"id":"1","progress":0.999,"total":3048,"current":3048}
+{"_e":"metro:bundling:done","_t":1787146175416,"id":"1","total":3048,"ms":17766.166169}
+{"_e":"metro:client_log","_t":1787146181861,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/authSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146181863,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146181863,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/Util/Utilities.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146181864,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/Util/Utilities.tsx -> src/redux/store.ts -> src/redux/slices/address/addressSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146181864,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/Util/Utilities.tsx -> src/redux/store.ts -> src/redux/slices/cart/cartSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146181864,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/Util/Utilities.tsx -> src/redux/store.ts -> src/redux/slices/coupon/couponSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146181864,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/Util/Utilities.tsx -> src/redux/store.ts -> src/redux/slices/notification/notificationSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146181865,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/Util/Utilities.tsx -> src/redux/store.ts -> src/redux/slices/order/orderSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146181865,"level":"warn","data":["Require cycle: src/Util/Utilities.tsx -> src/redux/store.ts -> src/redux/slices/order/orderSlice.tsx -> src/Util/Utilities.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146181866,"level":"warn","data":["Require cycle: src/redux/slices/productSlice/productSlice.tsx -> src/Util/Utilities.tsx -> src/redux/store.ts -> src/redux/slices/productSlice/productSlice.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146181866,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/Util/Utilities.tsx -> src/redux/store.ts -> src/redux/slices/userSlice/userSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146181866,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/Util/Utilities.tsx -> src/redux/store.ts -> src/redux/slices/balanceSheet/balanceSheetSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146181866,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/Util/Utilities.tsx -> src/redux/store.ts -> src/redux/slices/banner/bannerSlice.js -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146181866,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/Util/Utilities.tsx -> src/redux/store.ts -> src/redux/slices/brand/brandSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146181866,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/Util/Utilities.tsx -> src/redux/store.ts -> src/redux/slices/category/categorySlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146181867,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/Util/Utilities.tsx -> src/redux/store.ts -> src/redux/slices/flavour/flavorSlice.js -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146181867,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/Util/Utilities.tsx -> src/redux/store.ts -> src/redux/slices/origin/originSlice.js -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146181867,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/Util/Utilities.tsx -> src/redux/store.ts -> src/redux/slices/role/roleSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146181867,"level":"warn","data":["Require cycle: src/Util/Utilities.tsx -> src/redux/store.ts -> src/redux/slices/role/roleSlice.tsx -> src/Util/Utilities.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146181867,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/Util/Utilities.tsx -> src/redux/store.ts -> src/redux/slices/versions/versionSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146181867,"level":"error","data":["No reducer provided for key \"product\""]}
+{"_e":"metro:client_log","_t":1787146181868,"level":"warn","data":["Require cycle: src/screens/AccountsDetails/AccountDetails.tsx -> src/screens/AccountsDetails/AccountsPage.tsx -> src/screens/AccountsDetails/AccountDetails.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146181869,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146181869,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `setBackgroundMessageHandler`. Please use `setBackgroundMessageHandler()` instead."]}
+{"_e":"metro:client_log","_t":1787146182305,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146182311,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `requestPermission`. Please use `requestPermission()` instead."]}
+{"_e":"metro:client_log","_t":1787146182328,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146182338,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `onMessage`. Please use `onMessage()` instead."]}
+{"_e":"metro:client_log","_t":1787146182339,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146182341,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `onNotificationOpenedApp`. Please use `onNotificationOpenedApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146182345,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146182348,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `onTokenRefresh`. Please use `onTokenRefresh()` instead."]}
+{"_e":"metro:client_log","_t":1787146182353,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146182359,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `getInitialNotification`. Please use `getInitialNotification()` instead."]}
+{"_e":"metro:client_log","_t":1787146182362,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `AuthorizationStatus`. Please use `AuthorizationStatus` instead."]}
+{"_e":"metro:client_log","_t":1787146182487,"level":"warn","data":["SafeAreaView has been deprecated and will be removed in a future release. Please use 'react-native-safe-area-context' instead. See https://github.com/AppAndFlow/react-native-safe-area-context"]}
+{"_e":"metro:client_log","_t":1787146189952,"level":"warn","data":["[Reanimated] The `isReanimated3` function is deprecated. Please use the exported variable `reanimatedVersion` instead."]}
+{"_e":"metro:client_log","_t":1787146190003,"level":"warn","data":["[Reanimated] The `isReanimated3` function is deprecated. Please use the exported variable `reanimatedVersion` instead."]}
+{"_e":"metro:client_log","_t":1787146190043,"level":"error","data":["[Error: The `useLegacyImplementation` prop is not available with Reanimated 3 as it no longer includes support for Reanimated 1 legacy API. Remove the `useLegacyImplementation` prop from `Drawer.Navigator` to be able to use it.]"]}
+{"_e":"root:init","_t":1787146258488,"format":"v0-jsonl","version":"57.0.16"}
+{"_e":"devserver:start","_t":1787146258512,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../../../app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1787146259182,"serverRoot":"../../..","projectRoot":"../../..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"expo:dev-tools-plugin:load","_t":1787146259714,"plugins":[]}
+{"_e":"metro:instantiate","_t":1787146275136,"atlas":false,"workers":17,"host":"::","port":8081}
+{"_e":"metro:bundling:started","_t":1787146280691,"id":"1","platform":"android","environment":null,"entry":"index.js"}
+{"_e":"metro:bundling:progress","_t":1787146280692,"id":"1","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1787146280703,"id":"1","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1787146280812,"id":"1","progress":0.031141868512110732,"total":51,"current":9}
+{"_e":"metro:bundling:progress","_t":1787146280916,"id":"1","progress":0.031141868512110732,"total":287,"current":47}
+{"_e":"metro:bundling:progress","_t":1787146281016,"id":"1","progress":0.08903485952133196,"total":372,"current":111}
+{"_e":"metro:bundling:progress","_t":1787146281116,"id":"1","progress":0.22020710158559526,"total":488,"current":229}
+{"_e":"metro:bundling:progress","_t":1787146281216,"id":"1","progress":0.2357770212815021,"total":589,"current":286}
+{"_e":"metro:bundling:progress","_t":1787146281316,"id":"1","progress":0.27254541522491355,"total":680,"current":355}
+{"_e":"metro:bundling:progress","_t":1787146281416,"id":"1","progress":0.3217169590145366,"total":811,"current":460}
+{"_e":"metro:bundling:progress","_t":1787146281516,"id":"1","progress":0.3941680657644192,"total":884,"current":555}
+{"_e":"metro:bundling:progress","_t":1787146281617,"id":"1","progress":0.40519900924011915,"total":963,"current":613}
+{"_e":"metro:bundling:progress","_t":1787146281717,"id":"1","progress":0.5254481856038072,"total":1025,"current":743}
+{"_e":"metro:bundling:progress","_t":1787146281817,"id":"1","progress":0.5783040434404412,"total":1123,"current":854}
+{"_e":"metro:bundling:progress","_t":1787146281917,"id":"1","progress":0.6666815691721633,"total":1139,"current":930}
+{"_e":"metro:bundling:progress","_t":1787146282017,"id":"1","progress":0.7218715418182162,"total":1217,"current":1034}
+{"_e":"metro:bundling:progress","_t":1787146282117,"id":"1","progress":0.7218715418182162,"total":1306,"current":1071}
+{"_e":"metro:bundling:progress","_t":1787146282217,"id":"1","progress":0.7218715418182162,"total":1429,"current":1118}
+{"_e":"metro:bundling:progress","_t":1787146282317,"id":"1","progress":0.7218715418182162,"total":1468,"current":1191}
+{"_e":"metro:bundling:progress","_t":1787146282418,"id":"1","progress":0.7218715418182162,"total":1644,"current":1277}
+{"_e":"metro:bundling:progress","_t":1787146282518,"id":"1","progress":0.7218715418182162,"total":1761,"current":1347}
+{"_e":"metro:bundling:progress","_t":1787146282618,"id":"1","progress":0.7218715418182162,"total":1838,"current":1434}
+{"_e":"metro:bundling:progress","_t":1787146282718,"id":"1","progress":0.7218715418182162,"total":1992,"current":1535}
+{"_e":"metro:bundling:progress","_t":1787146282818,"id":"1","progress":0.7218715418182162,"total":2124,"current":1679}
+{"_e":"metro:bundling:progress","_t":1787146282918,"id":"1","progress":0.7218715418182162,"total":2166,"current":1801}
+{"_e":"metro:bundling:progress","_t":1787146283018,"id":"1","progress":0.7218715418182162,"total":2215,"current":1865}
+{"_e":"metro:bundling:progress","_t":1787146283118,"id":"1","progress":0.7945076503404128,"total":2301,"current":2051}
+{"_e":"metro:bundling:progress","_t":1787146283218,"id":"1","progress":0.8149043509819767,"total":2426,"current":2190}
+{"_e":"metro:bundling:progress","_t":1787146283318,"id":"1","progress":0.884575918024231,"total":2505,"current":2356}
+{"_e":"metro:bundling:progress","_t":1787146283418,"id":"1","progress":0.8966496986636388,"total":2675,"current":2533}
+{"_e":"metro:bundling:progress","_t":1787146283522,"id":"1","progress":0.9313605288775059,"total":2777,"current":2680}
+{"_e":"metro:bundling:progress","_t":1787146283622,"id":"1","progress":0.9313605288775059,"total":2904,"current":2768}
+{"_e":"metro:bundling:progress","_t":1787146283722,"id":"1","progress":0.9313605288775059,"total":3014,"current":2891}
+{"_e":"metro:bundling:progress","_t":1787146283842,"id":"1","progress":0.999,"total":3048,"current":3048}
+{"_e":"metro:bundling:done","_t":1787146284028,"id":"1","total":3048,"ms":3336.363369}
+{"_e":"metro:client_log","_t":1787146290686,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/authSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146290687,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146290687,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/Util/Utilities.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146290687,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/address/addressSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146290688,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/cart/cartSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146290688,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/coupon/couponSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146290688,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/notification/notificationSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146290688,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/order/orderSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146290689,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/userSlice/userSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146290689,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/balanceSheet/balanceSheetSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146290689,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/banner/bannerSlice.js -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146290690,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/brand/brandSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146290690,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/category/categorySlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146290690,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/flavour/flavorSlice.js -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146290690,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/origin/originSlice.js -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146290690,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/role/roleSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146290690,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/versions/versionSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146290690,"level":"warn","data":["Require cycle: src/screens/AccountsDetails/AccountDetails.tsx -> src/screens/AccountsDetails/AccountsPage.tsx -> src/screens/AccountsDetails/AccountDetails.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146290690,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146290690,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `setBackgroundMessageHandler`. Please use `setBackgroundMessageHandler()` instead."]}
+{"_e":"metro:client_log","_t":1787146291076,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146291083,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `requestPermission`. Please use `requestPermission()` instead."]}
+{"_e":"metro:client_log","_t":1787146291101,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146291103,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `onMessage`. Please use `onMessage()` instead."]}
+{"_e":"metro:client_log","_t":1787146291103,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146291104,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `onNotificationOpenedApp`. Please use `onNotificationOpenedApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146291104,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146291105,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `onTokenRefresh`. Please use `onTokenRefresh()` instead."]}
+{"_e":"metro:client_log","_t":1787146291106,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146291106,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `getInitialNotification`. Please use `getInitialNotification()` instead."]}
+{"_e":"metro:client_log","_t":1787146291137,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `AuthorizationStatus`. Please use `AuthorizationStatus` instead."]}
+{"_e":"metro:client_log","_t":1787146291196,"level":"warn","data":["SafeAreaView has been deprecated and will be removed in a future release. Please use 'react-native-safe-area-context' instead. See https://github.com/AppAndFlow/react-native-safe-area-context"]}
+{"_e":"metro:client_log","_t":1787146297167,"level":"warn","data":["[Reanimated] The `isReanimated3` function is deprecated. Please use the exported variable `reanimatedVersion` instead."]}
+{"_e":"metro:client_log","_t":1787146297214,"level":"warn","data":["[Reanimated] The `isReanimated3` function is deprecated. Please use the exported variable `reanimatedVersion` instead."]}
+{"_e":"metro:client_log","_t":1787146297247,"level":"error","data":["[Error: The `useLegacyImplementation` prop is not available with Reanimated 3 as it no longer includes support for Reanimated 1 legacy API. Remove the `useLegacyImplementation` prop from `Drawer.Navigator` to be able to use it.]"]}
+{"_e":"root:init","_t":1787146344065,"format":"v0-jsonl","version":"57.0.16"}
+{"_e":"env:mode","_t":1787146344066,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1787146344070,"mode":"development","files":["../../../.env"],"env":{"API_BaseURLs":"https://phpstack-1529799-5896323.cloudwaysapps.com/en/stg-backend/api","IMAGE_BASE_URL":"https://phpstack-1529799-5896323.cloudwaysapps.com/public","IMAGE_BASE_URl_ACCOUNT":"https://phpstack-1529799-5896323.cloudwaysapps.com/public","NEXTAUTH_SECRET":"CHANGE_ME_IN_LOCAL_ENV","baseURL":"https://phpstack-1529799-5896323.cloudwaysapps.com"}}
+{"_e":"devserver:start","_t":1787146344629,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../../../app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1787146345150,"serverRoot":"../../..","projectRoot":"../../..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"expo:dev-tools-plugin:load","_t":1787146345786,"plugins":[]}
+{"_e":"metro:instantiate","_t":1787146360804,"atlas":false,"workers":17,"host":"::","port":8081}
+{"_e":"root:init","_t":1787146427503,"format":"v0-jsonl","version":"57.0.16"}
+{"_e":"metro:bundling:started","_t":1787146433520,"id":"1","platform":"android","environment":null,"entry":"index.js"}
+{"_e":"metro:bundling:progress","_t":1787146433521,"id":"1","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1787146433533,"id":"1","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1787146435360,"id":"1","progress":0.010000000000000002,"total":1,"current":1}
+{"_e":"metro:bundling:progress","_t":1787146435460,"id":"1","progress":0.010000000000000002,"total":8,"current":1}
+{"_e":"metro:bundling:progress","_t":1787146435485,"id":"1","progress":0.04000000000000001,"total":8,"current":2}
+{"_e":"metro:bundling:progress","_t":1787146435586,"id":"1","progress":0.04000000000000001,"total":9,"current":2}
+{"_e":"metro:bundling:progress","_t":1787146435647,"id":"1","progress":0.09,"total":9,"current":3}
+{"_e":"metro:bundling:progress","_t":1787146435748,"id":"1","progress":0.09,"total":108,"current":3}
+{"_e":"metro:bundling:progress","_t":1787146435862,"id":"1","progress":0.09,"total":114,"current":6}
+{"_e":"metro:bundling:progress","_t":1787146435946,"id":"1","progress":0.09,"total":114,"current":7}
+{"_e":"metro:bundling:progress","_t":1787146436046,"id":"1","progress":0.09,"total":121,"current":10}
+{"_e":"metro:bundling:progress","_t":1787146436157,"id":"1","progress":0.09,"total":124,"current":12}
+{"_e":"metro:bundling:progress","_t":1787146436390,"id":"1","progress":0.09,"total":124,"current":13}
+{"_e":"metro:bundling:progress","_t":1787146436491,"id":"1","progress":0.09,"total":139,"current":15}
+{"_e":"metro:bundling:progress","_t":1787146436591,"id":"1","progress":0.09,"total":143,"current":16}
+{"_e":"metro:bundling:progress","_t":1787146436711,"id":"1","progress":0.09,"total":143,"current":17}
+{"_e":"metro:bundling:progress","_t":1787146436905,"id":"1","progress":0.09,"total":143,"current":18}
+{"_e":"metro:bundling:progress","_t":1787146437006,"id":"1","progress":0.09,"total":146,"current":19}
+{"_e":"metro:bundling:progress","_t":1787146437041,"id":"1","progress":0.09,"total":146,"current":20}
+{"_e":"metro:bundling:progress","_t":1787146437140,"id":"1","progress":0.09,"total":150,"current":21}
+{"_e":"metro:bundling:progress","_t":1787146437298,"id":"1","progress":0.09,"total":150,"current":23}
+{"_e":"metro:bundling:progress","_t":1787146437413,"id":"1","progress":0.09,"total":150,"current":27}
+{"_e":"metro:bundling:progress","_t":1787146437541,"id":"1","progress":0.09,"total":154,"current":31}
+{"_e":"metro:bundling:progress","_t":1787146437641,"id":"1","progress":0.09,"total":158,"current":35}
+{"_e":"metro:bundling:progress","_t":1787146437741,"id":"1","progress":0.09,"total":166,"current":39}
+{"_e":"metro:bundling:progress","_t":1787146437844,"id":"1","progress":0.09,"total":180,"current":46}
+{"_e":"metro:bundling:progress","_t":1787146437946,"id":"1","progress":0.1054575406525667,"total":194,"current":63}
+{"_e":"metro:bundling:progress","_t":1787146438048,"id":"1","progress":0.15781572527678736,"total":219,"current":87}
+{"_e":"metro:bundling:progress","_t":1787146438149,"id":"1","progress":0.2364628988850442,"total":255,"current":124}
+{"_e":"metro:bundling:progress","_t":1787146438249,"id":"1","progress":0.30725637896449665,"total":267,"current":148}
+{"_e":"metro:bundling:progress","_t":1787146438350,"id":"1","progress":0.30725637896449665,"total":308,"current":170}
+{"_e":"metro:bundling:progress","_t":1787146438450,"id":"1","progress":0.3072679448483484,"total":359,"current":199}
+{"_e":"metro:bundling:progress","_t":1787146438550,"id":"1","progress":0.3072679448483484,"total":408,"current":225}
+{"_e":"metro:bundling:progress","_t":1787146438650,"id":"1","progress":0.3411870032317233,"total":428,"current":250}
+{"_e":"metro:bundling:progress","_t":1787146438750,"id":"1","progress":0.35126059007134364,"total":464,"current":275}
+{"_e":"metro:bundling:progress","_t":1787146438850,"id":"1","progress":0.4093830795748348,"total":472,"current":302}
+{"_e":"metro:bundling:progress","_t":1787146438952,"id":"1","progress":0.4215886683186011,"total":499,"current":324}
+{"_e":"metro:bundling:progress","_t":1787146439053,"id":"1","progress":0.43774857865716604,"total":529,"current":350}
+{"_e":"metro:bundling:progress","_t":1787146439153,"id":"1","progress":0.43774857865716604,"total":577,"current":376}
+{"_e":"metro:bundling:progress","_t":1787146439255,"id":"1","progress":0.43774857865716604,"total":617,"current":396}
+{"_e":"metro:bundling:progress","_t":1787146439356,"id":"1","progress":0.43774857865716604,"total":647,"current":428}
+{"_e":"metro:bundling:progress","_t":1787146439456,"id":"1","progress":0.4969094329481322,"total":671,"current":473}
+{"_e":"metro:bundling:progress","_t":1787146439557,"id":"1","progress":0.5460294463152949,"total":678,"current":501}
+{"_e":"metro:bundling:progress","_t":1787146439666,"id":"1","progress":0.5799746900999031,"total":692,"current":527}
+{"_e":"metro:bundling:progress","_t":1787146439767,"id":"1","progress":0.5824643256714171,"total":739,"current":564}
+{"_e":"metro:bundling:progress","_t":1787146439867,"id":"1","progress":0.6060582163279551,"total":772,"current":601}
+{"_e":"metro:bundling:progress","_t":1787146439971,"id":"1","progress":0.6060582163279551,"total":838,"current":615}
+{"_e":"metro:bundling:progress","_t":1787146440071,"id":"1","progress":0.6060582163279551,"total":871,"current":644}
+{"_e":"metro:bundling:progress","_t":1787146440171,"id":"1","progress":0.6060582163279551,"total":885,"current":669}
+{"_e":"metro:bundling:progress","_t":1787146440274,"id":"1","progress":0.6060582163279551,"total":899,"current":698}
+{"_e":"metro:bundling:progress","_t":1787146440377,"id":"1","progress":0.6358009954784787,"total":913,"current":728}
+{"_e":"metro:bundling:progress","_t":1787146440477,"id":"1","progress":0.6403419259989773,"total":936,"current":749}
+{"_e":"metro:bundling:progress","_t":1787146440577,"id":"1","progress":0.6403419259989773,"total":957,"current":761}
+{"_e":"metro:bundling:progress","_t":1787146440678,"id":"1","progress":0.6403419259989773,"total":974,"current":779}
+{"_e":"metro:bundling:progress","_t":1787146440778,"id":"1","progress":0.6403419259989773,"total":1001,"current":794}
+{"_e":"metro:bundling:progress","_t":1787146440879,"id":"1","progress":0.6403419259989773,"total":1032,"current":808}
+{"_e":"metro:bundling:progress","_t":1787146440979,"id":"1","progress":0.6403419259989773,"total":1063,"current":828}
+{"_e":"metro:bundling:progress","_t":1787146441110,"id":"1","progress":0.6403419259989773,"total":1078,"current":843}
+{"_e":"metro:bundling:progress","_t":1787146441211,"id":"1","progress":0.6403419259989773,"total":1095,"current":875}
+{"_e":"metro:bundling:progress","_t":1787146441312,"id":"1","progress":0.7065742491073304,"total":1104,"current":928}
+{"_e":"metro:bundling:progress","_t":1787146441422,"id":"1","progress":0.7211514235323759,"total":1134,"current":963}
+{"_e":"metro:bundling:progress","_t":1787146441541,"id":"1","progress":0.7211514235323759,"total":1157,"current":977}
+{"_e":"metro:bundling:progress","_t":1787146441642,"id":"1","progress":0.7211514235323759,"total":1201,"current":1002}
+{"_e":"metro:bundling:progress","_t":1787146441743,"id":"1","progress":0.7506317039995868,"total":1205,"current":1044}
+{"_e":"metro:bundling:progress","_t":1787146441855,"id":"1","progress":0.7633240997229918,"total":1235,"current":1079}
+{"_e":"metro:bundling:progress","_t":1787146441955,"id":"1","progress":0.7932795289708531,"total":1253,"current":1116}
+{"_e":"metro:bundling:progress","_t":1787146442058,"id":"1","progress":0.8050274180193411,"total":1265,"current":1135}
+{"_e":"metro:bundling:progress","_t":1787146442160,"id":"1","progress":0.8050274180193411,"total":1311,"current":1146}
+{"_e":"metro:bundling:progress","_t":1787146442263,"id":"1","progress":0.8050274180193411,"total":1316,"current":1150}
+{"_e":"metro:bundling:progress","_t":1787146442369,"id":"1","progress":0.8050274180193411,"total":1337,"current":1161}
+{"_e":"metro:bundling:progress","_t":1787146442469,"id":"1","progress":0.8050274180193411,"total":1393,"current":1180}
+{"_e":"metro:bundling:progress","_t":1787146442585,"id":"1","progress":0.8050274180193411,"total":1423,"current":1196}
+{"_e":"metro:bundling:progress","_t":1787146442786,"id":"1","progress":0.8050274180193411,"total":1474,"current":1218}
+{"_e":"metro:bundling:progress","_t":1787146442888,"id":"1","progress":0.8050274180193411,"total":1528,"current":1249}
+{"_e":"metro:bundling:progress","_t":1787146442988,"id":"1","progress":0.8050274180193411,"total":1554,"current":1277}
+{"_e":"metro:bundling:progress","_t":1787146443090,"id":"1","progress":0.8050274180193411,"total":1576,"current":1294}
+{"_e":"metro:bundling:progress","_t":1787146443191,"id":"1","progress":0.8050274180193411,"total":1615,"current":1312}
+{"_e":"metro:bundling:progress","_t":1787146443291,"id":"1","progress":0.8050274180193411,"total":1642,"current":1338}
+{"_e":"metro:bundling:progress","_t":1787146443393,"id":"1","progress":0.8050274180193411,"total":1661,"current":1348}
+{"_e":"metro:bundling:progress","_t":1787146443494,"id":"1","progress":0.8050274180193411,"total":1673,"current":1354}
+{"_e":"metro:bundling:progress","_t":1787146443595,"id":"1","progress":0.8050274180193411,"total":1690,"current":1372}
+{"_e":"metro:bundling:progress","_t":1787146443696,"id":"1","progress":0.8050274180193411,"total":1714,"current":1395}
+{"_e":"metro:bundling:progress","_t":1787146443795,"id":"1","progress":0.8050274180193411,"total":1726,"current":1408}
+{"_e":"metro:bundling:progress","_t":1787146443895,"id":"1","progress":0.8050274180193411,"total":1766,"current":1427}
+{"_e":"metro:bundling:progress","_t":1787146443995,"id":"1","progress":0.8050274180193411,"total":1815,"current":1449}
+{"_e":"metro:bundling:progress","_t":1787146444096,"id":"1","progress":0.8050274180193411,"total":1822,"current":1481}
+{"_e":"metro:bundling:progress","_t":1787146444197,"id":"1","progress":0.8050274180193411,"total":1912,"current":1508}
+{"_e":"metro:bundling:progress","_t":1787146444298,"id":"1","progress":0.8050274180193411,"total":1943,"current":1543}
+{"_e":"metro:bundling:progress","_t":1787146444398,"id":"1","progress":0.8050274180193411,"total":1957,"current":1566}
+{"_e":"metro:bundling:progress","_t":1787146444498,"id":"1","progress":0.8050274180193411,"total":1990,"current":1592}
+{"_e":"metro:bundling:progress","_t":1787146444602,"id":"1","progress":0.8050274180193411,"total":2010,"current":1625}
+{"_e":"metro:bundling:progress","_t":1787146444719,"id":"1","progress":0.8050274180193411,"total":2023,"current":1654}
+{"_e":"metro:bundling:progress","_t":1787146444819,"id":"1","progress":0.8050274180193411,"total":2059,"current":1686}
+{"_e":"metro:bundling:progress","_t":1787146444919,"id":"1","progress":0.8050274180193411,"total":2121,"current":1738}
+{"_e":"metro:bundling:progress","_t":1787146445019,"id":"1","progress":0.8050274180193411,"total":2154,"current":1759}
+{"_e":"metro:bundling:progress","_t":1787146445120,"id":"1","progress":0.8050274180193411,"total":2157,"current":1773}
+{"_e":"metro:bundling:progress","_t":1787146445220,"id":"1","progress":0.8050274180193411,"total":2178,"current":1788}
+{"_e":"metro:bundling:progress","_t":1787146445320,"id":"1","progress":0.8050274180193411,"total":2189,"current":1813}
+{"_e":"metro:bundling:progress","_t":1787146445421,"id":"1","progress":0.8050274180193411,"total":2202,"current":1832}
+{"_e":"metro:bundling:progress","_t":1787146445521,"id":"1","progress":0.8050274180193411,"total":2208,"current":1875}
+{"_e":"metro:bundling:progress","_t":1787146445622,"id":"1","progress":0.8050274180193411,"total":2225,"current":1927}
+{"_e":"metro:bundling:progress","_t":1787146445722,"id":"1","progress":0.8050274180193411,"total":2267,"current":1968}
+{"_e":"metro:bundling:progress","_t":1787146445822,"id":"1","progress":0.8050274180193411,"total":2304,"current":2000}
+{"_e":"metro:bundling:progress","_t":1787146445924,"id":"1","progress":0.8050274180193411,"total":2322,"current":2033}
+{"_e":"metro:bundling:progress","_t":1787146446025,"id":"1","progress":0.8050274180193411,"total":2349,"current":2088}
+{"_e":"metro:bundling:progress","_t":1787146446126,"id":"1","progress":0.8050274180193411,"total":2370,"current":2118}
+{"_e":"metro:bundling:progress","_t":1787146446228,"id":"1","progress":0.8050274180193411,"total":2390,"current":2137}
+{"_e":"metro:bundling:progress","_t":1787146446338,"id":"1","progress":0.8050274180193411,"total":2401,"current":2149}
+{"_e":"metro:bundling:progress","_t":1787146446472,"id":"1","progress":0.8050274180193411,"total":2403,"current":2151}
+{"_e":"metro:bundling:progress","_t":1787146446595,"id":"1","progress":0.8050274180193411,"total":2411,"current":2158}
+{"_e":"metro:bundling:progress","_t":1787146446695,"id":"1","progress":0.8096273720578339,"total":2415,"current":2173}
+{"_e":"metro:bundling:progress","_t":1787146446798,"id":"1","progress":0.8248065070285514,"total":2418,"current":2196}
+{"_e":"metro:bundling:progress","_t":1787146446897,"id":"1","progress":0.8472193243163341,"total":2426,"current":2233}
+{"_e":"metro:bundling:progress","_t":1787146447011,"id":"1","progress":0.8524766367352539,"total":2451,"current":2263}
+{"_e":"metro:bundling:progress","_t":1787146447112,"id":"1","progress":0.8741123530265641,"total":2490,"current":2328}
+{"_e":"metro:bundling:progress","_t":1787146447211,"id":"1","progress":0.8932785822763046,"total":2497,"current":2360}
+{"_e":"metro:bundling:progress","_t":1787146447311,"id":"1","progress":0.8941845861882405,"total":2519,"current":2382}
+{"_e":"metro:bundling:progress","_t":1787146447411,"id":"1","progress":0.9022750732111164,"total":2534,"current":2407}
+{"_e":"metro:bundling:progress","_t":1787146447511,"id":"1","progress":0.9138644690536174,"total":2566,"current":2453}
+{"_e":"metro:bundling:progress","_t":1787146447611,"id":"1","progress":0.9138644690536174,"total":2618,"current":2501}
+{"_e":"metro:bundling:progress","_t":1787146447715,"id":"1","progress":0.9138644690536174,"total":2678,"current":2555}
+{"_e":"metro:bundling:progress","_t":1787146447886,"id":"1","progress":0.9326162859497941,"total":2713,"current":2620}
+{"_e":"metro:bundling:progress","_t":1787146447986,"id":"1","progress":0.9443762609995128,"total":2765,"current":2687}
+{"_e":"metro:bundling:progress","_t":1787146448087,"id":"1","progress":0.9443762609995128,"total":2839,"current":2739}
+{"_e":"metro:bundling:progress","_t":1787146448191,"id":"1","progress":0.9443762609995128,"total":2907,"current":2792}
+{"_e":"metro:bundling:progress","_t":1787146448293,"id":"1","progress":0.9443762609995128,"total":2997,"current":2846}
+{"_e":"metro:bundling:progress","_t":1787146448393,"id":"1","progress":0.9443762609995128,"total":3024,"current":2910}
+{"_e":"metro:bundling:progress","_t":1787146448494,"id":"1","progress":0.9842211547887462,"total":3030,"current":3006}
+{"_e":"metro:bundling:progress","_t":1787146448595,"id":"1","progress":0.9947368512414052,"total":3036,"current":3028}
+{"_e":"metro:bundling:progress","_t":1787146448696,"id":"1","progress":0.9986837777010186,"total":3038,"current":3036}
+{"_e":"metro:bundling:progress","_t":1787146448796,"id":"1","progress":0.9986837777010186,"total":3046,"current":3039}
+{"_e":"metro:bundling:progress","_t":1787146448897,"id":"1","progress":0.9986837777010186,"total":3046,"current":3040}
+{"_e":"metro:bundling:progress","_t":1787146448935,"id":"1","progress":0.9986837777010186,"total":3046,"current":3041}
+{"_e":"metro:bundling:progress","_t":1787146449036,"id":"1","progress":0.9986837777010186,"total":3046,"current":3042}
+{"_e":"metro:bundling:progress","_t":1787146449087,"id":"1","progress":0.9986837777010186,"total":3046,"current":3043}
+{"_e":"metro:bundling:progress","_t":1787146449188,"id":"1","progress":0.999,"total":3046,"current":3045}
+{"_e":"metro:bundling:progress","_t":1787146450372,"id":"1","progress":0.999,"total":3046,"current":3046}
+{"_e":"metro:bundling:progress","_t":1787146450475,"id":"1","progress":0.999,"total":3048,"current":3048}
+{"_e":"metro:bundling:done","_t":1787146451392,"id":"1","total":3048,"ms":17871.860305}
+{"_e":"metro:client_log","_t":1787146457907,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/authSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146457908,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146457909,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/Util/Utilities.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146457909,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/address/addressSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146457909,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/cart/cartSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146457909,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/coupon/couponSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146457909,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/notification/notificationSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146457910,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/order/orderSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146457910,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/userSlice/userSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146457910,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/balanceSheet/balanceSheetSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146457911,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/banner/bannerSlice.js -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146457911,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/brand/brandSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146457912,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/category/categorySlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146457912,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/flavour/flavorSlice.js -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146457912,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/origin/originSlice.js -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146457913,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/role/roleSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146457913,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/versions/versionSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146457914,"level":"warn","data":["Require cycle: src/screens/AccountsDetails/AccountDetails.tsx -> src/screens/AccountsDetails/AccountsPage.tsx -> src/screens/AccountsDetails/AccountDetails.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146457914,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146457915,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `setBackgroundMessageHandler`. Please use `setBackgroundMessageHandler()` instead."]}
+{"_e":"metro:client_log","_t":1787146458367,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146458373,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `requestPermission`. Please use `requestPermission()` instead."]}
+{"_e":"metro:client_log","_t":1787146458395,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146458396,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `onMessage`. Please use `onMessage()` instead."]}
+{"_e":"metro:client_log","_t":1787146458397,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146458398,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `onNotificationOpenedApp`. Please use `onNotificationOpenedApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146458398,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146458399,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `onTokenRefresh`. Please use `onTokenRefresh()` instead."]}
+{"_e":"metro:client_log","_t":1787146458399,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146458401,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `getInitialNotification`. Please use `getInitialNotification()` instead."]}
+{"_e":"metro:client_log","_t":1787146458422,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `AuthorizationStatus`. Please use `AuthorizationStatus` instead."]}
+{"_e":"metro:client_log","_t":1787146458475,"level":"warn","data":["SafeAreaView has been deprecated and will be removed in a future release. Please use 'react-native-safe-area-context' instead. See https://github.com/AppAndFlow/react-native-safe-area-context"]}
+{"_e":"metro:client_log","_t":1787146464513,"level":"warn","data":["[Reanimated] The `isReanimated3` function is deprecated. Please use the exported variable `reanimatedVersion` instead."]}
+{"_e":"metro:client_log","_t":1787146464567,"level":"warn","data":["[Reanimated] The `isReanimated3` function is deprecated. Please use the exported variable `reanimatedVersion` instead."]}
+{"_e":"metro:client_log","_t":1787146464605,"level":"error","data":["[Error: The `useLegacyImplementation` prop is not available with Reanimated 3 as it no longer includes support for Reanimated 1 legacy API. Remove the `useLegacyImplementation` prop from `Drawer.Navigator` to be able to use it.]"]}
+{"_e":"metro:client_log","_t":1787146553517,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146553524,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `requestPermission`. Please use `requestPermission()` instead."]}
+{"_e":"metro:client_log","_t":1787146553524,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146553524,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `onMessage`. Please use `onMessage()` instead."]}
+{"_e":"metro:client_log","_t":1787146553524,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146553525,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `onNotificationOpenedApp`. Please use `onNotificationOpenedApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146553531,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146553531,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `onTokenRefresh`. Please use `onTokenRefresh()` instead."]}
+{"_e":"metro:client_log","_t":1787146553531,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146553531,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `getInitialNotification`. Please use `getInitialNotification()` instead."]}
+{"_e":"metro:client_log","_t":1787146553542,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `AuthorizationStatus`. Please use `AuthorizationStatus` instead."]}
+{"_e":"metro:client_log","_t":1787146559610,"level":"error","data":["[TypeError: undefined is not a function]"]}
+{"_e":"metro:client_log","_t":1787146564424,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146564426,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `requestPermission`. Please use `requestPermission()` instead."]}
+{"_e":"metro:client_log","_t":1787146564430,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146564431,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `onMessage`. Please use `onMessage()` instead."]}
+{"_e":"metro:client_log","_t":1787146564431,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146564431,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `onNotificationOpenedApp`. Please use `onNotificationOpenedApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146564433,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146564436,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `onTokenRefresh`. Please use `onTokenRefresh()` instead."]}
+{"_e":"metro:client_log","_t":1787146564438,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146564441,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `getInitialNotification`. Please use `getInitialNotification()` instead."]}
+{"_e":"metro:client_log","_t":1787146564446,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `AuthorizationStatus`. Please use `AuthorizationStatus` instead."]}
+{"_e":"metro:bundling:started","_t":1787146570157,"id":"6","platform":"android","environment":null,"entry":"index.js"}
+{"_e":"metro:bundling:progress","_t":1787146570157,"id":"6","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:done","_t":1787146570385,"id":"6","total":1,"ms":228.635451}
+{"_e":"metro:client_log","_t":1787146576016,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/authSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146576016,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146576017,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/slices/productSlice/productSlice.tsx -> src/Util/Utilities.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146576017,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/address/addressSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146576017,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/cart/cartSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146576017,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/coupon/couponSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146576018,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/notification/notificationSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146576018,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/order/orderSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146576018,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/userSlice/userSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146576018,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/balanceSheet/balanceSheetSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146576019,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/banner/bannerSlice.js -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146576020,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/brand/brandSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146576020,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/category/categorySlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146576020,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/flavour/flavorSlice.js -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146576021,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/origin/originSlice.js -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146576021,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/role/roleSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146576021,"level":"warn","data":["Require cycle: src/services/ApiService.tsx -> src/redux/store.ts -> src/redux/slices/versions/versionSlice.tsx -> src/services/ApiService.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146576022,"level":"warn","data":["Require cycle: src/screens/AccountsDetails/AccountDetails.tsx -> src/screens/AccountsDetails/AccountsPage.tsx -> src/screens/AccountsDetails/AccountDetails.tsx\n\nRequire cycles are allowed, but can result in uninitialized values. Consider refactoring to remove the need for a cycle."]}
+{"_e":"metro:client_log","_t":1787146576022,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146576022,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `setBackgroundMessageHandler`. Please use `setBackgroundMessageHandler()` instead."]}
+{"_e":"metro:client_log","_t":1787146576424,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146576430,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `requestPermission`. Please use `requestPermission()` instead."]}
+{"_e":"metro:client_log","_t":1787146576439,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146576439,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `onMessage`. Please use `onMessage()` instead."]}
+{"_e":"metro:client_log","_t":1787146576441,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146576442,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `onNotificationOpenedApp`. Please use `onNotificationOpenedApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146576443,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146576444,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `onTokenRefresh`. Please use `onTokenRefresh()` instead."]}
+{"_e":"metro:client_log","_t":1787146576459,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22 Please use `getApp()` instead."]}
+{"_e":"metro:client_log","_t":1787146576459,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `getInitialNotification`. Please use `getInitialNotification()` instead."]}
+{"_e":"metro:client_log","_t":1787146576477,"level":"warn","data":["This method is deprecated (as well as all React Native Firebase namespaced API) and will be removed in the next major release as part of move to match Firebase Web modular SDK API. Please see migration guide for more details: https://rnfirebase.io/migrating-to-v22. Method called was `AuthorizationStatus`. Please use `AuthorizationStatus` instead."]}
+{"_e":"metro:client_log","_t":1787146576528,"level":"warn","data":["SafeAreaView has been deprecated and will be removed in a future release. Please use 'react-native-safe-area-context' instead. See https://github.com/AppAndFlow/react-native-safe-area-context"]}
+{"_e":"metro:client_log","_t":1787146582645,"level":"error","data":["[TypeError: undefined is not a function]"]}
+{"_e":"root:init","_t":1787146898111,"format":"v0-jsonl","version":"57.0.16"}
+{"_e":"env:mode","_t":1787146898112,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1787146898117,"mode":"development","files":["../../../.env"],"env":{"API_BaseURLs":"https://phpstack-1529799-5896323.cloudwaysapps.com/en/stg-backend/api","IMAGE_BASE_URL":"https://phpstack-1529799-5896323.cloudwaysapps.com/public","IMAGE_BASE_URl_ACCOUNT":"https://phpstack-1529799-5896323.cloudwaysapps.com/public","NEXTAUTH_SECRET":"CHANGE_ME_IN_LOCAL_ENV","baseURL":"https://phpstack-1529799-5896323.cloudwaysapps.com"}}
+{"_e":"devserver:start","_t":1787146898680,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../../../app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1787146899194,"serverRoot":"../../..","projectRoot":"../../..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"expo:dev-tools-plugin:load","_t":1787146899755,"plugins":[]}
+{"_e":"metro:instantiate","_t":1787146915173,"atlas":false,"workers":17,"host":"::","port":8081}
+{"_e":"metro:server_log","_t":1787147101998,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","com.BazaarB2B","Pixel 7a","60"]}
+{"_e":"root:init","_t":1787147176112,"format":"v0-jsonl","version":"57.0.16"}
+{"_e":"env:mode","_t":1787147176113,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1787147176118,"mode":"development","files":["../../../.env"],"env":{"API_BaseURLs":"https://phpstack-1529799-5896323.cloudwaysapps.com/en/stg-backend/api","IMAGE_BASE_URL":"https://phpstack-1529799-5896323.cloudwaysapps.com/public","IMAGE_BASE_URl_ACCOUNT":"https://phpstack-1529799-5896323.cloudwaysapps.com/public","NEXTAUTH_SECRET":"CHANGE_ME_IN_LOCAL_ENV","baseURL":"https://phpstack-1529799-5896323.cloudwaysapps.com"}}
+{"_e":"devserver:start","_t":1787147176722,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../../../app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1787147177302,"serverRoot":"../../..","projectRoot":"../../..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"expo:dev-tools-plugin:load","_t":1787147177891,"plugins":[]}
+{"_e":"metro:instantiate","_t":1787147189725,"atlas":false,"workers":17,"host":"::","port":8081}
+{"_e":"root:init","_t":1787151547415,"format":"v0-jsonl","version":"57.0.16"}
+{"_e":"env:mode","_t":1787151547416,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1787151547421,"mode":"development","files":["../../../.env"],"env":{"API_BaseURLs":"https://phpstack-1529799-5896323.cloudwaysapps.com/en/stg-backend/api","IMAGE_BASE_URL":"https://phpstack-1529799-5896323.cloudwaysapps.com/public","IMAGE_BASE_URl_ACCOUNT":"https://phpstack-1529799-5896323.cloudwaysapps.com/public","NEXTAUTH_SECRET":"CHANGE_ME_IN_LOCAL_ENV","baseURL":"https://phpstack-1529799-5896323.cloudwaysapps.com"}}
+{"_e":"devserver:start","_t":1787151548020,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../../../app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1787151548644,"serverRoot":"../../..","projectRoot":"../../..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"expo:dev-tools-plugin:load","_t":1787151549245,"plugins":[]}
+{"_e":"metro:instantiate","_t":1787151561102,"atlas":false,"workers":17,"host":"::","port":8081}

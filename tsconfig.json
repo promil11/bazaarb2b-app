@@ -1,0 +1,9 @@
+{
+  "extends": "@react-native/typescript-config/tsconfig.json",
+  "compilerOptions": {
+    "lib": ["esnext", "dom"],
+    "target": "esnext",
+    "module": "esnext"
+  },
+  "include": ["**/*.ts", "**/*.tsx", "env.d.ts"]
+}
