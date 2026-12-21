@@ -14,7 +14,9 @@ import Search from "../../components/SearchBar/Search";
 import Slider from "../../components/Slider/Slider";
 import { getBannerList } from "../../redux/slices/banner/bannerSlice";
 import { getCartListing } from "../../redux/slices/cart/cartSlice";
-import { userRequestedProduct } from "../../redux/slices/productSlice/productSlice";
+import { getParentCategoryListing } from "../../redux/slices/category/categorySlice";
+import { getHighlightProduct, userRequestedProduct } from "../../redux/slices/productSlice/productSlice";
+import { usePullToRefresh } from "../../components/PullToRefresh/usePullToRefresh";
 import { AppDispatch, RootState } from "../../redux/store";
 import { useCollapsibleHeader } from "../../Util/useCollapsibleHeader";
 import { useFlatListScrollToTopOnFocus } from "../../Util/Utilities";
@@ -82,6 +84,37 @@ const Home = () => {
     }
   }, [redirectToLogin, navigation]);
 
+  const refreshHome = useCallback(async () => {
+    const isAuthenticated = Boolean(
+      session &&
+      session?.user?.status === "authenticated" &&
+      session?.user?.accessToken,
+    );
+    const config = { accessToken: session?.user?.accessToken };
+    const tasks: Promise<any>[] = [
+      dispatch(getBannerList()),
+      //@ts-ignore
+      dispatch(getParentCategoryListing({ config })),
+    ];
+    if (isAuthenticated) {
+      //@ts-ignore
+      tasks.push(dispatch(getCartListing(config)));
+      tasks.push(dispatch(userRequestedProduct({ config })));
+      tasks.push(dispatch(getHighlightProduct(config)));
+    }
+    await Promise.allSettled(tasks);
+  }, [dispatch, session]);
+
+  const {
+    refreshControl,
+    webContainerProps,
+    composeOnScroll,
+    pullIndicator,
+  } = usePullToRefresh({
+    onRefresh: refreshHome,
+    progressViewOffset: headerHeight + 8,
+  });
+
   const renderSectionItem = useCallback(
     ({ item }: any) => <View>{item.renderItem()}</View>,
     []
@@ -113,7 +146,8 @@ const Home = () => {
           />
         </LinearGradient>
       </Animated.View>
-      <View style={styles.cardContainer}>
+      <View style={styles.cardContainer} {...webContainerProps}>
+        {pullIndicator}
         <FlatList
           data={data}
           renderItem={renderSectionItem}
@@ -121,8 +155,9 @@ const Home = () => {
           ref={flatListRef}
           showsVerticalScrollIndicator={false}
           removeClippedSubviews={false}
-          onScroll={onScroll}
+          onScroll={composeOnScroll(onScroll)}
           scrollEventThrottle={16}
+          refreshControl={refreshControl}
           contentContainerStyle={[
             styles.listContentContainer,
             { paddingTop: headerHeight + 8 },

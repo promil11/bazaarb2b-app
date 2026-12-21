@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, FlatList, Image, RefreshControl, Text, View, TouchableOpacity, useWindowDimensions } from "react-native";
+import { ActivityIndicator, FlatList, Image, Platform, RefreshControl, Text, View, TouchableOpacity, useWindowDimensions } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import Svg, { Circle, Path } from "react-native-svg";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
@@ -329,11 +329,16 @@ const ProductListComponent = ({
         removeClippedSubviews={true}
         windowSize={15}
         refreshControl={
-          <RefreshControl
-            refreshing={refreshing}  // Use parent's refreshing state
-            onRefresh={onRefresh}     // Trigger parent's refresh logic
-            progressViewOffset={extraTopPadding}
-          />
+          Platform.OS !== "web" ? (
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              colors={["#223794"]}
+              tintColor="#223794"
+              progressBackgroundColor="#FFFFFF"
+              progressViewOffset={extraTopPadding}
+            />
+          ) : undefined
         }
       />
     </View>

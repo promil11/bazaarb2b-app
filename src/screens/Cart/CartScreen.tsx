@@ -23,6 +23,7 @@ import EmptyCartIcon from "../../components/Icons/EmptyCart/EmptyCart.tsx";
 import GreenTickIcon from "../../components/Icons/GreenTick/GreenTick.tsx";
 import OrderConfirmationIcon from "../../components/Icons/OrderConfirmation/OrderConfirmation.tsx";
 import PrimaryButton from "../../components/PrimaryButton/PrimaryButton";
+import { usePullToRefresh } from "../../components/PullToRefresh/usePullToRefresh";
 import { windowWidth } from "../../constants/common.constants";
 import { getAddressListing } from "../../redux/slices/address/addressSlice";
 import { clearCart, getCartListing, removeFromCart } from "../../redux/slices/cart/cartSlice";
@@ -224,6 +225,28 @@ const CartScreen = () => {
       });
     }
   }, [dispatch, session, currentForm]);
+
+  const refreshCart = useCallback(async () => {
+    if (session && session?.user?.status === "authenticated" && session?.user?.accessToken) {
+      const authConfig = { accessToken: session?.user?.accessToken };
+      await Promise.allSettled([
+        dispatch(getShippingRules({ config: authConfig, roleId: session?.user?.roleId })),
+        dispatch(getAddressListing({ config: authConfig })),
+        //@ts-ignore
+        dispatch(getCartListing(authConfig)),
+      ]);
+    }
+  }, [dispatch, session]);
+
+  const {
+    refreshControl,
+    webContainerProps,
+    composeOnScroll,
+    pullIndicator,
+  } = usePullToRefresh({
+    onRefresh: refreshCart,
+    progressViewOffset: headerHeight,
+  });
 
   const getCartProductPrice = (item: any) =>
     item?.product?.prices?.find(
@@ -739,7 +762,8 @@ const CartScreen = () => {
     // (<View style={{ flex: 1, backgroundColor: '#fff', paddingBottom: insets.bottom }}>
     (<View style={{ flex: 1, backgroundColor: '#F8FAFC', overflow: 'hidden' }}>
       {filterCartItem.length > 0 ? (
-        <View style={{ flex: 1, overflow: 'hidden' }}>
+        <View style={{ flex: 1, overflow: 'hidden' }} {...webContainerProps}>
+          {pullIndicator}
           <CollapsibleHeaderOverlay
             headerTranslateY={headerTranslateY}
             headerOpacity={headerOpacity}
@@ -751,8 +775,9 @@ const CartScreen = () => {
             style={styles.container}
             ref={scrollViewRefForScrolling}
             showsVerticalScrollIndicator={false}
-            onScroll={onScroll}
+            onScroll={composeOnScroll(onScroll)}
             scrollEventThrottle={16}
+            refreshControl={refreshControl}
             contentContainerStyle={{ paddingTop: headerHeight }}
           >
             <View style={[styles.contentContainer, isKeyboardVisible ? {
@@ -979,9 +1004,16 @@ const CartScreen = () => {
           )}
         </View>
       ) : !showModal ? (
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1 }} {...webContainerProps}>
+          {pullIndicator}
           <Header title={t("header.MyCart")} />
-          <View style={styles.emptyCartContainer}>
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            onScroll={composeOnScroll(onScroll)}
+            scrollEventThrottle={16}
+            refreshControl={refreshControl}
+            contentContainerStyle={[styles.emptyCartContainer, { flexGrow: 1 }]}
+          >
             <View style={styles.emptyCartCard}>
               <View style={styles.emptyCartIconCircle}>
                 <EmptyCartIcon />
@@ -999,7 +1031,7 @@ const CartScreen = () => {
                 </Text>
               </TouchableOpacity>
             </View>
-          </View>
+          </ScrollView>
         </View>
       ) : (
         <></>
@@ -1061,7 +1093,7 @@ const CartScreen = () => {
               style={styles.successSecondaryButton}
             >
               <Text style={styles.successSecondaryButtonText}>
-                {t("common.orders")}
+                {t("common.backToOrders")}
               </Text>
             </TouchableOpacity>
           </View>
@@ -1310,29 +1342,67 @@ const CartScreen = () => {
       <Modal
         transparent
         visible={isDeleteModalVisible}
-        animationType="slide"
+        animationType="fade"
         onRequestClose={() => setDeleteModalVisible(false)}
       >
-        <View style={styles.modalOverlayDelete}>
-          <Animated.View style={styles.modalContainerDelete}>
-            <Text style={styles.modalText}>{t("popupmessage.DeleteItemConfirmation")}?</Text>
+        <TouchableOpacity
+          activeOpacity={1}
+          style={styles.modalOverlayDelete}
+          onPress={() => setDeleteModalVisible(false)}
+        >
+          <TouchableOpacity
+            activeOpacity={1}
+            onPress={() => { }}
+            style={styles.modalContainerDelete}
+          >
+            <View style={styles.deleteSheetHandle} />
+
+            <View style={styles.deleteIconCircle}>
+              <Svg width={26} height={26} viewBox="0 0 24 24" fill="none">
+                <Path
+                  d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14zM10 11v6M14 11v6"
+                  stroke="#DC2626"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </Svg>
+            </View>
+
+            <Text style={styles.modalText}>
+              {t("popupmessage.DeleteItemConfirmation")}?
+            </Text>
+
+            {(() => {
+              const targetItem: any = filterCartItem?.find((i: any) => i?.id === deletedId);
+              if (!targetItem?.product?.name) return null;
+              return (
+                <View style={styles.deleteItemPreview}>
+                  <Text style={styles.deleteItemPreviewText} numberOfLines={2}>
+                    {targetItem.product.name}
+                  </Text>
+                </View>
+              );
+            })()}
 
             <View style={styles.buttonRow}>
               <TouchableOpacity
+                activeOpacity={0.82}
                 onPress={() => setDeleteModalVisible(false)}
                 style={[styles.modalButton, styles.cancelButton]}
               >
-                <Text style={styles.buttonText}>{t("popupmessage.close")}</Text>
+                <Text style={styles.cancelButtonText}>{t("popupmessage.close")}</Text>
               </TouchableOpacity>
               <TouchableOpacity
+                activeOpacity={0.88}
                 onPress={() => handleRemoveCartItem(deletedId)}
                 style={[styles.modalButton, styles.confirmButton]}
               >
-                <Text style={styles.buttonText}>{t("popupmessage.Yes")}</Text>
+                <Text style={styles.confirmButtonText}>{t("popupmessage.Yes")}</Text>
               </TouchableOpacity>
             </View>
-          </Animated.View>
-        </View>
+          </TouchableOpacity>
+        </TouchableOpacity>
       </Modal>
 
     </View>)

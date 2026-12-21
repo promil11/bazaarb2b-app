@@ -18,6 +18,7 @@ import ListIcon from "../../components/Icons/List/ListIcon.tsx";
 import ListUnselectedIcon from "../../components/Icons/List/ListUnselectedIcon.tsx";
 import WishListIcon from "../../components/Icons/WishList/WishListIcon.tsx";
 import ProductList from "../../components/ProductList/ProductList";
+import { usePullToRefresh } from "../../components/PullToRefresh/usePullToRefresh";
 import Search from "../../components/SearchBar/Search";
 import { windowWidth } from "../../constants/common.constants.ts";
 import { getBrandsFilterList } from "../../redux/slices/brand/brandSlice.tsx";
@@ -35,7 +36,6 @@ const Shop = () => {
   const navigation = useNavigation();
   const dispatch: AppDispatch = useDispatch();
   const flatListRef = useFlatListScrollToTopOnFocus();
-  const [refreshing, setRefreshing] = useState(false);
   const [selectedView, setSelectedView] = useState("grid");
   const session = useSelector((state: RootState) => state?.auth?.session);
   const isAuthenticated = Boolean(
@@ -246,7 +246,7 @@ const Shop = () => {
     if (!updatedCategoryFilter.includes("%2B")) {
       fetchBrandList();
     }
-    setRefreshing(true);
+    triggerFilterRefresh();
   };
 
   const handleLogin = () => {
@@ -263,42 +263,48 @@ const Shop = () => {
     }
   };
 
-  useEffect(() => {
-    if (refreshing) {
-      const config = {
-        accessToken: session?.user?.accessToken,
-        "x-skip-log": true,
-      };
-      onRefresh().finally(() => setRefreshing(false)); // Ensure it always sets false after completion
-    }
-  }, [refreshing]);
+  const onRefresh = useCallback(async () => {
+    const config = { accessToken: session?.user?.accessToken };
+    const requestData = {
+      config,
+      page: 1,
+      orderListBy: "availability",
+      q: seachedQuery || "",
+      category: categoryFilter || "",
+      shopPage: true,
+      salesFilter: productsOnSaleChecked,
+      expiryFilter: expiredDiscountedChecked,
+      newProductFilter: newProductChecked,
+      halalFilter: halalChecked,
+      userId: session?.user?.userId,
+      session: session,
+      langParam: currentLanguage,
+      ...(brandsChecked && { brands: brandsChecked }),
+    };
+    await dispatch(getProductList(requestData));
+  }, [dispatch, session, seachedQuery, categoryFilter, brandsChecked, productsOnSaleChecked, expiredDiscountedChecked, newProductChecked, halalChecked, currentLanguage]);
 
-  const onRefresh = useCallback(() => {
-    return new Promise<void>((resolve) => {
-      const config = { accessToken: session?.user?.accessToken };
-      const requestData = {
-        config,
-        page: 1,
-        orderListBy: "availability",
-        q: seachedQuery || "",
-        category: categoryFilter || "",
-        shopPage: true,
-        salesFilter: productsOnSaleChecked,
-        expiryFilter: expiredDiscountedChecked,
-        newProductFilter: newProductChecked,
-        halalFilter: halalChecked,
-        userId: session?.user?.userId,
-        session: session,
-        langParam: currentLanguage,
-        ...(brandsChecked && { brands: brandsChecked }),
-      };
-      dispatch(getProductList(requestData))
-        .then((data) => {
-          resolve()
-        }) // Resolve when API call is done
-        .catch(() => resolve()); // Resolve even on error
-    });
-  }, [dispatch, session, seachedQuery, categoryFilter, brandsChecked, productsOnSaleChecked, expiredDiscountedChecked, newProductChecked, halalChecked]);
+  const {
+    refreshing,
+    handleRefresh,
+    webContainerProps,
+    composeOnScroll,
+    pullIndicator,
+  } = usePullToRefresh({
+    onRefresh,
+    progressViewOffset: headerHeight + subHeaderHeight,
+  });
+
+  const [filterRefreshTick, setFilterRefreshTick] = useState(0);
+  const triggerFilterRefresh = useCallback(() => {
+    setFilterRefreshTick((n) => n + 1);
+  }, []);
+
+  useEffect(() => {
+    if (filterRefreshTick > 0) {
+      handleRefresh();
+    }
+  }, [filterRefreshTick, handleRefresh]);
 
   const handleRemoveBrand = (brandId: number) => {
     const updatedBrands = selectedBrands.filter((id) => id !== brandId);
@@ -308,7 +314,7 @@ const Shop = () => {
 
     setSelectedBrands(updatedBrands);
     dispatch(setBrandsChecked(encrypt));  // Ensuring brandsChecked remains a string like "Ng-MTA"
-    setRefreshing(true);
+    triggerFilterRefresh();
   };
 
   const fetchProducts = async (page = 1) => {
@@ -556,7 +562,7 @@ const Shop = () => {
                       <TouchableOpacity
                         onPress={() => {
                           dispatch(setProductsOnSaleChecked(!productsOnSaleChecked));
-                          setRefreshing(true);
+                          triggerFilterRefresh();
                         }}
                         style={styles.filterPillClose}
                       >
@@ -573,7 +579,7 @@ const Shop = () => {
                       <TouchableOpacity
                         onPress={() => {
                           dispatch(setExpiredDiscountedChecked(!expiredDiscountedChecked));
-                          setRefreshing(true);
+                          triggerFilterRefresh();
                         }}
                         style={styles.filterPillClose}
                       >
@@ -590,7 +596,7 @@ const Shop = () => {
                       <TouchableOpacity
                         onPress={() => {
                           dispatch(setNewProductChecked(!newProductChecked));
-                          setRefreshing(true);
+                          triggerFilterRefresh();
                         }}
                         style={styles.filterPillClose}
                       >
@@ -607,7 +613,7 @@ const Shop = () => {
                       <TouchableOpacity
                         onPress={() => {
                           dispatch(setHalalChecked(!halalChecked));
-                          setRefreshing(true);
+                          triggerFilterRefresh();
                         }}
                         style={styles.filterPillClose}
                       >
@@ -623,7 +629,8 @@ const Shop = () => {
       </Animated.View>
 
       <View style={styles.contentWrapper}>
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1 }} {...webContainerProps}>
+          {pullIndicator}
           {isWishListLoading ? (
             <View
               style={{
@@ -640,9 +647,9 @@ const Shop = () => {
               selectedView={selectedView}
               sortByRecent_AvailabilityValue="availability"
               refreshing={refreshing}
-              onRefresh={onRefresh}
+              onRefresh={handleRefresh}
               flatListRef={flatListRef}
-              onScroll={onScroll}
+              onScroll={composeOnScroll(onScroll)}
               scrollEventThrottle={16}
               extraTopPadding={headerHeight + subHeaderHeight}
               listHeaderComponent={

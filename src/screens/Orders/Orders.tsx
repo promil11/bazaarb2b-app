@@ -16,6 +16,7 @@ import Svg, { Path } from "react-native-svg";
 import { useToast } from "react-native-toast-notifications";
 import { useDispatch, useSelector } from "react-redux";
 import OrderItem from "../../components/OrderItem/OrderItem";
+import { usePullToRefresh } from "../../components/PullToRefresh/usePullToRefresh";
 import Search from "../../components/SearchBar/Search";
 import { getOrderList } from "../../redux/slices/order/orderSlice";
 import { AppDispatch, RootState } from "../../redux/store";
@@ -141,6 +142,45 @@ const Orders = () => {
     }
   };
 
+  const refreshOrders = useCallback(async () => {
+    try {
+      if (
+        session &&
+        session?.user?.status === "authenticated" &&
+        session?.user?.accessToken
+      ) {
+        setPage(1);
+        const config = { accessToken: session?.user?.accessToken };
+        await dispatch(
+          getOrderList({
+            config,
+            page: 1,
+            orderListBy: "desc",
+            orderListTo: "id",
+          }),
+        );
+      }
+    } catch (error) {
+      toast.show(`${error}`, {
+        type: "danger",
+        placement: "bottom",
+        duration: 2000,
+        animationType: "zoom-in",
+        successColor: "green",
+      });
+    }
+  }, [dispatch, session, toast]);
+
+  const {
+    refreshControl,
+    webContainerProps,
+    composeOnScroll,
+    pullIndicator,
+  } = usePullToRefresh({
+    onRefresh: refreshOrders,
+    progressViewOffset: headerHeight + subHeaderHeight,
+  });
+
   const statusOptions: Array<{ label: string; value: string | null }> = [
     { label: `${t("orderPage.all")}`, value: null },
     { label: `${t("orderPage.awaiting")}`, value: "Awaiting approval" },
@@ -230,7 +270,8 @@ const Orders = () => {
       </Animated.View>
 
       <View style={styles.subContainer}>
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1 }} {...webContainerProps}>
+          {pullIndicator}
           {filteredOrderList.length ? (
             <View style={styles.flatListContainer}>
               <FlatList
@@ -239,8 +280,9 @@ const Orders = () => {
                   <OrderItem item={item} filteredOrderList={filteredOrderList} />
                 )}
                 keyExtractor={(item: any) => item.id.toString()}
-                onScroll={onScroll}
+                onScroll={composeOnScroll(onScroll)}
                 scrollEventThrottle={16}
+                refreshControl={refreshControl}
                 contentContainerStyle={[
                   styles.orderList,
                   { paddingTop: headerHeight + subHeaderHeight + 6 },
@@ -268,10 +310,14 @@ const Orders = () => {
               <ActivityIndicator size="large" color="#223794" />
             </View>
           ) : (
-            <View
-              style={[
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              onScroll={composeOnScroll(onScroll)}
+              scrollEventThrottle={16}
+              refreshControl={refreshControl}
+              contentContainerStyle={[
                 styles.containerNotFound,
-                { paddingTop: headerHeight + subHeaderHeight },
+                { flexGrow: 1, paddingTop: headerHeight + subHeaderHeight },
               ]}
             >
               <View style={styles.emptyCard}>
@@ -284,7 +330,7 @@ const Orders = () => {
                 </View>
                 <Text style={styles.text}>{t("common.NoOrderFound")}</Text>
               </View>
-            </View>
+            </ScrollView>
           )}
         </View>
       </View>

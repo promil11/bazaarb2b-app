@@ -6,7 +6,7 @@ import {
   Animated,
   FlatList,
   LayoutChangeEvent,
-  RefreshControl,
+  ScrollView,
   Text,
   TouchableOpacity,
   useWindowDimensions,
@@ -15,6 +15,7 @@ import {
 import FastImage from "react-native-fast-image";
 import { useDispatch, useSelector } from "react-redux";
 import ProductItem from "../../components/ProductItem/ProductItem.tsx";
+import { usePullToRefresh } from "../../components/PullToRefresh/usePullToRefresh";
 import Search from "../../components/SearchBar/Search.tsx";
 import { getAllWishlistProducts } from "../../redux/slices/productSlice/productSlice.tsx";
 import { AppDispatch, RootState } from "../../redux/store.ts";
@@ -28,7 +29,6 @@ const WishListScreen = ({ count, selectedView = "grid" }: any) => {
   const [loadingMore, setLoadingMore] = useState(false);
   const { netConnection, session } = useSelector((state: RootState) => state?.auth);
   const { wishlistProduct, loading } = useSelector((state: RootState) => state.product);
-  const [refreshing, setRefreshing] = useState(false);
   const navigation = useNavigation<any>();
   const { name: currentRouteName } = useRoute();
   const isFocused = useIsFocused();
@@ -70,11 +70,9 @@ const WishListScreen = ({ count, selectedView = "grid" }: any) => {
           accessToken: session?.user?.accessToken,
           "x-skip-log": true,
         };
-        dispatch(
+        await dispatch(
           getAllWishlistProducts({ config, userId: session?.user?.userId }),
-        )
-          .unwrap()
-          .then(() => { });
+        ).unwrap();
       }
     } catch {
     } finally {
@@ -82,10 +80,15 @@ const WishListScreen = ({ count, selectedView = "grid" }: any) => {
     }
   }, [dispatch, session]);
 
-  const onRefresh = useCallback(() => {
-    setRefreshing(true);
-    return getAllWishListProducts().finally(() => setRefreshing(false));
-  }, [getAllWishListProducts]);
+  const {
+    refreshControl,
+    webContainerProps,
+    composeOnScroll,
+    pullIndicator,
+  } = usePullToRefresh({
+    onRefresh: getAllWishListProducts,
+    progressViewOffset: headerHeight + subHeaderHeight,
+  });
 
   useEffect(() => {
     if (isFocused) {
@@ -186,12 +189,17 @@ const WishListScreen = ({ count, selectedView = "grid" }: any) => {
         </View>
       </Animated.View>
 
-      <View style={styles.bodyWrapper}>
+      <View style={styles.bodyWrapper} {...webContainerProps}>
+        {pullIndicator}
         {displayedData.length === 0 && !loading && netConnection ? (
-          <View
-            style={[
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            onScroll={composeOnScroll(onScroll)}
+            scrollEventThrottle={16}
+            refreshControl={refreshControl}
+            contentContainerStyle={[
               styles.containerNotFound,
-              { paddingTop: headerHeight + subHeaderHeight + 32 },
+              { flexGrow: 1, paddingTop: headerHeight + subHeaderHeight + 32 },
             ]}
           >
             <View style={styles.emptyCard}>
@@ -215,7 +223,7 @@ const WishListScreen = ({ count, selectedView = "grid" }: any) => {
                 </Text>
               </TouchableOpacity>
             </View>
-          </View>
+          </ScrollView>
         ) : (
           <FlatList
             showsVerticalScrollIndicator={false}
@@ -250,7 +258,7 @@ const WishListScreen = ({ count, selectedView = "grid" }: any) => {
                 </View>
               )
             }
-            onScroll={onScroll}
+            onScroll={composeOnScroll(onScroll)}
             scrollEventThrottle={16}
             contentContainerStyle={[
               session?.user?.accessToken
@@ -270,13 +278,7 @@ const WishListScreen = ({ count, selectedView = "grid" }: any) => {
             maxToRenderPerBatch={6}
             windowSize={7}
             removeClippedSubviews={true}
-            refreshControl={
-              <RefreshControl
-                refreshing={refreshing}
-                onRefresh={onRefresh}
-                progressViewOffset={headerHeight + subHeaderHeight}
-              />
-            }
+            refreshControl={refreshControl}
           />
         )}
       </View>
