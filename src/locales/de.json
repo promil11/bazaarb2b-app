@@ -967,6 +967,7 @@
     "BusinessRegistrationNumber": "Registrierungsnummer des Unternehmens"
   },
   "toast": {
+    "ProductAddedInTheCart": "Produkt in den Warenkorb gelegt",
     "CouponFieldMustCode": "Couponfeld muss Code enthalten",
     "WillNotify": "Wir werden Sie benachrichtigen, wenn",
     "productWillAvailable": "Produkt wird verfügbar sein",

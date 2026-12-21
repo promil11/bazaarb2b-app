@@ -10,6 +10,7 @@ import {
   View,
 } from "react-native";
 import Svg, { Path } from "react-native-svg";
+import LinearGradient from "react-native-linear-gradient";
 import CartIcon from "../Icons/Cart/CartIcon";
 import styles from ".";
 
@@ -138,6 +139,48 @@ const ConfirmDialogPopup: React.FC<ConfirmDialogProps> = ({
     outputRange: [14, 0],
   });
 
+  const resolvedConfirmText = confirmText || t("confirmAfter.Yes");
+  const resolvedCancelText = cancelText || t("confirmAfter.No");
+  const stackButtons =
+    resolvedConfirmText.length > 14 || resolvedCancelText.length > 14;
+
+  const confirmButton = (
+    <TouchableOpacity
+      onPress={onConfirm}
+      style={[
+        styles.buttonWrap,
+        stackButtons ? styles.buttonFullWidth : styles.buttonFlex,
+      ]}
+      activeOpacity={0.85}
+    >
+      <LinearGradient
+        colors={
+          isDelete
+            ? ["#DC2626", "#EF4444"]
+            : ["#1E2F8A", "#223794", "#3B5BDB"]
+        }
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={[styles.button, isDelete && styles.buttonDelete]}
+      >
+        <Text style={styles.buttonText}>{resolvedConfirmText}</Text>
+      </LinearGradient>
+    </TouchableOpacity>
+  );
+
+  const cancelButton = (
+    <TouchableOpacity
+      onPress={onCancel}
+      style={[
+        styles.buttonCancel,
+        stackButtons ? styles.buttonFullWidth : styles.buttonFlex,
+      ]}
+      activeOpacity={0.8}
+    >
+      <Text style={styles.buttonTextCancel}>{resolvedCancelText}</Text>
+    </TouchableOpacity>
+  );
+
   return (
     <Modal
       transparent={true}
@@ -187,25 +230,23 @@ const ConfirmDialogPopup: React.FC<ConfirmDialogProps> = ({
           </Text>
           <Text style={styles.message}>{message}</Text>
 
-          <View style={styles.buttonContainer}>
-            <TouchableOpacity
-              onPress={onCancel}
-              style={styles.buttonCancel}
-              activeOpacity={0.78}
-            >
-              <Text style={styles.buttonTextCancel}>
-                {cancelText || t("confirmAfter.No")}
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={onConfirm}
-              style={[styles.button, isDelete && styles.buttonDelete]}
-              activeOpacity={0.82}
-            >
-              <Text style={styles.buttonText}>
-                {confirmText || t("confirmAfter.Yes")}
-              </Text>
-            </TouchableOpacity>
+          <View
+            style={[
+              styles.buttonContainer,
+              stackButtons && styles.buttonContainerStacked,
+            ]}
+          >
+            {stackButtons ? (
+              <>
+                {confirmButton}
+                {cancelButton}
+              </>
+            ) : (
+              <>
+                {cancelButton}
+                {confirmButton}
+              </>
+            )}
           </View>
         </Animated.View>
       </Animated.View>

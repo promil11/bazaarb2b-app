@@ -982,6 +982,7 @@
     "FailedToFetchUserToken": "Failed to fetch user token",
     "InvalidCredential": "Invalid Credential",
     "OrderAlreadyCompleted": "Order already completed",
+    "ProductAddedInTheCart": "Product added in the cart",
     "ShippingAddressIsRequiredToPlaceThisOrder": "Shipping address is required to place this order",
     "BillingAddressIsRequiredToPlaceThisOrder": "Billing address is required to place this order",
     "PleaseSelectProduct": "Please select product",
