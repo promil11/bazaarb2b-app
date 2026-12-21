@@ -6,16 +6,16 @@ import { store } from "../redux/store";
 import { baseEncryptIt } from '../Util/Utilities';
 
 const getEffectiveApiBaseUrl = () => {
-  // On web localhost, route through src/mocks/corsProxy.js (port 8085) to avoid CORS blocks
-  if (
-    Platform.OS === 'web' &&
-    typeof window !== 'undefined' &&
-    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-  ) {
+  if (Platform.OS === 'web' && typeof window !== 'undefined') {
     try {
       const parsed = new URL(API_BaseURLs);
       const pathname = parsed.pathname.replace(/\/$/, '');
-      return `http://localhost:8085${pathname}`;
+      // On web localhost, route through src/mocks/corsProxy.js (port 8085) to avoid CORS blocks
+      if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+        return `http://localhost:8085${pathname}`;
+      }
+      // On deployed web (e.g. Render), use a same-origin relative path backed by a Render Rewrite rule
+      return pathname || API_BaseURLs;
     } catch {
       return API_BaseURLs;
     }
@@ -70,7 +70,7 @@ const ApiService = (function () {
         : null;
     const headers: any = {};
     if (contentType !== "") headers["Content-Type"] = contentType;
-    if (accessToken !== "") headers["authorization"] = `${accessToken}`;
+    if (accessToken) headers["authorization"] = `${accessToken}`;
     headers['X-App-Type'] = 'ReactNative';
     headers['X-Device-Type'] = Platform.OS === "ios" ? "IOS" : "AND";
 
