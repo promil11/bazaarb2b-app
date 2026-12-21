@@ -2,11 +2,11 @@ import moment from "moment";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
-import RNPrint from "react-native-print";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import { windowWidth } from "../../constants/common.constants";
 import { generateCode128SvgDataUri } from "../../Util/barcode";
+import { printHtmlDocument } from "../../Util/printHtml";
 import { formatEuropeNumbers, formatId } from "../../Util/Utilities";
 import InvoiceComponent from "../InvoiceComponent/InvoiceComponent";
 import PrimaryButton from "../PrimaryButton/PrimaryButton";
@@ -122,9 +122,7 @@ const InvoiceContainer = ({ invoice, orderId, lang, invoiceTitle, sellingAmountT
   const handlePrint = async () => {
     setLoading(true);
     try {
-      const printHTML = async () => {
-        await RNPrint.print({
-          html: `  <style>
+      await printHtmlDocument(`  <style>
           body {
             font-family: Arial, sans-serif;
             background-color: #f5f5f5;
@@ -390,10 +388,7 @@ const InvoiceContainer = ({ invoice, orderId, lang, invoiceTitle, sellingAmountT
           </div>
         </div>
         </body>
-        `,
-        });
-      };
-      printHTML();
+        `);
     } catch (error) {
 
     } finally {

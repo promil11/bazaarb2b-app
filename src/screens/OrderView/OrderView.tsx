@@ -531,13 +531,8 @@ const OrderView = ({ route }: any) => {
                 { paddingTop: headerHeight + 4 },
               ]}
             >
-              {/* Hero Order Banner */}
-              <LinearGradient
-                colors={["#1E2F8A", "#223794", "#3B5BDB"]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.heroCard}
-              >
+              {/* Hero Order Summary Card (light & aligned) */}
+              <View style={styles.heroCard}>
                 <View style={styles.heroTopRow}>
                   <View style={styles.heroOrderIdBadge}>
                     <Text style={styles.heroOrderIdText}>
@@ -589,19 +584,20 @@ const OrderView = ({ route }: any) => {
 
                 <View style={styles.heroStatsRow}>
                   <View style={styles.heroStatBlock}>
-                    <Text style={styles.heroStatLabel}>Items</Text>
+                    <Text style={styles.heroStatLabel}>{t("orderPage.items")}</Text>
                     <Text style={styles.heroStatValue}>{itemCount}</Text>
                   </View>
-                  <View style={[styles.heroStatBlock, { alignItems: "flex-end" }]}>
+                  <View style={styles.heroStatDivider} />
+                  <View style={styles.heroStatBlock}>
                     <Text style={styles.heroStatLabel}>
                       {t("orderPage.Details.total")}
                     </Text>
-                    <Text style={styles.heroStatValue}>
+                    <Text style={[styles.heroStatValue, styles.heroStatValueAccent]}>
                       € {formatEuropeNumbers(orderSummary?.grandTotalAmount)}
                     </Text>
                   </View>
                 </View>
-              </LinearGradient>
+              </View>
 
               {/* Ordered Items */}
               <View style={styles.sectionCard}>

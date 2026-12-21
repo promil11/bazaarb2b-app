@@ -2,9 +2,9 @@ import moment from "moment";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
-import RNPrint from "react-native-print";
 import { windowWidth } from "../../constants/common.constants";
 import { generateCode128SvgDataUri } from "../../Util/barcode";
+import { printHtmlDocument } from "../../Util/printHtml";
 import { formatId } from "../../Util/Utilities";
 import InvoiceComponentBarCode from "../InvoiceComponent/InvoiceComponentBarCode";
 import PrimaryButton from "../PrimaryButton/PrimaryButton";
@@ -72,9 +72,7 @@ const InvoiceBarCodeContainer = ({ invoice, orderId, lang, invoiceTitle, selling
   const handlePrint = async () => {
     setLoading(true);
     try {
-      const printHTML = async () => {
-        await RNPrint.print({
-          html: `  <style>
+      await printHtmlDocument(`  <style>
           body {
             font-family: Arial, sans-serif;
             background-color: #f5f5f5;
@@ -265,10 +263,7 @@ const InvoiceBarCodeContainer = ({ invoice, orderId, lang, invoiceTitle, selling
           </div>
         </div>
         </body>
-        `,
-        });
-      };
-      printHTML();
+        `);
     } catch (error) {
 
     } finally {

@@ -126,51 +126,86 @@ const OrderItem = React.memo(({ item }: any) => {
     }
   };
 
+const getItemsCount = (order: any): number => {
+  if (Array.isArray(order?.productDetails)) return order.productDetails.length;
+  if (typeof order?.productDetails === "string") {
+    try {
+      const parsed = JSON.parse(order.productDetails);
+      if (Array.isArray(parsed)) return parsed.length;
+    } catch {
+      // Ignore invalid JSON
+    }
+  }
+  const directCount =
+    order?.totalItems ??
+    order?.itemsCount ??
+    order?.itemCount ??
+    order?.totalProducts ??
+    order?.productsCount ??
+    order?.productCount ??
+    order?.orderItemsCount;
+  if (typeof directCount === "number" && directCount >= 0) return directCount;
+  if (
+    typeof directCount === "string" &&
+    directCount.trim() !== "" &&
+    !Number.isNaN(Number(directCount))
+  ) {
+    return Number(directCount);
+  }
+  for (const key of [
+    "orderItems",
+    "order_items",
+    "items",
+    "products",
+    "orderDetails",
+  ]) {
+    if (Array.isArray(order?.[key])) return order[key].length;
+  }
+  return -1;
+};
+
   const statusStyles = getStatusStyles(item?.status ?? 0);
-  const itemsCount = Array.isArray(item?.productDetails)
-    ? item.productDetails.length
-    : 0;
+  const itemsCount = getItemsCount(item);
 
   return (
     <View style={styles.orderItemContainer}>
       <View style={styles.orderItemHeader}>
-        <View style={styles.orderHeaderLeft}>
-          <View style={styles.orderIconBadge}>
-            <BagBadgeIcon />
-          </View>
-          <View style={styles.orderTitleBlock}>
-            <Text style={styles.orderId} numberOfLines={1}>
-              {t("orderPage.orderId")} {formatId(item?.id)}
-            </Text>
+        <View style={styles.orderIconBadge}>
+          <BagBadgeIcon />
+        </View>
+        <View style={styles.orderTitleBlock}>
+          <Text style={styles.orderId} numberOfLines={1}>
+            {t("orderPage.orderId")} {formatId(item?.id)}
+          </Text>
+          <View style={styles.orderMetaHeaderRow}>
             <Text style={styles.orderTimeAgo} numberOfLines={1}>
               {getRelativeTime(item?.createdAt, t)}
             </Text>
+            <View
+              style={[
+                styles.orderStatusPill,
+                {
+                  backgroundColor: statusStyles.backgroundColor,
+                  borderColor: statusStyles.borderColor,
+                },
+              ]}
+            >
+              <View
+                style={[
+                  styles.statusDot,
+                  { backgroundColor: statusStyles.dotColor },
+                ]}
+              />
+              <Text
+                style={[styles.orderStatus, { color: statusStyles.color }]}
+                numberOfLines={1}
+              >
+                {item?.status !== undefined && item?.status !== null
+                  ? getStatusLabel(item?.status)
+                  : "-"}
+              </Text>
+            </View>
           </View>
-        </View>
-
-        <View
-          style={[
-            styles.orderStatusPill,
-            {
-              backgroundColor: statusStyles.backgroundColor,
-              borderColor: statusStyles.borderColor,
-            },
-          ]}
-        >
-          <View
-            style={[
-              styles.statusDot,
-              { backgroundColor: statusStyles.dotColor },
-            ]}
-          />
-          <Text
-            style={[styles.orderStatus, { color: statusStyles.color }]}
-            numberOfLines={1}
-          >
-            {item?.status !== undefined && item?.status !== null
-              ? getStatusLabel(item?.status)
-              : "-"}
-          </Text>
         </View>
       </View>
 
@@ -185,11 +220,13 @@ const OrderItem = React.memo(({ item }: any) => {
                 })
               : "-"}
           </Text>
-          <View style={styles.itemsCountPill}>
-            <Text style={styles.orderItems}>
-              {itemsCount} {t("orderPage.items")}
-            </Text>
-          </View>
+          {itemsCount > 0 && (
+            <View style={styles.itemsCountPill}>
+              <Text style={styles.orderItems}>
+                {itemsCount} {t("orderPage.items")}
+              </Text>
+            </View>
+          )}
         </View>
 
         <View style={styles.orderTotalCol}>

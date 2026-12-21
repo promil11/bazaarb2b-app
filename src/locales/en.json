@@ -429,8 +429,7 @@
     "requestToOrder": "Request To Order",
     "chooseAddressesAtNextStep": "Choose address at next step",
     "latestVersionMsg": "Update App to get the latest features",
-    "GoToHome": "Nach Hause gehen",
-    "saveAddress": "Go To Home",
+    "GoToHome": "Go To Home",
     "apply": "Apply",
     "categories": "Categories",
     "productFound": "Product Found",
@@ -439,7 +438,7 @@
     "brands": "Brands",
     "404Title": "Sorry we couldn't find this page.",
     "404SubTitle": "But dont worry, you can find plenty of other things on our homepage.",
-    "backToHome": "Back to HomePage",
+    "backToHome": "Back To HomePage",
     "topHeader": {
       "heading1": "Need help? Call or email us at:",
       "logIn": "Login",
