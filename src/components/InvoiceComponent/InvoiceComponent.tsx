@@ -117,29 +117,15 @@ const InvoiceComponent = ({ invoice, orderId }: any) => {
         {/* Document Header Card */}
         <View style={styles.docHeroCard}>
           <View style={styles.docHeroTopRow}>
-            <View style={{ flex: 1 }}>
-              <View style={styles.docLogoFrame}>
-                <Image
-                  source={require("../../assets/images/BazaarAppLogo.png")}
-                  style={styles.docLogo}
-                />
-              </View>
-              <Text
-                style={[
-                  styles.addressText,
-                  { color: "#0F172A", fontWeight: "700", marginBottom: 2 },
-                ]}
-              >
-                Bazaar Worldwide Food GmbH
-              </Text>
-              <Text style={styles.addressText}>Ludwig-Rinn-Str 47,</Text>
-              <Text style={styles.addressText}>35452 Heuchelheim</Text>
-              <Text style={styles.addressText}>Tel.: +49 175 6770000</Text>
-              <Text style={styles.addressText}>info@b2bbazaar.de</Text>
+            <View style={styles.docLogoFrame}>
+              <Image
+                source={require("../../assets/images/BazaarAppLogo.png")}
+                style={styles.docLogo}
+              />
             </View>
 
             <View style={styles.docMetaPillBox}>
-              <Text style={styles.docMetaBadgeLabel}>
+              <Text style={styles.docMetaBadgeLabel} numberOfLines={1}>
                 {t("common.orderDetail")}
               </Text>
               <Text style={styles.docMetaIdText}>{formatId(orderId)}</Text>
@@ -150,6 +136,50 @@ const InvoiceComponent = ({ invoice, orderId }: any) => {
                   )}
                 </Text>
               ) : null}
+            </View>
+          </View>
+
+          <View style={styles.docHeroDivider} />
+
+          <View style={styles.docCompanySection}>
+            <Text style={styles.docCompanyName}>
+              Bazaar Worldwide Food GmbH
+            </Text>
+            <Text style={styles.docCompanyAddress}>
+              Ludwig-Rinn-Str 47, 35452 Heuchelheim
+            </Text>
+            <View style={styles.docContactRow}>
+              <View style={styles.docContactItem}>
+                <Svg width={13} height={13} viewBox="0 0 24 24" fill="none">
+                  <Path
+                    d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
+                    stroke="#64748B"
+                    strokeWidth={1.9}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </Svg>
+                <Text style={styles.docContactText}>+49 175 6770000</Text>
+              </View>
+              <View style={styles.docContactItem}>
+                <Svg width={13} height={13} viewBox="0 0 24 24" fill="none">
+                  <Path
+                    d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
+                    stroke="#64748B"
+                    strokeWidth={1.9}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <Path
+                    d="m22 6-10 7L2 6"
+                    stroke="#64748B"
+                    strokeWidth={1.9}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </Svg>
+                <Text style={styles.docContactText}>info@b2bbazaar.de</Text>
+              </View>
             </View>
           </View>
         </View>

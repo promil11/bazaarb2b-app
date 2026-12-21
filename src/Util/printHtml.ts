@@ -1,109 +1,132 @@
 import { Platform } from "react-native";
 
-const wrapHtmlDocument = (html: string): string => {
-  if (/<!doctype\s+html/i.test(html) || /<html[\s>]/i.test(html)) {
-    return html;
-  }
-  return `<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-</head>
-${html}
-</html>`;
+const PRINT_ROOT_ID = "__bazaar_print_root";
+const PRINT_STYLE_ID = "__bazaar_print_style";
+
+const splitHtmlAndStyles = (rawHtml: string): { styles: string; body: string } => {
+  const styles: string[] = [];
+  const withoutStyles = rawHtml.replace(/<style[^>]*>([\s\S]*?)<\/style>/gi, (_, css) => {
+    styles.push(css);
+    return "";
+  });
+
+  const bodyMatch = withoutStyles.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+  const body = (bodyMatch ? bodyMatch[1] : withoutStyles)
+    .replace(/<!doctype[^>]*>/gi, "")
+    .replace(/<\/?(html|head|body)[^>]*>/gi, "")
+    .trim();
+
+  return {
+    styles: styles.join("\n"),
+    body,
+  };
 };
 
-const printHtmlOnWeb = (html: string): Promise<void> => {
+const cleanupPrintNodes = () => {
+  const existingRoot = document.getElementById(PRINT_ROOT_ID);
+  if (existingRoot?.parentNode) {
+    existingRoot.parentNode.removeChild(existingRoot);
+  }
+  const existingStyle = document.getElementById(PRINT_STYLE_ID);
+  if (existingStyle?.parentNode) {
+    existingStyle.parentNode.removeChild(existingStyle);
+  }
+};
+
+const waitForImages = (container: HTMLElement): Promise<void> => {
+  const images = Array.from(container.querySelectorAll("img"));
+  if (images.length === 0) {
+    return new Promise((resolve) => setTimeout(resolve, 100));
+  }
+
   return new Promise((resolve) => {
-    if (typeof document === "undefined" || typeof window === "undefined") {
-      resolve();
-      return;
-    }
-
-    const iframe = document.createElement("iframe");
-    iframe.setAttribute("aria-hidden", "true");
-    iframe.style.position = "fixed";
-    iframe.style.right = "0";
-    iframe.style.bottom = "0";
-    iframe.style.width = "0";
-    iframe.style.height = "0";
-    iframe.style.border = "0";
-    iframe.style.opacity = "0";
-    iframe.style.pointerEvents = "none";
-
-    let cleaned = false;
-    const cleanup = () => {
-      if (cleaned) return;
-      cleaned = true;
-      setTimeout(() => {
-        if (iframe.parentNode) {
-          iframe.parentNode.removeChild(iframe);
-        }
-      }, 300);
-      resolve();
-    };
-
-    document.body.appendChild(iframe);
-
-    const frameWindow = iframe.contentWindow;
-    const frameDoc = frameWindow?.document;
-    if (!frameWindow || !frameDoc) {
-      cleanup();
-      return;
-    }
-
-    const fullHtml = wrapHtmlDocument(html);
-    frameDoc.open();
-    frameDoc.write(fullHtml);
-    frameDoc.close();
-
-    const triggerPrint = () => {
-      try {
-        frameWindow.onafterprint = cleanup;
-        frameWindow.focus();
-        frameWindow.print();
-      } catch {
-        // Ignore browser print errors and clean up
-      } finally {
-        // Fallback cleanup in case onafterprint doesn't fire
-        setTimeout(cleanup, 1500);
-      }
-    };
-
-    const images = Array.from(frameDoc.images || []);
-    if (images.length === 0) {
-      setTimeout(triggerPrint, 120);
-      return;
-    }
-
     let settled = 0;
-    let printed = false;
-    const runOnce = () => {
-      if (printed) return;
-      printed = true;
-      triggerPrint();
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      setTimeout(resolve, 80);
     };
 
-    const checkAll = () => {
+    const onOne = () => {
       settled += 1;
-      if (settled >= images.length) {
-        setTimeout(runOnce, 80);
-      }
+      if (settled >= images.length) finish();
     };
 
     images.forEach((img) => {
       if (img.complete) {
-        checkAll();
+        onOne();
       } else {
-        img.addEventListener("load", checkAll, { once: true });
-        img.addEventListener("error", checkAll, { once: true });
+        img.addEventListener("load", onOne, { once: true });
+        img.addEventListener("error", onOne, { once: true });
       }
     });
 
-    // Safety timeout in case an external image hangs
-    setTimeout(runOnce, 1800);
+    // Safety timeout if an external image hangs
+    setTimeout(finish, 1800);
   });
+};
+
+const printHtmlOnWeb = async (html: string): Promise<void> => {
+  if (typeof document === "undefined" || typeof window === "undefined") {
+    return;
+  }
+
+  cleanupPrintNodes();
+
+  const { styles, body } = splitHtmlAndStyles(html);
+
+  const styleEl = document.createElement("style");
+  styleEl.id = PRINT_STYLE_ID;
+  styleEl.textContent = `
+@media screen {
+  #${PRINT_ROOT_ID} {
+    display: none !important;
+  }
+}
+@media print {
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #FFFFFF !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+  body > *:not(#${PRINT_ROOT_ID}) {
+    display: none !important;
+  }
+  #${PRINT_ROOT_ID} {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #FFFFFF !important;
+  }
+  ${styles}
+}
+`;
+  document.head.appendChild(styleEl);
+
+  const rootEl = document.createElement("div");
+  rootEl.id = PRINT_ROOT_ID;
+  rootEl.innerHTML = body;
+  document.body.appendChild(rootEl);
+
+  await waitForImages(rootEl);
+
+  const handleAfterPrint = () => {
+    window.removeEventListener("afterprint", handleAfterPrint);
+    setTimeout(cleanupPrintNodes, 300);
+  };
+  window.addEventListener("afterprint", handleAfterPrint);
+
+  try {
+    window.print();
+  } catch {
+    cleanupPrintNodes();
+  }
 };
 
 export const printHtmlDocument = async (html: string): Promise<void> => {
