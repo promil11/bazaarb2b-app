@@ -50,6 +50,18 @@ config.resolver = {
           filePath: path.resolve(__dirname, 'src/mocks/webViewMock.js'),
         };
       }
+      if (moduleName === '@react-native-community/checkbox') {
+        return {
+          type: 'sourceFile',
+          filePath: path.resolve(__dirname, 'src/mocks/checkBoxMock.js'),
+        };
+      }
+      if (moduleName === 'react-native-document-picker') {
+        return {
+          type: 'sourceFile',
+          filePath: path.resolve(__dirname, 'src/mocks/documentPickerMock.js'),
+        };
+      }
     }
     return context.resolveRequest(context, moduleName, platform);
   },

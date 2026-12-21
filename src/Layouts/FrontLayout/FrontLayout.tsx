@@ -1,20 +1,19 @@
 import { createDrawerNavigator } from "@react-navigation/drawer";
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { Keyboard, Platform, StyleSheet, View } from "react-native";
+import { Keyboard, Platform, StyleSheet, View, useWindowDimensions } from "react-native";
 import { useSelector } from "react-redux";
 import StackNavigationComponent from ".";
 import HomeDrawer from "../../components/HomeDrawer/HomeDrawer";
 import Loading from "../../components/Loading/Loading";
-import { windowHeight, windowWidth } from "../../constants/common.constants";
 import { RootState } from "../../redux/store";
 
 //comment: initialise drawer for drawer navigation
 const Drawer = createDrawerNavigator();
-const isTablet = windowWidth >= 600
 
 const FrontLayout = () => {
-  const { t } = useTranslation()
+  const { t } = useTranslation();
+  const { width, height } = useWindowDimensions();
   const { loading }: any = useSelector((state: RootState) => state.auth);
   return (
     <View style={stylesAppStack.container}>
@@ -30,11 +29,13 @@ const FrontLayout = () => {
           swipeEnabled: false,
           headerShown: false,
           drawerStyle: {
-            width: isTablet ? windowWidth * 0.50 : windowWidth * 0.74,
-            marginTop: windowHeight * 0.05,
-            borderTopRightRadius: 25,
-            maxHeight: windowHeight,
-            borderBottomRightRadius: 25,
+            width: Math.min(width * 0.84, 340),
+            marginTop: 0,
+            backgroundColor: "#F8FAFC",
+            borderTopRightRadius: 24,
+            borderBottomRightRadius: 24,
+            maxHeight: height,
+            overflow: "hidden",
           },
         }}
         screenListeners={{

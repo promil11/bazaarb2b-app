@@ -1,180 +1,184 @@
-import { Platform, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 import { windowWidth } from "../../../constants/common.constants";
 import { COLOURS } from "../../../Util/Color";
-const isTablet = windowWidth >= 600
+
+const isTablet = windowWidth >= 600;
+
 const styles = StyleSheet.create({
-  headerGradient: {
-    paddingBottom: 20,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginHorizontal: 16,
-    marginTop: 20,
-    height: 33,
-  },
-  leftArrow: {
-    width: windowWidth * 0.28,
-    top: 20
-  },
-  headerText: {
-    fontSize: 20,
-    fontWeight: "500",
-    marginLeft: 16,
-    fontFamily: "SF Pro Text",
-    lineHeight: 27,
-    color: "#000",
-    top: 20
-  },
   section: {
-    marginBottom: 10,
-    paddingVertical: 20,
-    paddingHorizontal: 10,
+    marginBottom: 12,
+    padding: 14,
     borderWidth: 1,
-    borderColor: "#FFFFFF",
-    borderRadius: 8,
-    backgroundColor: '#FFFFFF',
-    shadowColor: COLOURS.blue,
-    shadowOffset: { width: 10, height: 20 },
-    shadowOpacity: 0.2,
+    borderColor: "#E2E8F0",
+    borderRadius: 16,
+    backgroundColor: "#FFFFFF",
+    shadowColor: "#0F172A",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
     shadowRadius: 8,
-    elevation: 3,
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 0.1,
-        shadowRadius: 4,
-        elevation: 0.1,
-      }
-    })
+    elevation: 2,
+  },
+  sectionSelected: {
+    borderColor: "#223794",
+    borderWidth: 1.5,
+    backgroundColor: "#F5F7FF",
+    shadowColor: "#223794",
+    shadowOpacity: 0.08,
   },
   headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-
-  addressContainer: {
-    marginTop: 10,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  addressText: {
-    fontSize: isTablet ? 18 : 16,
-    color: '#555',
-  },
-  iconContainer: {
-    display: "flex",
-    flexDirection: 'row',
-    justifyContent: "space-between",
-    top: 0,
-    width: "10%",
-    position: "absolute",
-    right: 0
-  },
-  modalContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.5)',
-  },
-  modalView: {
-    width: '90%',
-    backgroundColor: 'white',
-    borderRadius: 10,
-    padding: 20,
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 5,
-  },
-  modalHeader: {
-    fontSize: 16,
-    marginBottom: 15,
-    textAlign: 'center',
-    color: "#223794",
-    fontWeight: "500",
-    lineHeight: 22
-  },
-  input: {
-    width: '100%',
-    height: 35,
-    borderColor: COLOURS.blue,
-    borderWidth: 1,
-    borderRadius: 5,
-    paddingHorizontal: 10,
-    marginBottom: 15,
-  },
-  toggleContainer: {
-    width: '100%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 15,
-  },
-  toggleLabel: {
-    fontSize: 16,
-    color: '#555',
-  },
-  buttonContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    width: '100%',
-  },
-  inputContainer: {
-    marginBottom: 3,
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: "400",
-    marginBottom: 5,
-    lineHeight: 18,
-    color: "#000000"
-  },
-  cancelButton: {
-    color: "white",
-  },
-  radioButton: {
-    height: isTablet ? 30 : 25,
-    width: isTablet ? 30 : 25,
-    position: "absolute",
-    right: 0,
-    top: isTablet ? 10 : 5,
-  },
-  radioButtonContainer: {
-    flexDirection: 'row',
-    left: -25
-  },
-  subHeader: { 
-    flexDirection: "row", 
-    justifyContent: "space-between"
-  },
-  headerIconContainer: { 
     flexDirection: "row",
-    width: "80%"
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 10,
   },
-  subHeaderIconContainer: {  
+  subHeader: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    marginRight: 8,
+  },
+  radioOuter: {
+    height: 20,
+    width: 20,
     borderRadius: 10,
-    marginRight: 18
+    borderWidth: 2,
+    borderColor: "#94A3B8",
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 10,
+    backgroundColor: "#FFFFFF",
+  },
+  radioOuterActive: {
+    borderColor: COLOURS.blue,
+  },
+  radioInner: {
+    height: 10,
+    width: 10,
+    borderRadius: 5,
+    backgroundColor: COLOURS.blue,
+  },
+  subHeaderIconContainer: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 10,
+  },
+  shippingIconBg: {
+    backgroundColor: "#EEF2FF",
+  },
+  billingIconBg: {
+    backgroundColor: "#ECFDF5",
+  },
+  titleBadgeWrap: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: 6,
   },
   subHeaderAddressText: {
-    color: "#000",
-    fontSize: isTablet ? 20 : 17,
-    fontWeight: "500"
+    color: "#0F172A",
+    fontSize: isTablet ? 15 : 14,
+    fontWeight: "800",
+    fontFamily: "SF Pro Text",
   },
-  button: {
-    padding: 10,
+  defaultBadge: {
+    backgroundColor: "#EEF2FF",
+    borderWidth: 1,
+    borderColor: "#C7D2FE",
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 7,
+  },
+  defaultBadgeText: {
+    fontSize: 10,
+    fontWeight: "700",
+    color: "#223794",
+    textTransform: "uppercase",
+    letterSpacing: 0.4,
+    fontFamily: "SF Pro Text",
+  },
+  actionButtonsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  iconActionButton: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    backgroundColor: "#F8FAFC",
     alignItems: "center",
     justifyContent: "center",
   },
+  deleteActionButton: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "#FECACA",
+    backgroundColor: "#FEF2F2",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  addressBodyWrap: {
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: "#F1F5F9",
+  },
+  addressName: {
+    fontSize: isTablet ? 15 : 14,
+    fontWeight: "700",
+    color: "#0F172A",
+    marginBottom: 3,
+    fontFamily: "SF Pro Text",
+  },
+  addressCompany: {
+    fontSize: isTablet ? 13.5 : 12.5,
+    fontWeight: "600",
+    color: "#334155",
+    marginBottom: 2,
+    fontFamily: "SF Pro Text",
+  },
+  addressText: {
+    fontSize: isTablet ? 13.5 : 12.5,
+    color: "#64748B",
+    lineHeight: 18,
+    fontFamily: "SF Pro Text",
+  },
+  emptyAddressWrap: {
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: "#F1F5F9",
+    gap: 6,
+  },
+  emptyAddressText: {
+    color: "#64748B",
+    fontSize: 13,
+    fontFamily: "SF Pro Text",
+  },
+  sameAsBtn: {
+    alignSelf: "flex-start",
+    backgroundColor: "#EEF2FF",
+    borderWidth: 1,
+    borderColor: "#C7D2FE",
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
+  },
+  sameAsText: {
+    color: COLOURS.blue,
+    fontWeight: "700",
+    fontSize: 12,
+    fontFamily: "SF Pro Text",
+  },
   pressedStyle: {
-    backgroundColor: COLOURS.touchEffect, // Gray color for the circle
-    borderRadius: 100, // Circular effect
+    opacity: 0.75,
   },
 });
 
-export default styles
+export default styles;

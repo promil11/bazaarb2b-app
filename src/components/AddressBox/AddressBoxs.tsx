@@ -1,8 +1,7 @@
 import { useIsFocused } from '@react-navigation/core'
 import React, { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Modal, Pressable, Text, TouchableOpacity, View } from 'react-native'
-import { ScrollView } from 'react-native-gesture-handler'
+import { Modal, Pressable, ScrollView, Text, TouchableOpacity, View } from 'react-native'
 import { useToast } from 'react-native-toast-notifications'
 import { useDispatch, useSelector } from 'react-redux'
 import { addAddress, getAddressListing, updateAddress } from '../../redux/slices/address/addressSlice'
@@ -13,7 +12,7 @@ import AddressForm from '../AddressForm/AddressForm'
 import AddressBox from './AddressBox'
 import styles from './index'
 
-const AddressBoxs = () => {
+const AddressBoxs = ({ onScroll, extraTopPadding = 0 }: any = {}) => {
   const dispatch: AppDispatch = useDispatch();
   const { t } = useTranslation();
   const toast = useToast();
@@ -157,6 +156,7 @@ const AddressBoxs = () => {
     );
 
     const addressToDisplay = defaultAddress || remainingAddresses[0];
+    if (!addressToDisplay) return;
     //@ts-ignore
     const { id, ...rest } = addressToDisplay;
 
@@ -202,8 +202,17 @@ const AddressBoxs = () => {
   };
 
   return (
-    <View>
-      <ScrollView style={styles.container}>
+    <View style={styles.wrapper}>
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={[
+          styles.scrollContent,
+          extraTopPadding > 0 ? { paddingTop: 16 + extraTopPadding } : null,
+        ]}
+        showsVerticalScrollIndicator={false}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+      >
         {//@ts-ignore
           !defaultShipping?.id && !activeAddress?.id ? (
             <AddressBox

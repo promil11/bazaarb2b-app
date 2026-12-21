@@ -1,70 +1,156 @@
 import { StyleSheet } from "react-native";
 import { windowWidth } from "../../../constants/common.constants";
 import { COLOURS } from "../../../Util/Color";
-const isTablet = windowWidth >= 600
+
+const isTablet = windowWidth >= 600;
+
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#ffffff',
-  },
-  footerContainer: {
-    flexDirection: "column", // Stack the items vertically by default
-    justifyContent: "center",
-    alignItems: "center",
-    paddingVertical: 16,
-    gap: 16,
-    width: "100%",
-  },
-  saveButton: {
-    backgroundColor: "#1F3F88", // Example primary color
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-    width: windowWidth * 0.8, // Make button responsive (80% of screen width)
-  },
-  buttonText: {
-    color: "#FFF",
-    fontSize: isTablet ? 18 : 16,
-    fontWeight: "bold",
-  },
-  addNewContainer: {
-    marginTop: 10,
-  },
-  addNewText: {
-    fontSize: isTablet ? 18 : 14,
-    fontWeight: "600",
-    color: "#1F3F88",
-    textDecorationLine: "underline",
-    marginBottom: 0
+    backgroundColor: "transparent",
   },
   modalContainer: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: "flex-end",
+    backgroundColor: "rgba(15, 23, 42, 0.52)",
   },
   modalView: {
-    width: '90%',
-    height: "90%",
-    backgroundColor: 'white',
-    borderRadius: 10,
-    padding: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 5,
+    width: "100%",
+    maxWidth: 600,
+    alignSelf: "center",
+    maxHeight: "86%",
+    backgroundColor: "#F8FAFC",
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    overflow: "hidden",
+    shadowColor: "#0F172A",
+    shadowOffset: { width: 0, height: -8 },
+    shadowOpacity: 0.16,
+    shadowRadius: 20,
+    elevation: 18,
+  },
+  modalHeaderBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: "#FFFFFF",
+    paddingHorizontal: 18,
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: "#E2E8F0",
+  },
+  modalHeaderLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    flex: 1,
+    gap: 11,
+    marginRight: 10,
+  },
+  modalHeaderIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  modalHeaderTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    flexWrap: "wrap",
+  },
+  modalHeaderTitle: {
+    fontSize: isTablet ? 17 : 15.5,
+    fontWeight: "800",
+    color: "#0F172A",
+    fontFamily: "SF Pro Text",
+  },
+  modalHeaderSubtitle: {
+    fontSize: 12,
+    color: "#64748B",
+    marginTop: 1,
+    fontFamily: "SF Pro Text",
+  },
+  modalCountPill: {
+    backgroundColor: "#EEF2FF",
+    borderWidth: 1,
+    borderColor: "#C7D2FE",
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 1.5,
+  },
+  modalCountText: {
+    fontSize: 11,
+    fontWeight: "800",
+    color: "#223794",
+    fontFamily: "SF Pro Text",
+  },
+  closeCircleBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: "#F8FAFC",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  modalScrollContent: {
+    paddingHorizontal: 16,
+    paddingTop: 14,
+    paddingBottom: 10,
+  },
+  footerContainer: {
+    backgroundColor: "#FFFFFF",
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 18,
+    borderTopWidth: 1,
+    borderTopColor: "#E2E8F0",
+    gap: 10,
+  },
+  saveButton: {
+    backgroundColor: "#223794",
+    height: 48,
+    borderRadius: 13,
+    alignItems: "center",
+    justifyContent: "center",
+    width: "100%",
+    shadowColor: "#223794",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  buttonText: {
+    color: "#FFFFFF",
+    fontSize: isTablet ? 16 : 15,
+    fontWeight: "700",
+    fontFamily: "SF Pro Text",
+  },
+  addNewContainer: {
+    width: "100%",
+    height: 44,
+    borderRadius: 12,
+    backgroundColor: "#EEF2FF",
+    borderWidth: 1,
+    borderColor: "#C7D2FE",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  addNewText: {
+    fontSize: isTablet ? 15 : 14,
+    fontWeight: "700",
+    color: "#223794",
+    fontFamily: "SF Pro Text",
   },
   button: {
-    padding: 10,
     alignItems: "center",
     justifyContent: "center",
   },
   pressedStyle: {
-    backgroundColor: COLOURS.touchEffect, // Gray color for the circle
-    borderRadius: 10, // Circular effect
+    backgroundColor: COLOURS.touchEffect,
+    borderRadius: 12,
   },
 });
 
-export default styles
+export default styles;

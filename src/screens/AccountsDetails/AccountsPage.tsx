@@ -1,6 +1,7 @@
 import { IMAGE_BASE_URL } from "@envModule";
+import { useFocusEffect } from "@react-navigation/native";
 import { Formik } from "formik";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Keyboard, Platform, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import DocumentPicker from "react-native-document-picker";
@@ -10,12 +11,14 @@ import { useToast } from "react-native-toast-notifications";
 import { useDispatch, useSelector } from "react-redux";
 import * as Yup from "yup";
 import styles from ".";
+import CollapsibleHeaderOverlay from "../../components/AppHeader/CollapsibleHeaderOverlay";
 import Header from "../../components/AppHeader/Header";
 import { windowWidth } from "../../constants/common.constants";
 import { getUsersDetails } from "../../redux/slices/userSlice/userSlice";
 import { AppDispatch, RootState } from "../../redux/store";
 import ApiService from "../../services/ApiService";
 import { COLOURS } from "../../Util/Color";
+import { useCollapsibleHeader } from "../../Util/useCollapsibleHeader";
 import { useScrollViewScrollToTopOnFocus } from "../../Util/Utilities";
 import { getUserData } from "./AccountDetails";
 
@@ -26,6 +29,20 @@ const AccountPage = ({ userData, navigation }: any) => {
   const [editUserData, setEditUserData] = useState<any>({});
   const [loadingSubmit, setLoadingSubmit] = useState(false);
   const scrollViewRefForScrolling = useScrollViewScrollToTopOnFocus();
+  const {
+    headerHeight,
+    headerTranslateY,
+    headerOpacity,
+    onHeaderLayout,
+    onScroll,
+    resetHeader,
+  } = useCollapsibleHeader(60);
+
+  useFocusEffect(
+    useCallback(() => {
+      resetHeader();
+    }, [resetHeader]),
+  );
   const [imageUrl, setImageUrl] = useState<any>(
     userData && userData?.userImage ? `${IMAGE_BASE_URL}/${userData?.userImage || "images/default-pro.jpg"}` : null
   );  
@@ -71,9 +88,18 @@ const AccountPage = ({ userData, navigation }: any) => {
     try {
       const res = await DocumentPicker.pick({
         type: [DocumentPicker.types.images],
+        copyTo: "cachesDirectory",
       });
-      setImageUrl(res[0]);
-      setFieldValue("userImage", res[0]);
+      const pickedFile = res[0];
+      const normalizedUri = Platform.OS === "ios"
+        ? decodeURI(pickedFile.fileCopyUri || pickedFile.uri)
+        : pickedFile.uri;
+      const normalizedFile = {
+        ...pickedFile,
+        uri: normalizedUri,
+      };
+      setImageUrl(normalizedFile);
+      setFieldValue("userImage", normalizedFile);
     } catch (err) {
       if (DocumentPicker.isCancel(err)) {
         
@@ -289,9 +315,22 @@ const AccountPage = ({ userData, navigation }: any) => {
       }: any) => {
 
         return (
-          <View style={{ height: "100%" }}>
-            <Header title={t("header.AccountDetails")} />
-            <ScrollView style={styles.container} ref={scrollViewRefForScrolling}>
+          <View style={{ flex: 1, height: "100%", backgroundColor: "#F8FAFC", overflow: "hidden" }}>
+            <CollapsibleHeaderOverlay
+              headerTranslateY={headerTranslateY}
+              headerOpacity={headerOpacity}
+              onLayout={onHeaderLayout}
+            >
+              <Header title={t("header.AccountDetails")} />
+            </CollapsibleHeaderOverlay>
+            <ScrollView
+              style={styles.container}
+              ref={scrollViewRefForScrolling}
+              showsVerticalScrollIndicator={false}
+              onScroll={onScroll}
+              scrollEventThrottle={16}
+              contentContainerStyle={{ paddingTop: headerHeight }}
+            >
               <View style={styles.contentContainer}>
                 <View style={styles.detailsCard}>
                   <View style={styles.fieldContainer}>

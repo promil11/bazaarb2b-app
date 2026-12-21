@@ -3,17 +3,13 @@ import { useNavigation } from "@react-navigation/native";
 import { debounce } from "lodash";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Text, TextInput, TouchableOpacity, View } from "react-native";
-import * as Animatable from 'react-native-animatable';
+import { Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import FastImage from "react-native-fast-image";
-import Tooltip from "react-native-walkthrough-tooltip";
 import { useDispatch, useSelector } from "react-redux";
 import styles from ".";
 import DeleteIcon from "../../components/Icons/Delete/DeleteIcon";
-import InfoIcon from "../../components/Icons/Info/Info";
 import MinusIcon from "../../components/Icons/Minus/MinusIcon";
 import PlusIcon from "../../components/Icons/Plus/PlusIcon";
-import { windowWidth } from "../../constants/common.constants";
 import { addToCart, getCartListing, updateCartItemQuantity } from "../../redux/slices/cart/cartSlice";
 import { AppDispatch, RootState } from "../../redux/store";
 import { formatEuropeNumbers } from "../../Util/Utilities";
@@ -33,7 +29,8 @@ const RenderCartItem = ({ item, index, handleConfirmDelete, setSelectedImage, se
   // Tracks whether a quantity API call is in-flight; prevents item.quantity sync from overriding local state
   const isPendingRef = useRef(false);
 
-  const isTablet = windowWidth >= 600;
+  const { width } = useWindowDimensions();
+  const isTablet = width >= 600;
 
   let role = session?.user?.roleId ?? 0;
   role = item?.product?.priceType == 0 ? 0 : item?.product?.prices?.length > 1 ? role : 0;
@@ -135,115 +132,102 @@ const RenderCartItem = ({ item, index, handleConfirmDelete, setSelectedImage, se
 
   return (
     <View style={[styles.card, styles.additionCard]}>
-      <View style={{ width: "32%", paddingLeft: 12 }}>
-        <Animatable.View
-          animation="pulse"
-          duration={2000}
-          iterationCount={1}
-          style={styles.subCard}
-        >
-          <TouchableOpacity style={styles.imageModal} onPress={() =>
-            openModal(`${IMAGE_BASE_URL}/${item?.product?.images?.find((image: any) => image?.primaryImage)?.imagePath || item?.product?.images?.[0]?.imagePath || "images/default-pro.jpg"}`)
-          }>
-            <FastImage
-              style={[styles.stretch, styles.additionStretch]}
-              source={{
-                uri: `${IMAGE_BASE_URL}/${item?.product?.images?.find((image: any) => image?.primaryImage)?.imagePath || item?.product?.images?.[0]?.imagePath || "images/default-pro.jpg"}`,
-              }}
-              resizeMode="contain"
-            />
-            {item?.actualPrice > 0 && (
-              <View style={styles.ribbonWrapperList}>
-                <Text style={styles.ribbonList}>ON SALE!</Text>
-              </View>
-            )}
-          </TouchableOpacity>
-        </Animatable.View>
-      </View>
+      <TouchableOpacity
+        activeOpacity={0.88}
+        style={styles.subCard}
+        onPress={() =>
+          openModal(`${IMAGE_BASE_URL}/${item?.product?.images?.find((image: any) => image?.primaryImage)?.imagePath || item?.product?.images?.[0]?.imagePath || "images/default-pro.jpg"}`)
+        }
+      >
+        <FastImage
+          style={[styles.stretch, styles.additionStretch]}
+          source={{
+            uri: `${IMAGE_BASE_URL}/${item?.product?.images?.find((image: any) => image?.primaryImage)?.imagePath || item?.product?.images?.[0]?.imagePath || "images/default-pro.jpg"}`,
+          }}
+          resizeMode="contain"
+        />
+        {item?.actualPrice > 0 && (
+          <View style={styles.ribbonWrapperList}>
+            <Text style={styles.ribbonList}>ON SALE!</Text>
+          </View>
+        )}
+      </TouchableOpacity>
 
-      <View style={{ flex: 1, paddingHorizontal: 12 }}>
-        <View style={styles.rightCartHalf}>
-          <View style={{ width: "100%", marginTop: 10 }}>
-            <View style={styles.subRightCartHalf}>
-              <Text style={styles.productDisplayText} numberOfLines={2}>
-                {isTablet ? item?.product?.name?.length > 60
-                  ? `${item?.product?.name.slice(0, 60)}...`
-                  : item?.product?.name : item?.product?.name?.length > 33
-                  ? `${item?.product?.name.slice(0, 30)}...`
-                  : item?.product?.name}
-              </Text>
-              <TouchableOpacity onPress={() => handleConfirmDelete(item.id)} style={styles.btnOpacity}>
-                <DeleteIcon />
-              </TouchableOpacity>
-            </View>
-
-            {session?.user?.status === "authenticated" && session?.user?.accessToken && (
-              <View style={[styles.itemDetailsRow, { marginTop: 4 }]}>
-                <View style={{ flex: 1 }}>
-                  {isPfandApplicable && (
-                    <Text style={styles.pfandText} numberOfLines={1}>
-                      Pfand - {item?.quantity}x{item?.product?.unitCount}x{pfandRate.toFixed(2)} = € {formatEuropeNumbers(pfandTotal)}
-                    </Text>
-                  )}
-                  {isKastenpfandApplicable && (
-                    <Text style={styles.pfandText} numberOfLines={1}>
-                      Kastenpfand - {item?.quantity}x{kastenpfandRate.toFixed(2)} = € {formatEuropeNumbers(kastenpfandTotal)}
-                    </Text>
-                  )}
-                  <Text style={styles.basePriceText} numberOfLines={1}>
-                    {formatEuropeNumbers(itemPrice)} x {quantity.current} = € {formatEuropeNumbers(item?.quantity * itemPrice)}
-                  </Text>
-                </View>
-
-                <View style={item?.product?.availability ? styles.stockBadgeSuccess : styles.stockBadgeDanger}>
-                  <Text style={item?.product?.availability ? styles.stockBadgeSuccessText : styles.stockBadgeDangerText}>
-                    {item?.product?.availability ? t("common.productDetails.InStock") : t("common.productDetails.OutOfStock")}
-                  </Text>
-                </View>
-              </View>
-            )}
+      <View style={styles.rightCartHalf}>
+        <View style={{ width: "100%" }}>
+          <View style={styles.subRightCartHalf}>
+            <Text style={styles.productDisplayText} numberOfLines={2}>
+              {item?.product?.name}
+            </Text>
+            <TouchableOpacity onPress={() => handleConfirmDelete(item.id)} style={styles.btnOpacity} activeOpacity={0.75}>
+              <DeleteIcon />
+            </TouchableOpacity>
           </View>
 
-          {session?.user?.status === "authenticated" && session?.user?.accessToken ? (
-            <View style={{ width: "100%", marginBottom: 10 }}>
-              <View style={styles.bottomRow}>
-                <View style={styles.containerQuantity}>
-                  <TouchableOpacity
-                    style={styles.buttonQuantity}
-                    disabled={parseInt(item?.quantity) === parseInt(productPrice?.minimum_unit)}
-                    onPress={() => addToCartHandler("Decreasing")}
-                  >
-                    <MinusIcon />
-                  </TouchableOpacity>
-                  <Text style={styles.inputQuantity}>
-                    {quantity.current}
+          {session?.user?.status === "authenticated" && session?.user?.accessToken && (
+            <View style={[styles.itemDetailsRow, { marginTop: 4 }]}>
+              <View style={{ flex: 1, paddingRight: 8 }}>
+                {isPfandApplicable && (
+                  <Text style={styles.pfandText} numberOfLines={1}>
+                    Pfand - {item?.quantity}x{item?.product?.unitCount}x{pfandRate.toFixed(2)} = € {formatEuropeNumbers(pfandTotal)}
                   </Text>
-                  <TouchableOpacity
-                    style={styles.buttonQuantity}
-                    disabled={
-                      parseInt(item?.quantity) === parseInt(productPrice?.maximum_unit) ||
-                      parseInt(item?.quantity) + parseInt(productPrice?.step) > parseInt(productPrice?.maximum_unit)
-                    }
-                    onPress={() => addToCartHandler("Increasing")}
-                  >
-                    <PlusIcon />
-                  </TouchableOpacity>
-                </View>
+                )}
+                {isKastenpfandApplicable && (
+                  <Text style={styles.pfandText} numberOfLines={1}>
+                    Kastenpfand - {item?.quantity}x{kastenpfandRate.toFixed(2)} = € {formatEuropeNumbers(kastenpfandTotal)}
+                  </Text>
+                )}
+                <Text style={styles.basePriceText} numberOfLines={1}>
+                  € {formatEuropeNumbers(itemPrice)} × {quantity.current}
+                </Text>
+              </View>
 
-                <Text style={styles.priceDisplay}>
-                  € {formatEuropeNumbers(quantity.current * itemPrice)}
+              <View style={item?.product?.availability ? styles.stockBadgeSuccess : styles.stockBadgeDanger}>
+                <Text style={item?.product?.availability ? styles.stockBadgeSuccessText : styles.stockBadgeDangerText}>
+                  {item?.product?.availability ? t("common.productDetails.InStock") : t("common.productDetails.OutOfStock")}
                 </Text>
               </View>
             </View>
-          ) : (
-            <TouchableOpacity onPress={() =>
-              //@ts-ignore
-              navigation.navigate("Login")
-            }>
-              <Text style={{ color: "red", fontSize: 13 }}>{t("common.LoginToSeePrice")}</Text>
-            </TouchableOpacity>
           )}
         </View>
+
+        {session?.user?.status === "authenticated" && session?.user?.accessToken ? (
+          <View style={styles.bottomRow}>
+            <View style={styles.containerQuantity}>
+              <TouchableOpacity
+                style={styles.buttonQuantity}
+                disabled={parseInt(item?.quantity) === parseInt(productPrice?.minimum_unit)}
+                onPress={() => addToCartHandler("Decreasing")}
+              >
+                <MinusIcon width={14} height={14} />
+              </TouchableOpacity>
+              <Text style={styles.inputQuantity}>
+                {quantity.current}
+              </Text>
+              <TouchableOpacity
+                style={styles.buttonQuantity}
+                disabled={
+                  parseInt(item?.quantity) === parseInt(productPrice?.maximum_unit) ||
+                  parseInt(item?.quantity) + parseInt(productPrice?.step) > parseInt(productPrice?.maximum_unit)
+                }
+                onPress={() => addToCartHandler("Increasing")}
+              >
+                <PlusIcon width={14} height={14} />
+              </TouchableOpacity>
+            </View>
+
+            <Text style={styles.priceDisplay}>
+              € {formatEuropeNumbers(quantity.current * itemPrice)}
+            </Text>
+          </View>
+        ) : (
+          <TouchableOpacity onPress={() =>
+            //@ts-ignore
+            navigation.navigate("Login")
+          }>
+            <Text style={{ color: "#223794", fontSize: 13, fontWeight: "700", marginTop: 8 }}>{t("common.LoginToSeePrice")}</Text>
+          </TouchableOpacity>
+        )}
       </View>
     </View>
   );

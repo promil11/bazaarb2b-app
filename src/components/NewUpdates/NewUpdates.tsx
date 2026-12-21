@@ -52,17 +52,18 @@ const WhatsNewComponent = () => {
         {t("landingPage.OurRecentUpdates.heading")}
       </Text>
       {data.map((item) => (
-        <View key={item.id} style={[styles.card, { borderLeftColor: item.color, borderLeftWidth: 4 }]}>
+        <View key={item.id} style={styles.card}>
           <View style={[styles.iconContainer, { backgroundColor: item.bgLight }]}>
             <Image source={item.icon} style={styles.icon} />
           </View>
           <View style={styles.textContainer}>
-            <View style={styles.cardHeader}>
+            <View style={[styles.categoryPill, { backgroundColor: item.bgLight }]}>
               <Text style={[styles.category, { color: item.color }]}>{item.category}</Text>
             </View>
-            <Text style={styles.title}>{item.title}</Text>
+            <Text style={styles.title} numberOfLines={1}>{item.title}</Text>
             <Text style={styles.description} numberOfLines={2}>{item.description}</Text>
           </View>
+          <ChevronRight />
         </View>
       ))}
     </View>

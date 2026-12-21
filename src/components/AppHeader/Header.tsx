@@ -12,16 +12,14 @@ type props = {
 const Header = ({ title, onScreenChange }: props) => {
   return (
     <LinearGradient
-      colors={["#F1ECFF", "#FFFFFF"]}
-      style={{ marginTop: 10 }}
+      colors={["#DFE7FF", "#EEF3FF", "#F8FAFC"]}
+      style={styles.gradientWrapper}
     >
       <View style={styles.header}>
         <View style={styles.backButton}>
           <BackArrow onScreenChange={onScreenChange} />
         </View>
-        <View>
-          <Text style={styles.headerText}>{title}</Text>
-        </View>
+        <Text style={styles.headerText} numberOfLines={1}>{title}</Text>
       </View>
     </LinearGradient>
   );

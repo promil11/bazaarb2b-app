@@ -2,11 +2,11 @@ import { IMAGE_BASE_URL } from "@envModule";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useIsFocused } from "@react-navigation/core";
 import React, { useEffect, useState } from "react";
-import { Text, View } from "react-native";
+import { Text, View, useWindowDimensions } from "react-native";
 import FastImage from "react-native-fast-image";
+import LinearGradient from "react-native-linear-gradient";
 import Swiper from "react-native-swiper";
 import { useSelector } from "react-redux";
-import { windowWidth } from "../../constants/common.constants.ts";
 import { RootState } from "../../redux/store.ts";
 import styles from "./index.ts";
 
@@ -39,14 +39,17 @@ const SliderComponent = () => {
     fetchLanguage()
   }, [isLanguageSelected])
 
-  const isTablet = windowWidth >= 600;
+  const { width } = useWindowDimensions();
+  const contentWidth = Math.min(width, 1120) - 32;
+  const bannerHeight = Math.min(360, Math.max(175, Math.round(contentWidth * 0.5)));
+
   return (
-    <View style={styles.outerContainer}>
-      <View style={styles.container}>
+    <View style={[styles.outerContainer, { height: bannerHeight }]}>
+      <View style={[styles.container, { height: bannerHeight }]}>
         <Swiper
-          style={styles.wrapper}
+          style={[styles.wrapper, { height: bannerHeight }]}
           showsButtons={false}
-          height={isTablet ? 350 : 260}
+          height={bannerHeight}
           autoplay={isFocused}
           autoplayTimeout={5}
           paginationStyle={styles.pagination}
@@ -54,6 +57,11 @@ const SliderComponent = () => {
           activeDot={<View style={styles.activeDot} />}
         >
           {bannerList.map((slide: any) => {
+            const titleText = currentLanguage == "en" ? slide?.title : slide?.titleDe;
+            const subtitleText = currentLanguage == "en" ? slide?.subtitle : slide?.subtitleDe;
+            const descText = currentLanguage == "en" ? slide?.description : slide?.descriptionDe;
+            const hasText = Boolean(titleText?.trim() || subtitleText?.trim() || descText?.trim());
+
             return (
               <View style={styles.slide} key={slide?.id}>
                 <View style={styles.card}>
@@ -65,21 +73,32 @@ const SliderComponent = () => {
                     style={styles.image}
                     resizeMode={FastImage.resizeMode.cover}
                   >
-                    <View style={styles.textContainer}>
-                      <Text style={styles.exclusiveOffer} numberOfLines={1}>
-                        {currentLanguage == "en" ? slide?.title : slide?.titleDe}
-                      </Text>
-                      <Text style={styles.weSupply} numberOfLines={1}>
-                        {currentLanguage == "en" ? slide?.subtitle : slide?.subtitleDe}
-                      </Text>
-                      <Text style={styles.description} numberOfLines={2}>
-                        {currentLanguage == "en" ? slide?.description : slide?.descriptionDe}
-                      </Text>
-                    </View>
+                    {hasText ? (
+                      <LinearGradient
+                        colors={["transparent", "rgba(15, 23, 42, 0.58)", "rgba(15, 23, 42, 0.90)"]}
+                        style={styles.textContainer}
+                      >
+                        {titleText?.trim() ? (
+                          <Text style={styles.exclusiveOffer} numberOfLines={1}>
+                            {titleText}
+                          </Text>
+                        ) : null}
+                        {subtitleText?.trim() ? (
+                          <Text style={styles.weSupply} numberOfLines={1}>
+                            {subtitleText}
+                          </Text>
+                        ) : null}
+                        {descText?.trim() ? (
+                          <Text style={styles.description} numberOfLines={2}>
+                            {descText}
+                          </Text>
+                        ) : null}
+                      </LinearGradient>
+                    ) : null}
                   </FastImage>
                 </View>
               </View>
-            )
+            );
           })}
         </Swiper>
       </View>

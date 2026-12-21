@@ -6,7 +6,6 @@
     "increment": "Increment",
     "decrement": "Decrement"
   },
-
   "adminMenu": {
     "dashboard": "Dashboard",
     "categories": "Categories",
@@ -135,12 +134,11 @@
     "Required": "Required",
     "404Title": "Sorry we couldn't find this page.",
     "404SubTitle": "But dont worry, you can find plenty of other things on our homepage.",
-    "backToHome": "Back to homepage",
+    "backToHome": "Back To Home",
     "topHeader": {
       "heading1": "Need help? Call or email us at:",
       "logIn": "Login",
       "signUp": "Signup",
-
       "cardDropdown": {
         "noItem": "No item added yet",
         "subtotal": "Subtotal:",
@@ -423,7 +421,6 @@
     "button": "Save changes",
     "preview": "Preview image"
   },
-
   "landingPage": {
     "popup": {
       "heading1": "Welcome to BazaarB2B.",

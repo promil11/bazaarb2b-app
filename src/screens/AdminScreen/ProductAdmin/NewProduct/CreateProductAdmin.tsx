@@ -1,25 +1,28 @@
 import { IMAGE_BASE_URL } from "@envModule";
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { useNavigation, useRoute } from '@react-navigation/core';
+import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/core';
 import { DrawerNavigationProp } from '@react-navigation/drawer';
 import dayjs from 'dayjs';
 import { Formik } from "formik";
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, InteractionManager, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { Animated, InteractionManager, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 // import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Dropdown } from 'react-native-element-dropdown';
 import FastImage from 'react-native-fast-image';
 import { launchImageLibrary } from 'react-native-image-picker';
 import ImageCropPicker from 'react-native-image-crop-picker';
 import { Button, HelperText, PaperProvider, TextInput } from 'react-native-paper';
+import Svg, { Path } from 'react-native-svg';
 import { useToast } from 'react-native-toast-notifications';
 import Tooltip from 'react-native-walkthrough-tooltip';
 import { useDispatch, useSelector } from 'react-redux';
 import * as Yup from 'yup';
 import styles from '.';
 import { COLOURS } from '../../../../Util/Color';
+import { useCollapsibleHeader } from '../../../../Util/useCollapsibleHeader';
 import { baseEncryptIt, calculateDaysLeft, convertToBerlinTime, hasPermission, slugify, translate, useScrollViewScrollToTopOnFocus } from '../../../../Util/Utilities';
+import AdminDropdown from '../../../../components/AdminCommonSearch/AdminDropdown';
+import CollapsibleHeaderOverlay from '../../../../components/AppHeader/CollapsibleHeaderOverlay';
 import Header from '../../../../components/AppHeader/Header';
 import BarcodeComponent from '../../../../components/BarCodeComponent/BarCode';
 import DeleteAdminIcon from '../../../../components/Icons/DeleteAdmin/DeleteAdmin';
@@ -94,41 +97,75 @@ const ProductCreate = () => {
     useEffect(() => {
         if (cropQueue.length > 0) {
             const currentImage = cropQueue[0];
-            ImageCropPicker.openCropper({
-                path: currentImage.uri,
-                width: 800,
-                height: 800,
-                cropping: true,
-                compressImageQuality: 0.9,
-                mediaType: 'photo',
-            }).then((croppedImage) => {
-                const croppedAsset = {
-                    fileName: croppedImage.filename || currentImage.fileName || 'cropped-image.jpg',
-                    fileSize: croppedImage.size,
-                    height: croppedImage.height,
-                    imagePath: croppedImage.path,
+
+            if (Platform.OS === 'web') {
+                const webAsset = {
+                    fileName: currentImage.fileName || 'image.jpg',
+                    fileSize: currentImage.fileSize,
+                    height: currentImage.height,
+                    imagePath: currentImage.uri,
                     isPrimary: false,
-                    type: croppedImage.mime || 'image/jpeg',
-                    uri: croppedImage.path,
-                    width: croppedImage.width,
+                    type: currentImage.type || 'image/jpeg',
+                    uri: currentImage.uri,
+                    width: currentImage.width,
+                    file: currentImage.file,
                 };
-
-                // Update preview list
-                setPreviewImages((prev: any) => [...(prev ?? []), croppedAsset]);
-
-                // Update Formik values using current value in ref
-                const updatedImages = [...productImageRef.current, croppedAsset];
+                setPreviewImages((prev: any) => [...(prev ?? []), webAsset]);
+                const updatedImages = [...productImageRef.current, webAsset];
                 if (cropSetFieldValue && cropFieldName) {
                     cropSetFieldValue(cropFieldName, updatedImages);
                 }
+                setCropQueue((prev) => prev.slice(1));
+                return;
+            }
 
-                // Advance queue
-                setCropQueue((prev) => prev.slice(1));
-            }).catch((err) => {
-                console.log("Crop cancelled or error:", err);
-                // Advance queue anyway to allow processing the next image
-                setCropQueue((prev) => prev.slice(1));
-            });
+            const startCrop = () => {
+                const imagePath = Platform.OS === 'ios' && currentImage.uri
+                    ? decodeURI(currentImage.uri)
+                    : currentImage.uri;
+
+                ImageCropPicker.openCropper({
+                    path: imagePath,
+                    width: 800,
+                    height: 800,
+                    cropping: true,
+                    compressImageQuality: 0.9,
+                    mediaType: 'photo',
+                }).then((croppedImage) => {
+                    const croppedAsset = {
+                        fileName: croppedImage.filename || currentImage.fileName || 'cropped-image.jpg',
+                        fileSize: croppedImage.size,
+                        height: croppedImage.height,
+                        imagePath: croppedImage.path,
+                        isPrimary: false,
+                        type: croppedImage.mime || 'image/jpeg',
+                        uri: croppedImage.path,
+                        width: croppedImage.width,
+                    };
+
+                    // Update preview list
+                    setPreviewImages((prev: any) => [...(prev ?? []), croppedAsset]);
+
+                    // Update Formik values using current value in ref
+                    const updatedImages = [...productImageRef.current, croppedAsset];
+                    if (cropSetFieldValue && cropFieldName) {
+                        cropSetFieldValue(cropFieldName, updatedImages);
+                    }
+
+                    // Advance queue
+                    setCropQueue((prev) => prev.slice(1));
+                }).catch((err) => {
+                    console.log("Crop cancelled or error:", err);
+                    // Advance queue anyway to allow processing the next image
+                    setCropQueue((prev) => prev.slice(1));
+                });
+            };
+
+            if (Platform.OS === 'ios') {
+                setTimeout(startCrop, 600); // Allow image picker transition to fully dismiss on iOS
+            } else {
+                startCrop();
+            }
         }
     }, [cropQueue]);
 
@@ -176,6 +213,32 @@ const ProductCreate = () => {
     // };
 
     const handleMultipleImagePicker = ({ setFieldValue, values }: any) => {
+        if (Platform.OS === 'web' && typeof document !== 'undefined') {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.multiple = true;
+            input.style.display = 'none';
+            input.onchange = () => {
+                const files = Array.from(input.files || []);
+                if (input.parentNode) input.parentNode.removeChild(input);
+                if (!files.length) return;
+                const queue = files.map((file) => ({
+                    uri: URL.createObjectURL(file),
+                    fileName: file.name,
+                    fileSize: file.size,
+                    type: file.type || 'image/jpeg',
+                    file,
+                }));
+                setCropFieldName('productImage');
+                setCropSetFieldValue(() => setFieldValue);
+                setCropQueue(queue);
+            };
+            document.body.appendChild(input);
+            input.click();
+            return;
+        }
+
         InteractionManager.runAfterInteractions(() => {
             launchImageLibrary({ mediaType: 'photo', selectionLimit: 0 })
                 .then((response) => {
@@ -409,8 +472,8 @@ const ProductCreate = () => {
             !!productDetails?.showProduct,
         expiryDate:
             productDetails && productDetails.expiryDate
-                ? new Date(productDetails.expiryDate).toISOString().slice(0, 16)
-                : new Date().toISOString().slice(0, 11) + '00:00',
+                ? String(productDetails.expiryDate).slice(0, 10) + 'T00:00'
+                : dayjs().format('YYYY-MM-DD') + 'T00:00',
         primaryImage:
             productDetails &&
                 productDetails?.images &&
@@ -552,8 +615,8 @@ const ProductCreate = () => {
                     !!productDetails?.showProduct,
                 expiryDate:
                     productDetails && productDetails.expiryDate
-                        ? new Date(productDetails.expiryDate).toISOString().slice(0, 16)
-                        : new Date().toISOString().slice(0, 11) + '00:00',
+                        ? String(productDetails.expiryDate).slice(0, 10) + 'T00:00'
+                        : dayjs().format('YYYY-MM-DD') + 'T00:00',
                 primaryImage:
                     productDetails &&
                         productDetails?.images &&
@@ -770,12 +833,16 @@ const ProductCreate = () => {
                 const formData: any = new FormData()
                 if (formValues?.productImage?.length) {
                     Array?.from(formValues?.productImage).forEach((image: any) => {
-                        formData?.append('productImage[]', {
-                            uri: image.uri,   // The URI of the image file
-                            type: image.type, // MIME type (e.g., 'image/jpeg' or 'image/png')
-                            name: image.fileName,
-                            imagePath: image.imagePath
-                        })
+                        if (Platform.OS === 'web' && image?.file) {
+                            formData?.append('productImage[]', image.file);
+                        } else {
+                            formData?.append('productImage[]', {
+                                uri: image.uri,   // The URI of the image file
+                                type: image.type, // MIME type (e.g., 'image/jpeg' or 'image/png')
+                                name: image.fileName,
+                                imagePath: image.imagePath
+                            });
+                        }
                     })
 
 
@@ -1151,13 +1218,17 @@ const ProductCreate = () => {
 
 
     //comment: This Functionality is using for toggle Date Picker visibility modal
-    const toggleDatePicker = () => {
+    const toggleDatePicker = (currentExpiryDate?: any) => {
+        if (currentExpiryDate) {
+            setDate(new Date(currentExpiryDate));
+        }
         setShowDatePicker((prev) => !prev);
     };
 
     const showAndroidPicker = (values: any, setFieldValue: any) => {
+        const pickerDate = values.expiryDate ? new Date(values.expiryDate) : date;
         DateTimePickerAndroid.open({
-            value: date,
+            value: pickerDate,
             onChange: (event, selectedDate) => {
                 if (event.type === 'set') {
                     handleDateChange(event, selectedDate, setFieldValue);
@@ -1208,24 +1279,65 @@ const ProductCreate = () => {
     }, []);
 
 
+    const {
+        headerHeight,
+        headerTranslateY,
+        headerOpacity,
+        onHeaderLayout,
+        onScroll,
+        resetHeader,
+    } = useCollapsibleHeader(60);
+
+    useFocusEffect(
+        useCallback(() => {
+            resetHeader();
+        }, [resetHeader]),
+    );
+
+    const formAnim = useRef(new Animated.Value(0)).current;
+    useEffect(() => {
+        Animated.timing(formAnim, {
+            toValue: 1,
+            duration: 240,
+            useNativeDriver: Platform.OS !== 'web',
+        }).start();
+    }, [formAnim]);
+
+    const inputTheme = { roundness: 12 };
+
     return (
-        // <View style={{ flex: 1, paddingBottom: insets.bottom }}>
-        <View style={{ flex: 1 }}>
+        <View style={styles.screen}>
             {isLoading && productId ? (
                 <AdminLoading title={`${t("loading.PleaseWaitLoading")}...`} />
             ) : (
                 <>
-                    <Header title={productId ? t("adminMenu.orderSection.createProductForm.EditProduct") : t("adminMenu.orderSection.createProductForm.CreateNewProduct")} onScreenChange={() => {
-                        setOnNavigate && setOnNavigate(true)
-                        navigation.navigate("ProductAdmin", { refresh: true })
-                    }
-                    } />
+                    <CollapsibleHeaderOverlay
+                        headerTranslateY={headerTranslateY}
+                        headerOpacity={headerOpacity}
+                        onLayout={onHeaderLayout}
+                    >
+                        <Header title={productId ? t("adminMenu.orderSection.createProductForm.EditProduct") : t("adminMenu.orderSection.createProductForm.CreateNewProduct")} onScreenChange={() => {
+                            setOnNavigate && setOnNavigate(true)
+                            navigation.navigate("ProductAdmin", { refresh: true })
+                        }
+                        } />
+                    </CollapsibleHeaderOverlay>
                     <KeyboardAvoidingView
                         behavior={Platform.OS === "ios" ? "padding" : undefined}
+                        enabled={Platform.OS === "ios"}
                         style={{ flex: 1 }}
                     >
-                        <ScrollView style={styles.container} ref={scrollViewRef} keyboardShouldPersistTaps="handled">
-                            <PaperProvider theme={{ colors: { primary: '#3B82F6', outline: '#E2E8F0', background: '#FFFFFF' } }}>
+                        <ScrollView
+                            style={styles.container}
+                            contentContainerStyle={[styles.scrollContent, { paddingTop: headerHeight + 14 }]}
+                            ref={scrollViewRef}
+                            onScroll={onScroll}
+                            scrollEventThrottle={16}
+                            nestedScrollEnabled={true}
+                            keyboardShouldPersistTaps="handled"
+                            showsVerticalScrollIndicator={false}
+                        >
+                            <View style={styles.contentWrapper}>
                                 <Formik
                                     enableReinitialize={true}
                                     initialValues={initialValues}
@@ -1268,14 +1380,13 @@ const ProductCreate = () => {
                                         return (
 
                                             <>
-                                                <View>
+                                                <View style={styles.formCard}>
                                                     <View style={styles.containerTopHeader}>
-                                                        <View >
-                                                            <Text style={styles.label}>{t("adminMenu.orderSection.createProductForm.InStock")}</Text>
+                                                        <View style={styles.toggleTile}>
+                                                            <Text style={styles.toggleTileLabel}>{t("adminMenu.orderSection.createProductForm.InStock")}</Text>
                                                             <Switch
-                                                                trackColor={{ false: '#767577', true: COLOURS.blue }}
-                                                                thumbColor={values.availability ? '#fff' : '#f4f3f4'}
-                                                                // ios_backgroundColor="#3e3e3e"
+                                                                trackColor={{ false: '#CBD5E1', true: COLOURS.blue }}
+                                                                thumbColor={values.availability ? '#fff' : '#f8fafc'}
                                                                 onValueChange={value => {
                                                                     setFieldValue('availability', value)
                                                                 }}
@@ -1284,12 +1395,11 @@ const ProductCreate = () => {
                                                             />
                                                         </View>
 
-                                                        <View >
-                                                            <Text style={styles.label}>{t("adminMenu.orderSection.createProductForm.ShowProduct")}</Text>
+                                                        <View style={styles.toggleTile}>
+                                                            <Text style={styles.toggleTileLabel}>{t("adminMenu.orderSection.createProductForm.ShowProduct")}</Text>
                                                             <Switch
-                                                                trackColor={{ false: '#767577', true: COLOURS.blue }}
-                                                                thumbColor={values.showProduct ? '#fff' : '#f4f3f4'}
-                                                                // ios_backgroundColor="#3e3e3e"
+                                                                trackColor={{ false: '#CBD5E1', true: COLOURS.blue }}
+                                                                thumbColor={values.showProduct ? '#fff' : '#f8fafc'}
                                                                 onValueChange={value => setFieldValue('showProduct', value)}
                                                                 value={values.showProduct}
                                                                 style={styles.switch}
@@ -1298,33 +1408,44 @@ const ProductCreate = () => {
                                                     </View>
                                                 </View>
 
-                                                {values.expiryRuleNumber && (<View style={{ borderWidth: 0.6, borderColor: COLOURS.blue, marginVertical: 5, padding: 5 }}>
-                                                    <Text style={{ color: COLOURS.blue, fontWeight: "700", textAlign: "center" }}>
-                                                        <Text style={{ color: "#b33b36", fontWeight: "bold" }}>NOTE : </Text>{`This product  ${calculateDaysLeft(productDetails?.expiryDate) == 0 ? "is expired" : `will expire in ${calculateDaysLeft(productDetails?.expiryDate)} days`}  and is governed by Expiry Rule Id #0${values.expiryRuleNumber}. The price is currently displayed with a ${values.discountPercentage}% discount, which will be reflected across the site for this product.`}
-                                                    </Text>
-                                                </View>
+                                                {values.expiryRuleNumber && (
+                                                    <View style={styles.expiryBanner}>
+                                                        <Text style={styles.expiryBannerText}>
+                                                            <Text style={{ color: "#DC2626", fontWeight: "800" }}>NOTE: </Text>{`This product ${calculateDaysLeft(productDetails?.expiryDate) == 0 ? "is expired" : `will expire in ${calculateDaysLeft(productDetails?.expiryDate)} days`} and is governed by Expiry Rule Id #0${values.expiryRuleNumber}. The price is currently displayed with a ${values.discountPercentage}% discount, which will be reflected across the site for this product.`}
+                                                        </Text>
+                                                    </View>
                                                 )}
 
-                                                <View style={{ backgroundColor: "transparent" }}>
-                                                    <Text style={styles.formSectionHeader}>{t("adminMenu.orderSection.createProductForm.GeneralInformation", "General Information")}</Text>
+                                                <View style={styles.formCard}>
+                                                    <View style={styles.sectionHeaderRow}>
+                                                        <View style={styles.sectionIconBadge}>
+                                                            <Svg width={17} height={17} viewBox="0 0 24 24" fill="none">
+                                                                <Path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" stroke="#223794" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+                                                            </Svg>
+                                                        </View>
+                                                        <Text style={styles.formSectionHeader}>{t("adminMenu.orderSection.createProductForm.GeneralInformation", "General Information")}</Text>
+                                                    </View>
                                                     <Text style={styles.label}>{t("adminMenu.orderSection.createProductForm.ProductName")}</Text>
 
                                                     <TextInput
                                                         placeholder={t("adminMenu.orderSection.createProductForm.EnterProductName")}
                                                         mode="outlined"
+                                                        theme={inputTheme}
+                                                        outlineColor="#CBD5E1"
+                                                        activeOutlineColor={COLOURS.blue}
                                                         onChangeText={value => createSlug(value, setFieldValue)}
                                                         onBlur={handleBlur("name")}
                                                         value={values.name}
                                                         error={touched.name && errors.name}
                                                         style={styles.input}
-                                                        placeholderTextColor={"#969595"}
-                                                        textColor="#474646"
+                                                        placeholderTextColor="#94A3B8"
+                                                        textColor="#0F172A"
                                                     />
                                                     {touched.name && errors.name && (
                                                         <HelperText
                                                             type="error"
                                                             visible={touched.name && !!errors.name}
-                                                            style={{ marginTop: -10, color: "red" }}
+                                                            style={styles.helperError}
                                                         >
                                                             {touched.name &&
                                                                 typeof errors.name === "string" &&
@@ -1336,7 +1457,7 @@ const ProductCreate = () => {
                                                         <Text style={styles.label}>{t("adminMenu.orderSection.createProductForm.ActualProductPrice")}</Text>
                                                         <Tooltip
                                                             isVisible={tooltipVisible}
-                                                            content={<Text style={{ color: "#000" }}>{t("popupmessage.onSalePriceZero")}</Text>}
+                                                            content={<Text style={{ color: "#0F172A" }}>{t("popupmessage.onSalePriceZero")}</Text>}
                                                             placement="bottom"
                                                             onClose={() => setTooltipVisible(false)}
                                                         >
@@ -1351,11 +1472,14 @@ const ProductCreate = () => {
                                                     </View>
                                                     <TextInput
                                                         mode="outlined"
+                                                        theme={inputTheme}
+                                                        outlineColor="#CBD5E1"
+                                                        activeOutlineColor={COLOURS.blue}
                                                         label=""
                                                         value={values.actualPrice?.toString()}
                                                         keyboardType="numeric"
                                                         style={styles.input}
-                                                        left={<TextInput.Affix text="€" textStyle={{ color: "#000" }} />}
+                                                        left={<TextInput.Affix text="€" textStyle={{ color: "#0F172A" }} />}
                                                         onChangeText={(value) => {
                                                             setFieldValue("actualPrice", Number(value));
                                                             if (Number(value) <= 0 || isNaN(Number(value))) {
@@ -1383,8 +1507,8 @@ const ProductCreate = () => {
 
                                                         }}
                                                         placeholder='0'
-                                                        placeholderTextColor={"#969595"}
-                                                        textColor="#474646"
+                                                        placeholderTextColor="#94A3B8"
+                                                        textColor="#0F172A"
                                                     />
 
                                                     <Text style={styles.label}>{t("adminMenu.orderSection.createProductForm.NoOfUnitPerCarton")}</Text>
@@ -1392,6 +1516,9 @@ const ProductCreate = () => {
                                                     <TextInput
                                                         label=""
                                                         mode="outlined"
+                                                        theme={inputTheme}
+                                                        outlineColor="#CBD5E1"
+                                                        activeOutlineColor={COLOURS.blue}
                                                         keyboardType='numeric'
                                                         onChangeText={value => {
                                                             setFieldValue("unitCount", value)
@@ -1412,69 +1539,80 @@ const ProductCreate = () => {
                                                         onBlur={handleBlur("unitCount")}
                                                         value={values.unitCount?.toString()}
                                                         error={touched.unitCount && errors.unitCount}
-                                                        style={styles.input}
-                                                        placeholderTextColor={"#969595"}
-                                                        textColor="#474646"
+                                                        style={[styles.input, { marginBottom: 4 }]}
+                                                        placeholderTextColor="#94A3B8"
+                                                        textColor="#0F172A"
                                                     />
                                                     {touched.unitCount && errors.unitCount && (
                                                         <HelperText
                                                             type="error"
                                                             visible={touched.unitCount && !!errors.unitCount}
-                                                            style={{ marginTop: -10, color: "red" }}
+                                                            style={[styles.helperError, { marginTop: 0 }]}
                                                         >
                                                             {touched.unitCount &&
                                                                 typeof errors.unitCount === "string" &&
                                                                 errors.unitCount}
                                                         </HelperText>
                                                     )}
+                                                </View>
 
-                                                    <Text style={styles.formSectionHeader}>{t("adminMenu.orderSection.createProductForm.PricingAndRoles", "Pricing & Roles")}</Text>
+                                                <View style={styles.formCard}>
+                                                    <View style={styles.sectionHeaderRow}>
+                                                        <View style={styles.sectionIconBadge}>
+                                                            <Svg width={17} height={17} viewBox="0 0 24 24" fill="none">
+                                                                <Path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" stroke="#223794" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+                                                            </Svg>
+                                                        </View>
+                                                        <Text style={styles.formSectionHeader}>{t("adminMenu.orderSection.createProductForm.PricingAndRoles", "Pricing & Roles")}</Text>
+                                                    </View>
                                                     <View style={styles.priceTypeContainer}>
                                                         <View>
                                                             <Text style={styles.label}>{t("adminMenu.orderSection.createProductForm.PricingType")}</Text>
                                                             <View style={styles.radioGroup}>
                                                                 <TouchableOpacity
-                                                                    style={styles.radioOption}
+                                                                    style={[styles.radioOption, selectedRadio == 0 && styles.radioOptionActive]}
                                                                     onPress={() => {
                                                                         const value = 0;
                                                                         setFieldValue("priceType", value);
                                                                         setSelectedRadio(value)
                                                                     }}
                                                                 >
-                                                                    <View style={[styles.radioCircle, { borderColor: selectedRadio == 0 ? "#007AFF" : "#555555" }]}>
+                                                                    <View style={[styles.radioCircle, { borderColor: selectedRadio == 0 ? COLOURS.blue : "#94A3B8" }]}>
                                                                         {selectedRadio == 0 && <View style={styles.radioDot} />}
                                                                     </View>
-                                                                    <Text style={styles.radioLabel}>{t("adminMenu.orderSection.createProductForm.Simple")}</Text>
+                                                                    <Text style={[styles.radioLabel, selectedRadio == 0 && styles.radioLabelActive]}>{t("adminMenu.orderSection.createProductForm.Simple")}</Text>
                                                                 </TouchableOpacity>
 
                                                                 <TouchableOpacity
-                                                                    style={styles.radioOption}
+                                                                    style={[styles.radioOption, selectedRadio == 1 && styles.radioOptionActive]}
                                                                     onPress={() => {
                                                                         const value = 1;
                                                                         setFieldValue("priceType", value);
                                                                         setSelectedRadio(value)
                                                                     }}
                                                                 >
-                                                                    <View style={[styles.radioCircle, { borderColor: selectedRadio == 1 ? "#007AFF" : "#555555" }]}>
+                                                                    <View style={[styles.radioCircle, { borderColor: selectedRadio == 1 ? COLOURS.blue : "#94A3B8" }]}>
                                                                         {selectedRadio == 1 && <View style={styles.radioDot} />}
                                                                     </View>
-                                                                    <Text style={styles.radioLabel}>{t("adminMenu.orderSection.createProductForm.Tiered")}</Text>
+                                                                    <Text style={[styles.radioLabel, selectedRadio == 1 && styles.radioLabelActive]}>{t("adminMenu.orderSection.createProductForm.Tiered")}</Text>
                                                                 </TouchableOpacity>
-                                                            </View></View>
-                                                        {productId && <View >
-                                                            <Text style={styles.label}>{t("adminMenu.orderSection.createProductForm.MarkAsNew")}</Text>
-                                                            <Switch
-                                                                trackColor={{ false: '#767577', true: COLOURS.blue }}
-                                                                thumbColor={values.new ? '#fff' : '#f4f3f4'}
-                                                                // ios_backgroundColor="#3e3e3e"
-                                                                onValueChange={value => {
-                                                                    setFieldValue('new', value)
-                                                                }}
-                                                                value={values.new}
-                                                                style={styles.switch}
-                                                                disabled={true}
-                                                            />
-                                                        </View>}
+                                                            </View>
+                                                        </View>
+                                                        {productId && (
+                                                            <View style={[styles.toggleTile, { flex: 0, minWidth: 150 }]}>
+                                                                <Text style={styles.toggleTileLabel}>{t("adminMenu.orderSection.createProductForm.MarkAsNew")}</Text>
+                                                                <Switch
+                                                                    trackColor={{ false: '#CBD5E1', true: COLOURS.blue }}
+                                                                    thumbColor={values.new ? '#fff' : '#f8fafc'}
+                                                                    onValueChange={value => {
+                                                                        setFieldValue('new', value)
+                                                                    }}
+                                                                    value={values.new}
+                                                                    style={styles.switch}
+                                                                    disabled={true}
+                                                                />
+                                                            </View>
+                                                        )}
                                                     </View>
 
                                                     {Object.entries(selectedRadio == 0 ? {
@@ -1507,7 +1645,9 @@ const ProductCreate = () => {
                                                             isPrivilege && (
                                                                 <View key={`${keyName}-${i}`} style={styles.sectionContainer}>
 
-                                                                    <Text style={styles.label}>{userName == "0" ? "DEFAULT" : userName?.toUpperCase()}</Text>
+                                                                    <View style={styles.roleTitlePill}>
+                                                                        <Text style={styles.roleTitleText}>{userName == "0" ? "DEFAULT" : userName?.toUpperCase()}</Text>
+                                                                    </View>
 
                                                                     {/* Row 1: Unit Price, Carton Price, Step */}
                                                                     <View style={styles.row}>
@@ -1907,14 +2047,23 @@ const ProductCreate = () => {
                                                         );
                                                     })}
 
-                                                    <Text style={styles.formSectionHeader}>{t("adminMenu.orderSection.createProductForm.TaxesAndPfand", "Taxes & Pfand")}</Text>
-                                                    <View style={{ marginBottom: 20 }}>
-                                                        <View style={{ display: "flex", flexDirection: "row", justifyContent: 'space-between' }}>
-                                                            <Text style={styles.label}>Add Pfand</Text>
-                                                            <View style={{ marginBottom: 10 }}>
+                                                    </View>
+
+                                                    <View style={styles.formCard}>
+                                                        <View style={styles.sectionHeaderRow}>
+                                                            <View style={styles.sectionIconBadge}>
+                                                                <Svg width={17} height={17} viewBox="0 0 24 24" fill="none">
+                                                                    <Path d="M19 5 5 19M6.5 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zm11 11a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" stroke="#223794" strokeWidth={2} strokeLinecap="round" />
+                                                                </Svg>
+                                                            </View>
+                                                            <Text style={styles.formSectionHeader}>{t("adminMenu.orderSection.createProductForm.TaxesAndPfand", "Taxes & Pfand")}</Text>
+                                                        </View>
+                                                        <View style={{ marginBottom: 16 }}>
+                                                            <View style={{ flexDirection: "row", justifyContent: 'space-between', alignItems: 'center' }}>
+                                                                <Text style={styles.label}>Add Pfand</Text>
                                                                 <View style={styles.radioGroup}>
                                                                     <TouchableOpacity
-                                                                        style={styles.radioOption}
+                                                                        style={[styles.radioOption, Number(values?.cent) === 0 && styles.radioOptionActive]}
                                                                         onPress={() => {
                                                                             setFieldValue("cent", 0); // Update Formik's value
                                                                             if (!values?.pfand || parseFloat(values?.pfand) === 0) {
@@ -1925,42 +2074,40 @@ const ProductCreate = () => {
                                                                             }
                                                                         }}
                                                                     >
-                                                                        <View style={[styles.radioCircle, { borderColor: Number(values?.cent) === 0 ? "#007AFF" : "#555555" }]}>
+                                                                        <View style={[styles.radioCircle, { borderColor: Number(values?.cent) === 0 ? COLOURS.blue : "#94A3B8" }]}>
                                                                             {Number(values?.cent) === 0 && <View style={styles.radioDot} />}
                                                                         </View>
-                                                                        <Text style={styles.radioLabel}>Yes</Text>
+                                                                        <Text style={[styles.radioLabel, Number(values?.cent) === 0 && styles.radioLabelActive]}>Yes</Text>
                                                                     </TouchableOpacity>
 
                                                                     <TouchableOpacity
-                                                                        style={styles.radioOption}
+                                                                        style={[styles.radioOption, Number(values?.cent) === 1 && styles.radioOptionActive]}
                                                                         onPress={() => {
                                                                             setFieldValue("cent", 1);
                                                                         }}
                                                                     >
-                                                                        <View style={[styles.radioCircle, { borderColor: Number(values?.cent) === 1 ? "#007AFF" : "#555555" }]}>
+                                                                        <View style={[styles.radioCircle, { borderColor: Number(values?.cent) === 1 ? COLOURS.blue : "#94A3B8" }]}>
                                                                             {Number(values?.cent) === 1 && <View style={styles.radioDot} />}
                                                                         </View>
-                                                                        <Text style={styles.radioLabel}>No</Text>
+                                                                        <Text style={[styles.radioLabel, Number(values?.cent) === 1 && styles.radioLabelActive]}>No</Text>
                                                                     </TouchableOpacity>
                                                                 </View>
                                                             </View>
-                                                        </View>
-                                                        <View>
                                                             {Number(values?.cent) === 0 && (
-                                                                <View style={{ borderWidth: 0.6, borderColor: COLOURS.blue, marginTop: 10, padding: 5, marginBottom: 10 }}>
-                                                                    <Text style={{ color: "#666666", fontWeight: "700", fontSize: 15, textAlign: "center" }}>€ {Number(values?.pfand || 0).toFixed(4)} x {values?.unitCount} = €{" "}
-                                                                        {(values?.unitCount * Number(values?.pfand || 0)).toFixed(2)}
-                                                                    </Text>
+                                                                <View style={styles.formulaBox}>
+                                                                    <Text style={styles.formulaText}>€ {Number(values?.pfand || 0).toFixed(4)} × {values?.unitCount} = € {(values?.unitCount * Number(values?.pfand || 0)).toFixed(2)}</Text>
                                                                 </View>
                                                             )}
 
                                                             {Number(values?.cent) === 0 && (
                                                                 <View style={styles.row}>
                                                                     <View style={styles.field}>
-                                                                        {/* Pfand Value Input */}
                                                                         <Text style={styles.labelRole}>Pfand Value</Text>
                                                                         <TextInput
                                                                             mode="outlined"
+                                                                            theme={inputTheme}
+                                                                            outlineColor="#CBD5E1"
+                                                                            activeOutlineColor={COLOURS.blue}
                                                                             label=""
                                                                             keyboardType="numeric"
                                                                             value={values.pfand?.toString()}
@@ -1972,19 +2119,21 @@ const ProductCreate = () => {
 
                                                                                 setFieldValue('pfand', sanitizedValue);
                                                                             }}
-                                                                            placeholderTextColor={"#969595"}
+                                                                            placeholderTextColor="#94A3B8"
                                                                             left={<TextInput.Affix text="€" />}
                                                                             placeholder="Enter Pfand"
                                                                             style={styles.input}
-                                                                            textColor="#474646"
+                                                                            textColor="#0F172A"
                                                                         />
                                                                     </View>
 
                                                                     <View style={styles.field}>
-                                                                        {/* VAT on Pfand Input */}
                                                                         <Text style={styles.labelRole}>VAT on Pfand (%)</Text>
                                                                         <TextInput
                                                                             mode="outlined"
+                                                                            theme={inputTheme}
+                                                                            outlineColor="#CBD5E1"
+                                                                            activeOutlineColor={COLOURS.blue}
                                                                             label=""
                                                                             keyboardType="numeric"
                                                                             value={values.vatOnPfand?.toString()}
@@ -1996,7 +2145,7 @@ const ProductCreate = () => {
                                                                                 setFieldValue('vatOnPfand', sanitizedValue);
                                                                             }}
                                                                             placeholder="Enter VAT"
-                                                                            textColor="#4d4848ff"
+                                                                            textColor="#64748B"
                                                                             style={styles.input}
                                                                             disabled={true}
                                                                         />
@@ -2004,15 +2153,13 @@ const ProductCreate = () => {
                                                                 </View>
                                                             )}
                                                         </View>
-                                                    </View>
 
-                                                    <View style={{ marginBottom: 20 }}>
-                                                        <View style={{ display: "flex", flexDirection: "row", justifyContent: 'space-between' }}>
-                                                            <Text style={styles.label}>Add Kastenpfand</Text>
-                                                            <View style={{ marginBottom: 10 }}>
+                                                        <View style={{ marginBottom: 16 }}>
+                                                            <View style={{ flexDirection: "row", justifyContent: 'space-between', alignItems: 'center' }}>
+                                                                <Text style={styles.label}>Add Kastenpfand</Text>
                                                                 <View style={styles.radioGroup}>
                                                                     <TouchableOpacity
-                                                                        style={styles.radioOption}
+                                                                        style={[styles.radioOption, values?.isKastenpfandEnabled === true && styles.radioOptionActive]}
                                                                         onPress={() => {
                                                                             setFieldValue("isKastenpfandEnabled", true);
                                                                             if (!values?.vatOnKastenpfand) {
@@ -2020,31 +2167,28 @@ const ProductCreate = () => {
                                                                             }
                                                                         }}
                                                                     >
-                                                                        <View style={[styles.radioCircle, { borderColor: values?.isKastenpfandEnabled === true ? "#007AFF" : "#555555" }]}>
+                                                                        <View style={[styles.radioCircle, { borderColor: values?.isKastenpfandEnabled === true ? COLOURS.blue : "#94A3B8" }]}>
                                                                             {values?.isKastenpfandEnabled === true && <View style={styles.radioDot} />}
                                                                         </View>
-                                                                        <Text style={styles.radioLabel}>Yes</Text>
+                                                                        <Text style={[styles.radioLabel, values?.isKastenpfandEnabled === true && styles.radioLabelActive]}>Yes</Text>
                                                                     </TouchableOpacity>
 
                                                                     <TouchableOpacity
-                                                                        style={styles.radioOption}
+                                                                        style={[styles.radioOption, values?.isKastenpfandEnabled !== true && styles.radioOptionActive]}
                                                                         onPress={() => {
                                                                             setFieldValue("isKastenpfandEnabled", false);
                                                                         }}
                                                                     >
-                                                                        <View style={[styles.radioCircle, { borderColor: values?.isKastenpfandEnabled !== true ? "#007AFF" : "#555555" }]}>
+                                                                        <View style={[styles.radioCircle, { borderColor: values?.isKastenpfandEnabled !== true ? COLOURS.blue : "#94A3B8" }]}>
                                                                             {values?.isKastenpfandEnabled !== true && <View style={styles.radioDot} />}
                                                                         </View>
-                                                                        <Text style={styles.radioLabel}>No</Text>
+                                                                        <Text style={[styles.radioLabel, values?.isKastenpfandEnabled !== true && styles.radioLabelActive]}>No</Text>
                                                                     </TouchableOpacity>
                                                                 </View>
                                                             </View>
-                                                        </View>
-                                                        <View>
                                                             {values?.isKastenpfandEnabled === true && (
-                                                                <View style={{ borderWidth: 0.6, borderColor: COLOURS.blue, marginTop: 10, padding: 5, marginBottom: 10 }}>
-                                                                    <Text style={{ color: "#666666", fontWeight: "700", fontSize: 15, textAlign: "center" }}>€ {Number(values?.kastenpfand || 0).toFixed(4)} per case
-                                                                    </Text>
+                                                                <View style={styles.formulaBox}>
+                                                                    <Text style={styles.formulaText}>€ {Number(values?.kastenpfand || 0).toFixed(4)} per case</Text>
                                                                 </View>
                                                             )}
 
@@ -2054,6 +2198,9 @@ const ProductCreate = () => {
                                                                         <Text style={styles.labelRole}>Kastenpfand Value</Text>
                                                                         <TextInput
                                                                             mode="outlined"
+                                                                            theme={inputTheme}
+                                                                            outlineColor="#CBD5E1"
+                                                                            activeOutlineColor={COLOURS.blue}
                                                                             label=""
                                                                             keyboardType="numeric"
                                                                             value={values.kastenpfand?.toString()}
@@ -2065,11 +2212,11 @@ const ProductCreate = () => {
 
                                                                                 setFieldValue('kastenpfand', sanitizedValue);
                                                                             }}
-                                                                            placeholderTextColor={"#969595"}
+                                                                            placeholderTextColor="#94A3B8"
                                                                             left={<TextInput.Affix text="€" />}
                                                                             placeholder="Enter Kastenpfand"
                                                                             style={styles.input}
-                                                                            textColor="#474646"
+                                                                            textColor="#0F172A"
                                                                         />
                                                                     </View>
 
@@ -2077,6 +2224,9 @@ const ProductCreate = () => {
                                                                         <Text style={styles.labelRole}>VAT on Kastenpfand (%)</Text>
                                                                         <TextInput
                                                                             mode="outlined"
+                                                                            theme={inputTheme}
+                                                                            outlineColor="#CBD5E1"
+                                                                            activeOutlineColor={COLOURS.blue}
                                                                             label=""
                                                                             keyboardType="numeric"
                                                                             value={values.vatOnKastenpfand?.toString()}
@@ -2088,7 +2238,7 @@ const ProductCreate = () => {
                                                                                 setFieldValue('vatOnKastenpfand', sanitizedValue);
                                                                             }}
                                                                             placeholder="Enter VAT"
-                                                                            textColor="#4d4848ff"
+                                                                            textColor="#64748B"
                                                                             style={styles.input}
                                                                             disabled={true}
                                                                         />
@@ -2096,440 +2246,545 @@ const ProductCreate = () => {
                                                                 </View>
                                                             )}
                                                         </View>
-                                                    </View>
 
-                                                    <View style={{ marginBottom: 20, display: "flex", flexDirection: "row", justifyContent: 'space-between' }}>
-                                                        <Text style={styles.label}>{t("adminMenu.orderSection.createProductForm.MarkAsHalal")}</Text>
-                                                        <Switch
-                                                            trackColor={{ false: '#767577', true: COLOURS.blue }}
-                                                            thumbColor={values.halal ? '#fff' : '#f4f3f4'}
-                                                            onValueChange={value => {
-                                                                setFieldValue('halal', value)
-                                                            }}
-                                                            value={values.halal}
-                                                            style={styles.switch}
-                                                        />
-                                                    </View>
-
-                                                    <Text style={styles.label}>{t("adminMenu.orderSection.createProductForm.ProductSlug")}</Text>
-                                                    <TextInput
-                                                        label=""
-                                                        mode="outlined"
-                                                        placeholder={t("adminMenu.orderSection.createProductForm.AutoGenerateSlug")}
-                                                        onChangeText={value => setFieldValue("slug", value)}
-                                                        onBlur={handleBlur("slug")}
-                                                        value={values.slug}
-                                                        error={touched.slug && errors.slug}
-                                                        style={styles.input}
-                                                        editable={false}
-                                                        placeholderTextColor={"#b9babd"}
-                                                        textColor='#000'
-                                                    />
-                                                    {touched.slug && errors.slug && (
-                                                        <HelperText
-                                                            type="error"
-                                                            visible={touched.slug && !!errors.slug}
-                                                            style={{ marginTop: -10, color: "red" }}
-                                                        >
-                                                            {touched.slug &&
-                                                                typeof errors.slug === "string" &&
-                                                                errors.slug}
-                                                        </HelperText>
-                                                    )}
-                                                    <Text style={styles.formSectionHeader}>{t("adminMenu.orderSection.createProductForm.AttributesAndDimensions", "Attributes & Dimensions")}</Text>
-                                                    <View>
-                                                        <Text style={styles.label}>{t("adminMenu.orderSection.createProductForm.Category")}</Text>
-                                                        <Dropdown
-                                                            key={`category-select-for-venue`}
-                                                            style={[styles.input, styles.additionalInput]}
-                                                            data={category}
-                                                            search
-                                                            autoScroll={false}
-                                                            searchPlaceholder={"Search Category..."}
-                                                            labelField="label"
-                                                            valueField="value"
-                                                            placeholder={t("adminMenu.orderSection.createProductForm.SelectCategory")}
-                                                            value={values?.categoryId}
-                                                            onChange={item => {
-
-                                                                setFieldValue('categoryId', item)
-                                                            }}
-                                                            inputSearchStyle={{ color: "#3d3b3b" }}
-                                                            placeholderStyle={{ color: "#858383" }}
-                                                            itemTextStyle={{ color: "#363535" }}
-                                                            selectedTextStyle={{ color: "#858383" }}
-                                                        />
-                                                    </View>
-                                                    <View>
-                                                        <Text style={styles.label}>{t("adminMenu.orderSection.createProductForm.BrandName")}</Text>
-                                                        <Dropdown
-                                                            key={`brand-select-for-venue`}
-                                                            style={[styles.input, styles.additionalInput]}
-                                                            data={brandOptions}
-                                                            search
-                                                            autoScroll={false}
-                                                            inputSearchStyle={{ color: "#3d3b3b" }}
-                                                            searchPlaceholder={"Search Brand..."}
-                                                            labelField="label"
-                                                            valueField="value"
-                                                            placeholder={t("adminMenu.orderSection.createProductForm.EnterBrand")}
-                                                            value={values?.brandId}
-                                                            onChange={item => {
-                                                                setFieldValue('brandId', item)
-                                                            }}
-                                                            placeholderStyle={{ color: "#858383" }}
-                                                            itemTextStyle={{ color: "#858383" }}
-                                                            selectedTextStyle={{ color: "#858383" }}
-                                                        />
-                                                    </View>
-
-                                                    <View>
-                                                        <Text style={styles.label}>{t("adminMenu.orderSection.createProductForm.OriginName")}</Text>
-                                                        <Dropdown
-                                                            key={`origin-select-for-venue`}
-                                                            style={[styles.input, styles.additionalInput]}
-                                                            data={originOptions}
-                                                            search
-                                                            autoScroll={false}
-                                                            inputSearchStyle={{ color: "#3d3b3b" }}
-                                                            searchPlaceholder={"Search Origin..."}
-                                                            labelField="label"
-                                                            valueField="value"
-                                                            placeholder={t("adminMenu.orderSection.createProductForm.EnterOrigin")}
-                                                            value={values?.originId}
-                                                            onChange={(item) => {
-                                                                setFieldValue("originId", item);
-                                                            }}
-                                                            placeholderStyle={{ color: "#858383" }}
-                                                            itemTextStyle={{ color: "#858383" }}
-                                                            selectedTextStyle={{ color: "#858383" }}
-                                                        />
-                                                    </View>
-
-                                                    <View>
-                                                        <Text style={styles.label}>{t("adminMenu.orderSection.createProductForm.FlavourName")}</Text>
-                                                        <Dropdown
-                                                            key={`flavour-select-for-venue`}
-                                                            style={[styles.input, styles.additionalInput]}
-                                                            data={flavourOptions}
-                                                            search
-                                                            autoScroll={false}
-                                                            inputSearchStyle={{ color: "#3d3b3b" }}
-                                                            searchPlaceholder={"Search Flavour..."}
-                                                            labelField="label"
-                                                            valueField="value"
-                                                            placeholder={t("adminMenu.orderSection.createProductForm.EnterFlavour")}
-                                                            value={values?.flavourId}
-                                                            onChange={item => {
-                                                                setFieldValue('flavourId', item)
-                                                            }}
-                                                            placeholderStyle={{ color: "#858383" }}
-                                                            itemTextStyle={{ color: "#858383" }}
-                                                            selectedTextStyle={{ color: "#858383" }}
-                                                        />
-                                                    </View>
-
-                                                    <Text style={styles.label}>{t("adminMenu.orderSection.createProductForm.ProductEANNumber")}</Text>
-
-                                                    <TextInput
-                                                        placeholder={t("adminMenu.orderSection.createProductForm.ProductEANNumber")}
-                                                        mode="outlined"
-                                                        onChangeText={value => setFieldValue("EANNumber", value)}
-                                                        onBlur={handleBlur("EANNumber")}
-                                                        value={values.EANNumber}
-                                                        error={touched.EANNumber && errors.EANNumber}
-                                                        style={styles.input}
-                                                        placeholderTextColor={"#b9babd"}
-                                                        textColor="#000"
-                                                    />
-                                                    {touched.EANNumber && errors.EANNumber && (
-                                                        <HelperText
-                                                            type="error"
-                                                            visible={touched.EANNumber && !!errors.EANNumber}
-                                                            style={{ marginTop: -10, color: "red" }}
-                                                        >
-                                                            {touched.EANNumber &&
-                                                                typeof errors.EANNumber === "string" &&
-                                                                errors.EANNumber}
-                                                        </HelperText>
-                                                    )}
-                                                    {values?.EANNumber && <BarcodeComponent
-                                                        value={values?.EANNumber}
-                                                        height={60}
-                                                        displayValue={true} />
-                                                    }
-
-                                                    <Text style={styles.formSectionHeader}>{t("adminMenu.orderSection.createProductForm.ExpiryAndImages", "Expiry & Images")}</Text>
-
-                                                    <Text style={styles.label}>{t("adminMenu.orderSection.createProductForm.ExpiryDate")}</Text>
-
-                                                    {Platform.OS === 'ios' && showDatePicker && (
-                                                        <Modal transparent={true} animationType="slide">
-                                                            <View
-                                                                style={{
-                                                                    flex: 1,
-                                                                    justifyContent: 'center',
-                                                                    alignItems: 'center',
-                                                                    backgroundColor: 'rgba(0,0,0,0.5)',
+                                                        <View style={[styles.toggleTile, { marginBottom: 14 }]}>
+                                                            <Text style={styles.toggleTileLabel}>{t("adminMenu.orderSection.createProductForm.MarkAsHalal")}</Text>
+                                                            <Switch
+                                                                trackColor={{ false: '#CBD5E1', true: COLOURS.blue }}
+                                                                thumbColor={values.halal ? '#fff' : '#f8fafc'}
+                                                                onValueChange={value => {
+                                                                    setFieldValue('halal', value)
                                                                 }}
-                                                            >
-                                                                <View
-                                                                    style={{
-                                                                        backgroundColor: 'white',
-                                                                        width: '90%',
-                                                                        borderRadius: 10,
-                                                                        padding: 10,
-                                                                    }}
-                                                                >
-                                                                    <TouchableOpacity
-                                                                        style={{ alignSelf: 'flex-end', padding: 5 }}
-                                                                        onPress={() => setShowDatePicker(false)}
-                                                                    >
-                                                                        <Text style={{ fontSize: 16, color: COLOURS.blue }}>✕</Text>
-                                                                    </TouchableOpacity>
-                                                                    <DateTimePicker
-                                                                        value={date}
-                                                                        mode="date"
-                                                                        display="inline"
-                                                                        onChange={(event, selectedDate) => handleDateChange(event, selectedDate, setFieldValue)}
-                                                                        style={{ width: 320 }}
-                                                                        themeVariant='light' // Automatically applies light or dark mode
-                                                                    />
-                                                                </View>
-                                                            </View>
-                                                        </Modal>
-                                                    )}
+                                                                value={values.halal}
+                                                                style={styles.switch}
+                                                            />
+                                                        </View>
 
-                                                    <TouchableOpacity onPress={Platform.OS === 'ios' ? () => toggleDatePicker() : () => showAndroidPicker(values, setFieldValue)} >
+                                                        <Text style={styles.label}>{t("adminMenu.orderSection.createProductForm.ProductSlug")}</Text>
                                                         <TextInput
                                                             label=""
                                                             mode="outlined"
-                                                            onBlur={handleBlur("expiryDate")}
-                                                            value={formatDate(values.expiryDate)}
-                                                            error={touched.expiryDate && errors.expiryDate}
-                                                            style={styles.input}
-                                                            placeholderTextColor={"#b9babd"}
-                                                            placeholder={`${formatDate(new Date())}`}
+                                                            theme={inputTheme}
+                                                            outlineColor="#CBD5E1"
+                                                            activeOutlineColor={COLOURS.blue}
+                                                            placeholder={t("adminMenu.orderSection.createProductForm.AutoGenerateSlug")}
+                                                            onChangeText={value => setFieldValue("slug", value)}
+                                                            onBlur={handleBlur("slug")}
+                                                            value={values.slug}
+                                                            error={touched.slug && errors.slug}
+                                                            style={[styles.input, { marginBottom: 4 }]}
                                                             editable={false}
-                                                            textColor='#000'
+                                                            placeholderTextColor="#94A3B8"
+                                                            textColor="#64748B"
                                                         />
-                                                        {touched.expiryDate && errors.expiryDate && (
+                                                        {touched.slug && errors.slug && (
                                                             <HelperText
                                                                 type="error"
-                                                                visible={touched.expiryDate && !!errors.expiryDate}
-                                                                style={{ marginTop: -10, color: "red" }}
+                                                                visible={touched.slug && !!errors.slug}
+                                                                style={[styles.helperError, { marginTop: 0 }]}
                                                             >
-                                                                {touched.expiryDate &&
-                                                                    typeof errors.expiryDate === "string" &&
-                                                                    errors.expiryDate}
+                                                                {touched.slug &&
+                                                                    typeof errors.slug === "string" &&
+                                                                    errors.slug}
                                                             </HelperText>
                                                         )}
-                                                    </TouchableOpacity>
-
-                                                    <Text style={styles.label}>
-                                                        {t("adminMenu.orderSection.createProductForm.ProductImage")}
-                                                    </Text>
-
-                                                    <View style={{
-                                                        backgroundColor: '#f5f7fa',
-                                                        borderColor: '#ccd6e0',
-                                                        borderWidth: 1,
-                                                        borderRadius: 8,
-                                                        padding: 10,
-                                                        marginBottom: 10,
-                                                        marginTop: 5,
-                                                    }}>
-                                                        <Text style={{ fontSize: 13, fontWeight: '700', color: '#1a1a1a', marginBottom: 4 }}>
-                                                            Recommended Image Guidelines:
-                                                        </Text>
-                                                        <Text style={{ fontSize: 12, color: '#4d4d4d', lineHeight: 16 }}>
-                                                            • Use a square aspect ratio (1:1) for clean product display (e.g. 800 x 800 pixels or 1000 x 1000 pixels).{"\n"}
-                                                            • Supported formats: JPG, PNG, WEBP.{"\n"}
-                                                            • Uploaded images will automatically scale to fit the card layout and details page without skewing or stretching.
-                                                        </Text>
                                                     </View>
 
-                                                    <View style={styles.imageUploader}>
-                                                        <TouchableOpacity style={styles.uploadContainer} onPress={() => handleMultipleImagePicker({ setFieldValue, values })}>
-                                                            <TouchableOpacity
-                                                                style={styles.uploadButton}
-                                                                onPress={() => handleMultipleImagePicker({ setFieldValue, values })}
+                                                    <View style={styles.formCard}>
+                                                        <View style={styles.sectionHeaderRow}>
+                                                            <View style={styles.sectionIconBadge}>
+                                                                <Svg width={17} height={17} viewBox="0 0 24 24" fill="none">
+                                                                    <Path d="M4 7h16M4 12h16M4 17h10" stroke="#223794" strokeWidth={2} strokeLinecap="round" />
+                                                                </Svg>
+                                                            </View>
+                                                            <Text style={styles.formSectionHeader}>{t("adminMenu.orderSection.createProductForm.AttributesAndDimensions", "Attributes & Dimensions")}</Text>
+                                                        </View>
+
+                                                        <View>
+                                                            <Text style={styles.label}>{t("adminMenu.orderSection.createProductForm.Category")}</Text>
+                                                            <AdminDropdown
+                                                                key={`category-select-for-venue`}
+                                                                style={styles.additionalInput}
+                                                                data={category}
+                                                                search
+                                                                autoScroll={false}
+                                                                searchPlaceholder="Search Category..."
+                                                                labelField="label"
+                                                                valueField="value"
+                                                                placeholder={t("adminMenu.orderSection.createProductForm.SelectCategory")}
+                                                                value={values?.categoryId}
+                                                                onChange={(item: any) => {
+                                                                    setFieldValue('categoryId', item)
+                                                                }}
+                                                            />
+                                                        </View>
+                                                        <View>
+                                                            <Text style={styles.label}>{t("adminMenu.orderSection.createProductForm.BrandName")}</Text>
+                                                            <AdminDropdown
+                                                                key={`brand-select-for-venue`}
+                                                                style={styles.additionalInput}
+                                                                data={brandOptions}
+                                                                search
+                                                                autoScroll={false}
+                                                                searchPlaceholder="Search Brand..."
+                                                                labelField="label"
+                                                                valueField="value"
+                                                                placeholder={t("adminMenu.orderSection.createProductForm.EnterBrand")}
+                                                                value={values?.brandId}
+                                                                onChange={(item: any) => {
+                                                                    setFieldValue('brandId', item)
+                                                                }}
+                                                            />
+                                                        </View>
+
+                                                        <View>
+                                                            <Text style={styles.label}>{t("adminMenu.orderSection.createProductForm.OriginName")}</Text>
+                                                            <AdminDropdown
+                                                                key={`origin-select-for-venue`}
+                                                                style={styles.additionalInput}
+                                                                data={originOptions}
+                                                                search
+                                                                autoScroll={false}
+                                                                searchPlaceholder="Search Origin..."
+                                                                labelField="label"
+                                                                valueField="value"
+                                                                placeholder={t("adminMenu.orderSection.createProductForm.EnterOrigin")}
+                                                                value={values?.originId}
+                                                                onChange={(item: any) => {
+                                                                    setFieldValue("originId", item);
+                                                                }}
+                                                            />
+                                                        </View>
+
+                                                        <View>
+                                                            <Text style={styles.label}>{t("adminMenu.orderSection.createProductForm.FlavourName")}</Text>
+                                                            <AdminDropdown
+                                                                key={`flavour-select-for-venue`}
+                                                                style={styles.additionalInput}
+                                                                data={flavourOptions}
+                                                                search
+                                                                autoScroll={false}
+                                                                searchPlaceholder="Search Flavour..."
+                                                                labelField="label"
+                                                                valueField="value"
+                                                                placeholder={t("adminMenu.orderSection.createProductForm.EnterFlavour")}
+                                                                value={values?.flavourId}
+                                                                onChange={(item: any) => {
+                                                                    setFieldValue('flavourId', item)
+                                                                }}
+                                                            />
+                                                        </View>
+
+                                                        <Text style={styles.label}>{t("adminMenu.orderSection.createProductForm.ProductEANNumber")}</Text>
+
+                                                        <TextInput
+                                                            placeholder={t("adminMenu.orderSection.createProductForm.ProductEANNumber")}
+                                                            mode="outlined"
+                                                            theme={inputTheme}
+                                                            outlineColor="#CBD5E1"
+                                                            activeOutlineColor={COLOURS.blue}
+                                                            onChangeText={value => setFieldValue("EANNumber", value)}
+                                                            onBlur={handleBlur("EANNumber")}
+                                                            value={values.EANNumber}
+                                                            error={touched.EANNumber && errors.EANNumber}
+                                                            style={[styles.input, { marginBottom: values?.EANNumber ? 12 : 4 }]}
+                                                            placeholderTextColor="#94A3B8"
+                                                            textColor="#0F172A"
+                                                        />
+                                                        {touched.EANNumber && errors.EANNumber && (
+                                                            <HelperText
+                                                                type="error"
+                                                                visible={touched.EANNumber && !!errors.EANNumber}
+                                                                style={styles.helperError}
                                                             >
-                                                                <UploadIcon />
-                                                            </TouchableOpacity>
-                                                            <Text style={styles.uploadText}>
-                                                                {`${t("adminMenu.orderSection.createProductForm.TabToUpload")}`}
-                                                            </Text>
-
-                                                        </TouchableOpacity>
+                                                                {touched.EANNumber &&
+                                                                    typeof errors.EANNumber === "string" &&
+                                                                    errors.EANNumber}
+                                                            </HelperText>
+                                                        )}
+                                                        {values?.EANNumber && <BarcodeComponent
+                                                            value={values?.EANNumber}
+                                                            height={60}
+                                                            displayValue={true} />
+                                                        }
                                                     </View>
 
+                                                    <View style={styles.formCard}>
+                                                        <View style={styles.sectionHeaderRow}>
+                                                            <View style={styles.sectionIconBadge}>
+                                                                <Svg width={17} height={17} viewBox="0 0 24 24" fill="none">
+                                                                    <Path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" stroke="#223794" strokeWidth={2} strokeLinecap="round" />
+                                                                </Svg>
+                                                            </View>
+                                                            <Text style={styles.formSectionHeader}>{t("adminMenu.orderSection.createProductForm.ExpiryAndImages", "Expiry & Images")}</Text>
+                                                        </View>
 
-                                                    {/* Image Preview */}
-                                                    <View style={styles.imagePreviewContainer}>
+                                                        <Text style={styles.label}>{t("adminMenu.orderSection.createProductForm.ExpiryDate")}</Text>
 
-                                                        {previewImages?.map((item: any, index: any) => {
-                                                            const isLocalFile = item?.imagePath?.startsWith('file://') || item?.imagePath?.startsWith('content://');
-                                                            const imageUri = isLocalFile
-                                                                ? item.imagePath
-                                                                : `${IMAGE_BASE_URL}/${item?.imagePath || "images/default-pro.jpg"}`;
-                                                            return (
-                                                                <View key={index} style={[styles.imageWrapper, values.primaryImage === index && styles.primaryImage]}>
-                                                                    <FastImage
-                                                                        source={{ uri: imageUri }}
-                                                                        style={styles.image}
-                                                                        resizeMode="contain"
-                                                                    />
+                                                        {Platform.OS === 'web' && showDatePicker && (
+                                                            <Modal transparent={true} animationType="fade" visible={showDatePicker} onRequestClose={() => setShowDatePicker(false)}>
+                                                                <Pressable
+                                                                    style={{
+                                                                        flex: 1,
+                                                                        justifyContent: 'center',
+                                                                        alignItems: 'center',
+                                                                        backgroundColor: 'rgba(15, 23, 42, 0.5)',
+                                                                        padding: 16,
+                                                                    }}
+                                                                    onPress={() => setShowDatePicker(false)}
+                                                                >
                                                                     <Pressable
-                                                                        style={styles.primaryButton}
-                                                                        onPress={() => {
+                                                                        style={{
+                                                                            backgroundColor: 'white',
+                                                                            width: '100%',
+                                                                            maxWidth: 360,
+                                                                            borderRadius: 20,
+                                                                            padding: 18,
+                                                                            borderWidth: 1,
+                                                                            borderColor: '#E2E8F0',
+                                                                        }}
+                                                                        onPress={() => {}}
+                                                                    >
+                                                                        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+                                                                            <Text style={{ fontSize: 16, fontWeight: '800', color: '#0F172A' }}>
+                                                                                {t("adminMenu.orderSection.createProductForm.ExpiryDate")}
+                                                                            </Text>
+                                                                            <TouchableOpacity onPress={() => setShowDatePicker(false)} style={{ padding: 4 }}>
+                                                                                <Text style={{ fontSize: 16, fontWeight: '700', color: COLOURS.blue }}>✕</Text>
+                                                                            </TouchableOpacity>
+                                                                        </View>
+                                                                        <input
+                                                                            type="date"
+                                                                            value={dayjs(values.expiryDate || date).format('YYYY-MM-DD')}
+                                                                            onChange={(e: any) => {
+                                                                                const val = e?.target?.value;
+                                                                                if (val) {
+                                                                                    const picked = new Date(`${val}T00:00:00`);
+                                                                                    setDate(picked);
+                                                                                    setFieldValue("expiryDate", `${val}T00:00`);
+                                                                                }
+                                                                            }}
+                                                                            style={{
+                                                                                width: '100%',
+                                                                                padding: '10px 12px',
+                                                                                fontSize: 15,
+                                                                                borderRadius: 12,
+                                                                                border: '1px solid #CBD5E1',
+                                                                                color: '#0F172A',
+                                                                                boxSizing: 'border-box',
+                                                                            } as any}
+                                                                        />
+                                                                        <TouchableOpacity
+                                                                            onPress={() => setShowDatePicker(false)}
+                                                                            style={{
+                                                                                marginTop: 14,
+                                                                                backgroundColor: COLOURS.blue,
+                                                                                borderRadius: 12,
+                                                                                height: 44,
+                                                                                alignItems: 'center',
+                                                                                justifyContent: 'center',
+                                                                            }}
+                                                                        >
+                                                                            <Text style={{ color: '#fff', fontWeight: '700', fontSize: 14 }}>
+                                                                                {t("confirmAfter.Okay") || "Done"}
+                                                                            </Text>
+                                                                        </TouchableOpacity>
+                                                                    </Pressable>
+                                                                </Pressable>
+                                                            </Modal>
+                                                        )}
 
-                                                                            setPrimaryImage(index, setFieldValue)
-
+                                                        {Platform.OS === 'ios' && showDatePicker && (
+                                                            <Modal transparent={true} animationType="slide">
+                                                                <View
+                                                                    style={{
+                                                                        flex: 1,
+                                                                        justifyContent: 'center',
+                                                                        alignItems: 'center',
+                                                                        backgroundColor: 'rgba(15, 23, 42, 0.5)',
+                                                                    }}
+                                                                >
+                                                                    <View
+                                                                        style={{
+                                                                            backgroundColor: 'white',
+                                                                            width: '90%',
+                                                                            maxWidth: 400,
+                                                                            borderRadius: 20,
+                                                                            padding: 14,
                                                                         }}
                                                                     >
-                                                                        <Text style={styles.primaryButtonText}>
-                                                                            {values.primaryImage === index ? 'Primary Image' : 'Set as Primary'}
-                                                                        </Text></Pressable>
-                                                                    <Pressable style={styles.deleteButton} onPress={() => handleDeleteImage(index, item.id, setFieldValue, values)}>
-                                                                        <DeleteAdminIcon />
-                                                                    </Pressable>
+                                                                        <TouchableOpacity
+                                                                            style={{ alignSelf: 'flex-end', padding: 6 }}
+                                                                            onPress={() => setShowDatePicker(false)}
+                                                                        >
+                                                                            <Text style={{ fontSize: 16, fontWeight: '700', color: COLOURS.blue }}>✕</Text>
+                                                                        </TouchableOpacity>
+                                                                        <DateTimePicker
+                                                                            value={values.expiryDate ? new Date(values.expiryDate) : date}
+                                                                            mode="date"
+                                                                            display="inline"
+                                                                            onChange={(event, selectedDate) => handleDateChange(event, selectedDate, setFieldValue)}
+                                                                            style={{ width: 320 }}
+                                                                            themeVariant='light'
+                                                                        />
+                                                                    </View>
                                                                 </View>
-                                                            )
-                                                        })}
-                                                    </View>
+                                                            </Modal>
+                                                        )}
 
-
-                                                    <Text style={styles.label}>{t("adminMenu.orderSection.createProductForm.ShortDescription")} </Text>
-
-                                                    <TextInput
-                                                        label=""
-                                                        mode="outlined"
-                                                        placeholder={t("adminMenu.orderSection.createProductForm.EnterProductShortDescription")}
-                                                        onChangeText={value => setFieldValue("shortDescription", value?.trimStart())}
-                                                        onBlur={handleBlur("shortDescription")}
-                                                        value={values.shortDescription}
-                                                        error={touched.shortDescription && errors.shortDescription}
-                                                        style={styles.input}
-                                                        placeholderTextColor={"#b9babd"}
-                                                        textColor='#000'
-                                                    />
-                                                    {touched.shortDescription && errors.shortDescription && (
-                                                        <HelperText
-                                                            type="error"
-                                                            visible={touched.shortDescription && !!errors.shortDescription}
-                                                            style={{ marginTop: -10, color: "red" }}
-                                                        >
-                                                            {touched.shortDescription &&
-                                                                typeof errors.shortDescription === "string" &&
-                                                                errors.shortDescription}
-                                                        </HelperText>
-                                                    )}
-
-                                                    <View style={{ marginHorizontal: "auto" }}>
-                                                        <TouchableOpacity onPress={() =>
-                                                            translate(
-                                                                setFieldValue,
-                                                                values,
-                                                                'shortDescription',
-                                                                'shortDescriptionDe'
-                                                            )
-                                                        } style={{ width: 50, height: 40 }}><TranslateIcon width={30} height={30} /></TouchableOpacity>
-                                                    </View>
-
-                                                    <Text style={styles.label}>Kurzbeschreibung (de)</Text>
-
-                                                    <TextInput
-                                                        label=""
-                                                        mode="outlined"
-                                                        placeholder='Kurzbeschreibung des Produkts eingeben'
-                                                        onChangeText={value => setFieldValue("shortDescriptionDe", value?.trimStart())}
-                                                        onBlur={handleBlur("shortDescriptionDe")}
-                                                        value={values.shortDescriptionDe}
-                                                        error={touched.shortDescriptionDe && errors.shortDescriptionDe}
-                                                        style={styles.input}
-                                                        placeholderTextColor={"#b9babd"}
-                                                        textColor='#000'
-                                                    />
-                                                    {touched.shortDescriptionDe && errors.shortDescriptionDe && (
-                                                        <HelperText
-                                                            type="error"
-                                                            visible={touched.shortDescriptionDe && !!errors.shortDescriptionDe}
-                                                            style={{ marginTop: -10, color: "red" }}
-                                                        >
-                                                            {touched.shortDescriptionDe &&
-                                                                typeof errors.shortDescriptionDe === "string" &&
-                                                                errors.shortDescriptionDe}
-                                                        </HelperText>
-                                                    )}
-                                                    <Text style={styles.label}>{t("adminMenu.orderSection.createProductForm.LongDescription")}</Text>
-
-                                                    <TextInput
-                                                        label=""
-                                                        mode="outlined"
-                                                        placeholder={t("adminMenu.orderSection.createProductForm.EnterProductLongDescription")}
-                                                        onChangeText={value => setFieldValue("longDescription", value?.trimStart())}
-                                                        onBlur={handleBlur("longDescription")}
-                                                        value={values.longDescription}
-                                                        error={touched.longDescription && errors.longDescription}
-                                                        style={[styles.input, { height: 100 }]}
-                                                        placeholderTextColor={"#b9babd"}
-                                                        numberOfLines={10}
-                                                        multiline={true}
-                                                        textColor='#000'
-                                                    />
-                                                    {touched.longDescription && errors.longDescription && (
-                                                        <HelperText
-                                                            type="error"
-                                                            visible={touched.longDescription && !!errors.longDescription}
-                                                            style={{ marginTop: -10, color: "red" }}
-                                                        >
-                                                            {touched.longDescription &&
-                                                                typeof errors.longDescription === "string" &&
-                                                                errors.longDescription}
-                                                        </HelperText>
-                                                    )}
-
-                                                    <View style={{ marginHorizontal: "auto" }}>
-                                                        <TouchableOpacity onPress={() =>
-                                                            translate(
-                                                                setFieldValue,
-                                                                values,
-                                                                'longDescription',
-                                                                'longDescriptionDe'
-                                                            )
-                                                        } style={{ width: 50, height: 40 }}>
-                                                            <TranslateIcon width={30} height={30} />
+                                                        <TouchableOpacity onPress={Platform.OS === 'android' ? () => showAndroidPicker(values, setFieldValue) : () => toggleDatePicker(values.expiryDate)} >
+                                                            <View pointerEvents="none">
+                                                                <TextInput
+                                                                    label=""
+                                                                    mode="outlined"
+                                                                    theme={inputTheme}
+                                                                    outlineColor="#CBD5E1"
+                                                                    activeOutlineColor={COLOURS.blue}
+                                                                    onBlur={handleBlur("expiryDate")}
+                                                                    value={formatDate(values.expiryDate)}
+                                                                    error={touched.expiryDate && errors.expiryDate}
+                                                                    style={styles.input}
+                                                                    placeholderTextColor="#94A3B8"
+                                                                    placeholder={`${formatDate(new Date())}`}
+                                                                    editable={false}
+                                                                    textColor="#0F172A"
+                                                                />
+                                                            </View>
+                                                            {touched.expiryDate && errors.expiryDate && (
+                                                                <HelperText
+                                                                    type="error"
+                                                                    visible={touched.expiryDate && !!errors.expiryDate}
+                                                                    style={styles.helperError}
+                                                                >
+                                                                    {touched.expiryDate &&
+                                                                        typeof errors.expiryDate === "string" &&
+                                                                        errors.expiryDate}
+                                                                </HelperText>
+                                                            )}
                                                         </TouchableOpacity>
+
+                                                        <Text style={styles.label}>
+                                                            {t("adminMenu.orderSection.createProductForm.ProductImage")}
+                                                        </Text>
+
+                                                        <View style={styles.guidelineBox}>
+                                                            <Text style={styles.guidelineTitle}>
+                                                                Recommended Image Guidelines:
+                                                            </Text>
+                                                            <Text style={styles.guidelineBody}>
+                                                                • Use a square aspect ratio (1:1) for clean product display (e.g. 800 x 800 pixels or 1000 x 1000 pixels).{"\n"}
+                                                                • Supported formats: JPG, PNG, WEBP.{"\n"}
+                                                                • Uploaded images will automatically scale to fit the card layout and details page without skewing or stretching.
+                                                            </Text>
+                                                        </View>
+
+                                                        <TouchableOpacity
+                                                            style={styles.imageUploader}
+                                                            activeOpacity={0.78}
+                                                            onPress={() => handleMultipleImagePicker({ setFieldValue, values })}
+                                                        >
+                                                            <View style={styles.uploadContainer}>
+                                                                <View style={styles.uploadButton}>
+                                                                    <UploadIcon />
+                                                                </View>
+                                                                <Text style={styles.uploadText}>
+                                                                    {`${t("adminMenu.orderSection.createProductForm.TabToUpload")}`}
+                                                                </Text>
+                                                            </View>
+                                                        </TouchableOpacity>
+
+                                                        <View style={styles.imagePreviewContainer}>
+                                                            {previewImages?.map((item: any, index: any) => {
+                                                                const isLocalFile =
+                                                                    item?.imagePath?.startsWith('file://') ||
+                                                                    item?.imagePath?.startsWith('content://') ||
+                                                                    item?.imagePath?.startsWith('data:') ||
+                                                                    item?.imagePath?.startsWith('blob:') ||
+                                                                    item?.imagePath?.startsWith('/');
+                                                                const imageUri = isLocalFile
+                                                                    ? (item.imagePath.startsWith('/') ? `file://${item.imagePath}` : item.imagePath)
+                                                                    : `${IMAGE_BASE_URL}/${item?.imagePath || "images/default-pro.jpg"}`;
+                                                                return (
+                                                                    <View key={index} style={[styles.imageWrapper, values.primaryImage === index && styles.primaryImage]}>
+                                                                        <FastImage
+                                                                            source={{ uri: imageUri }}
+                                                                            style={styles.image}
+                                                                            resizeMode="contain"
+                                                                        />
+                                                                        <Pressable
+                                                                            style={[
+                                                                                styles.primaryButton,
+                                                                                values.primaryImage === index && { backgroundColor: '#223794' },
+                                                                            ]}
+                                                                            onPress={() => {
+                                                                                setPrimaryImage(index, setFieldValue)
+                                                                            }}
+                                                                        >
+                                                                            <Text style={styles.primaryButtonText}>
+                                                                                {values.primaryImage === index ? 'Primary Image' : 'Set as Primary'}
+                                                                            </Text>
+                                                                        </Pressable>
+                                                                        <Pressable style={styles.deleteButton} onPress={() => handleDeleteImage(index, item.id, setFieldValue, values)}>
+                                                                            <DeleteAdminIcon />
+                                                                        </Pressable>
+                                                                    </View>
+                                                                )
+                                                            })}
+                                                        </View>
+
+                                                        <Text style={styles.label}>{t("adminMenu.orderSection.createProductForm.ShortDescription")} </Text>
+
+                                                        <TextInput
+                                                            label=""
+                                                            mode="outlined"
+                                                            theme={inputTheme}
+                                                            outlineColor="#CBD5E1"
+                                                            activeOutlineColor={COLOURS.blue}
+                                                            placeholder={t("adminMenu.orderSection.createProductForm.EnterProductShortDescription")}
+                                                            onChangeText={value => setFieldValue("shortDescription", value?.trimStart())}
+                                                            onBlur={handleBlur("shortDescription")}
+                                                            value={values.shortDescription}
+                                                            error={touched.shortDescription && errors.shortDescription}
+                                                            style={styles.input}
+                                                            placeholderTextColor="#94A3B8"
+                                                            textColor="#0F172A"
+                                                        />
+                                                        {touched.shortDescription && errors.shortDescription && (
+                                                            <HelperText
+                                                                type="error"
+                                                                visible={touched.shortDescription && !!errors.shortDescription}
+                                                                style={styles.helperError}
+                                                            >
+                                                                {touched.shortDescription &&
+                                                                    typeof errors.shortDescription === "string" &&
+                                                                    errors.shortDescription}
+                                                            </HelperText>
+                                                        )}
+
+                                                        <TouchableOpacity
+                                                            activeOpacity={0.78}
+                                                            onPress={() =>
+                                                                translate(
+                                                                    setFieldValue,
+                                                                    values,
+                                                                    'shortDescription',
+                                                                    'shortDescriptionDe'
+                                                                )
+                                                            }
+                                                            style={styles.translateBtnPill}
+                                                        >
+                                                            <TranslateIcon width={18} height={18} />
+                                                            <Text style={styles.translateBtnText}>Translate to German</Text>
+                                                        </TouchableOpacity>
+
+                                                        <Text style={styles.label}>Kurzbeschreibung (de)</Text>
+
+                                                        <TextInput
+                                                            label=""
+                                                            mode="outlined"
+                                                            theme={inputTheme}
+                                                            outlineColor="#CBD5E1"
+                                                            activeOutlineColor={COLOURS.blue}
+                                                            placeholder='Kurzbeschreibung des Produkts eingeben'
+                                                            onChangeText={value => setFieldValue("shortDescriptionDe", value?.trimStart())}
+                                                            onBlur={handleBlur("shortDescriptionDe")}
+                                                            value={values.shortDescriptionDe}
+                                                            error={touched.shortDescriptionDe && errors.shortDescriptionDe}
+                                                            style={styles.input}
+                                                            placeholderTextColor="#94A3B8"
+                                                            textColor="#0F172A"
+                                                        />
+                                                        {touched.shortDescriptionDe && errors.shortDescriptionDe && (
+                                                            <HelperText
+                                                                type="error"
+                                                                visible={touched.shortDescriptionDe && !!errors.shortDescriptionDe}
+                                                                style={styles.helperError}
+                                                            >
+                                                                {touched.shortDescriptionDe &&
+                                                                    typeof errors.shortDescriptionDe === "string" &&
+                                                                    errors.shortDescriptionDe}
+                                                            </HelperText>
+                                                        )}
+
+                                                        <Text style={styles.label}>{t("adminMenu.orderSection.createProductForm.LongDescription")}</Text>
+
+                                                        <TextInput
+                                                            label=""
+                                                            mode="outlined"
+                                                            theme={inputTheme}
+                                                            outlineColor="#CBD5E1"
+                                                            activeOutlineColor={COLOURS.blue}
+                                                            placeholder={t("adminMenu.orderSection.createProductForm.EnterProductLongDescription")}
+                                                            onChangeText={value => setFieldValue("longDescription", value?.trimStart())}
+                                                            onBlur={handleBlur("longDescription")}
+                                                            value={values.longDescription}
+                                                            error={touched.longDescription && errors.longDescription}
+                                                            style={[styles.input, { height: 108 }]}
+                                                            placeholderTextColor="#94A3B8"
+                                                            numberOfLines={10}
+                                                            multiline={true}
+                                                            textColor="#0F172A"
+                                                        />
+                                                        {touched.longDescription && errors.longDescription && (
+                                                            <HelperText
+                                                                type="error"
+                                                                visible={touched.longDescription && !!errors.longDescription}
+                                                                style={styles.helperError}
+                                                            >
+                                                                {touched.longDescription &&
+                                                                    typeof errors.longDescription === "string" &&
+                                                                    errors.longDescription}
+                                                            </HelperText>
+                                                        )}
+
+                                                        <TouchableOpacity
+                                                            activeOpacity={0.78}
+                                                            onPress={() =>
+                                                                translate(
+                                                                    setFieldValue,
+                                                                    values,
+                                                                    'longDescription',
+                                                                    'longDescriptionDe'
+                                                                )
+                                                            }
+                                                            style={styles.translateBtnPill}
+                                                        >
+                                                            <TranslateIcon width={18} height={18} />
+                                                            <Text style={styles.translateBtnText}>Translate to German</Text>
+                                                        </TouchableOpacity>
+
+                                                        <Text style={styles.label}>Lange Beschreibung (de)</Text>
+
+                                                        <TextInput
+                                                            label=""
+                                                            mode="outlined"
+                                                            theme={inputTheme}
+                                                            outlineColor="#CBD5E1"
+                                                            activeOutlineColor={COLOURS.blue}
+                                                            placeholder='Lange Beschreibung des Produkts eingeben'
+                                                            onChangeText={value => setFieldValue("longDescriptionDe", value?.trimStart())}
+                                                            onBlur={handleBlur("longDescriptionDe")}
+                                                            value={values.longDescriptionDe}
+                                                            error={touched.longDescriptionDe && errors.longDescriptionDe}
+                                                            style={[styles.input, { height: 108, marginBottom: 4 }]}
+                                                            placeholderTextColor="#94A3B8"
+                                                            numberOfLines={10}
+                                                            multiline={true}
+                                                            textColor="#0F172A"
+                                                        />
+                                                        {touched.longDescriptionDe && errors.longDescriptionDe && (
+                                                            <HelperText
+                                                                type="error"
+                                                                visible={touched.longDescriptionDe && !!errors.longDescriptionDe}
+                                                                style={[styles.helperError, { marginTop: 0 }]}
+                                                            >
+                                                                {touched.longDescriptionDe &&
+                                                                    typeof errors.longDescriptionDe === "string" &&
+                                                                    errors.longDescriptionDe}
+                                                            </HelperText>
+                                                        )}
                                                     </View>
 
-                                                    <Text style={styles.label}> Lange Beschreibung (de)</Text>
-
-                                                    <TextInput
-                                                        label=""
-                                                        mode="outlined"
-                                                        placeholder='Lange Beschreibung des Produkts eingeben'
-                                                        onChangeText={value => setFieldValue("longDescriptionDe", value?.trimStart())}
-                                                        onBlur={handleBlur("longDescriptionDe")}
-                                                        value={values.longDescriptionDe}
-                                                        error={touched.longDescriptionDe && errors.longDescriptionDe}
-                                                        style={[styles.input, { height: 100 }]}
-                                                        placeholderTextColor={"#b9babd"}
-                                                        numberOfLines={10}
-                                                        multiline={true}
-                                                        textColor='#000'
-                                                    />
-                                                    {touched.longDescriptionDe && errors.longDescriptionDe && (
-                                                        <HelperText
-                                                            type="error"
-                                                            visible={touched.longDescriptionDe && !!errors.longDescriptionDe}
-                                                            style={{ marginTop: -10, color: "red" }}
-                                                        >
-                                                            {touched.longDescriptionDe &&
-                                                                typeof errors.longDescriptionDe === "string" &&
-                                                                errors.longDescriptionDe}
-                                                        </HelperText>
-                                                    )}
                                                     {(!productDetails || hasPermission("edit-product", session?.user?.alias)) && (
                                                         <View style={[styles.buttonContainer, isKeyboardVisible ? {
                                                             ...Platform.select({
@@ -2540,9 +2795,9 @@ const ProductCreate = () => {
                                                             <Button
                                                                 mode="outlined"
                                                                 onPress={() => navigation.navigate("ProductAdmin", { refresh: true })}
-                                                                style={{ borderColor: COLOURS.blue, borderRadius: 5 }}
+                                                                style={styles.cancelBtnStyle}
                                                             >
-                                                                <Text style={{ color: COLOURS.blue, fontSize: isTablet ? 18 : 14 }}>
+                                                                <Text style={{ color: "#334155", fontSize: isTablet ? 16 : 14, fontWeight: "700" }}>
                                                                     {t("adminMenu.orderSection.createProductForm.Cancel")}
                                                                 </Text>
                                                             </Button>
@@ -2558,15 +2813,12 @@ const ProductCreate = () => {
                                                                         }}
                                                                         style={styles.btnStyle}
                                                                         loading={loadingSubmit}
-                                                                        disabled={loadingSubmit || isSubmitting} // Disable when submitting
+                                                                        disabled={loadingSubmit || isSubmitting}
                                                                         textColor="#fff"
                                                                     >
-                                                                        <Text style={{ fontSize: isTablet ? 18 : 14, color: "#fff" }}>{t("adminMenu.orderSection.createProductForm.Done")}</Text>
+                                                                        <Text style={{ fontSize: isTablet ? 16 : 14, color: "#fff", fontWeight: "700" }}>{productId ? t("adminMenu.orderSection.createProductForm.EditProduct") : t("adminMenu.orderSection.createProductForm.Done")}</Text>
                                                                     </Button>)}
                                                         </View>)}
-
-                                                    <View style={{ marginBottom: 250 }}></View>
-                                                </View>
 
                                             </>
                                         )
@@ -2574,7 +2826,7 @@ const ProductCreate = () => {
                                     }
 
                                 </Formik>
-                            </PaperProvider>
+                            </View>
                         </ScrollView>
                     </KeyboardAvoidingView>
                 </>

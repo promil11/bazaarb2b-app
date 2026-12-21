@@ -1,29 +1,31 @@
 import { DrawerNavigationProp } from '@react-navigation/drawer';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useIsFocused, useNavigation } from '@react-navigation/native';
 import { Formik } from "formik";
 import moment from 'moment';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Alert, AppState, AppStateStatus, Keyboard, KeyboardAvoidingView, Linking, Modal, PermissionsAndroid, Platform, ScrollView, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, Animated, AppState, AppStateStatus, Keyboard, KeyboardAvoidingView, Linking, Modal, PermissionsAndroid, Platform, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 // import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Dialog from "react-native-dialog";
-import { Dropdown } from 'react-native-element-dropdown';
 import RNHTMLtoPDF from 'react-native-html-to-pdf';
 import Mailer from 'react-native-mail';
 import { Button, PaperProvider } from 'react-native-paper';
+import Svg, { Path } from 'react-native-svg';
 import { useToast } from 'react-native-toast-notifications';
-import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 import Tooltip from "react-native-walkthrough-tooltip";
 import { useDispatch, useSelector } from 'react-redux';
 import * as Yup from "yup";
 import styles from '.';
 import { COLOURS } from '../../../../Util/Color';
+import { useCollapsibleHeader } from '../../../../Util/useCollapsibleHeader';
 import { convertToBerlinTime, formatEuropeNumbers, formatId, hasPermission, removeRepetitions, safeParse, useScrollViewScrollToTopOnFocus, validateShippingAddress } from '../../../../Util/Utilities';
 import { generateCode128SvgDataUri } from '../../../../Util/barcode';
 import AdminAddressBoxs from '../../../../components/AdminAddressBoxs/AdminAddressBoxs';
+import AdminDropdown from '../../../../components/AdminCommonSearch/AdminDropdown';
+import CollapsibleHeaderOverlay from '../../../../components/AppHeader/CollapsibleHeaderOverlay';
 import Header from '../../../../components/AppHeader/Header';
 import BackArrow from '../../../../components/BackArrow/BackArrow';
 import AdminLoading from '../../../../components/AdminLoading/AdminLoading';
+import ConfirmDialogPopup from '../../../../components/ConfirmDialogPopup/ConfirmDialogPopup';
 import CouponApplingForm from '../../../../components/CouponApplingForm/CouponApplingForm';
 import CrossIcon from '../../../../components/Icons/Cross/CrossIcon';
 import EditPencilIcon from '../../../../components/Icons/EditPencil/EditPencil';
@@ -327,7 +329,7 @@ const OrderCreate = ({ route }: any) => {
                 ? {
                     label: `${order?.salesPersonDetails?.firstName || ""} ${order?.salesPersonDetails?.lastName || ""}`.trim() || "Salesperson",
                     value: order?.salesPersonId,
-                  }
+                }
                 : null,
         invoiceTotal: order && order?.invoiceTotal ? order?.invoiceTotal : 0,
         categoryId: "",
@@ -407,9 +409,9 @@ const OrderCreate = ({ route }: any) => {
                             : '<div>0</div>'
                         }    
                  ${(product?.details?.isKastenpfandEnabled === true || product?.details?.isKastenpfandEnabled === 1) && Number(product?.details?.kastenpfand || 0) > 0
-                             ? `<div style="font-size: 9px; color: #555; margin-top: 2px;">Kastenpfand: €${formatEuropeNumbers(Number(product.details.kastenpfand).toFixed(4))}</div>`
-                             : ''
-                         }
+                            ? `<div style="font-size: 9px; color: #555; margin-top: 2px;">Kastenpfand: €${formatEuropeNumbers(Number(product.details.kastenpfand).toFixed(4))}</div>`
+                            : ''
+                        }
               <div >€${formatEuropeNumbers(
                             lineItem.lineNetAmount
                         )}</div>
@@ -1470,12 +1472,12 @@ const OrderCreate = ({ route }: any) => {
                         ),
                         vatOnPfand: isGermanyBillingAddress ? (item?.vatOnPfand ?? 19) : 0,
                         isKastenpfandEnabled:
-                          item?.isKastenpfandEnabled === true ||
-                          item?.isKastenpfandEnabled === 1,
+                            item?.isKastenpfandEnabled === true ||
+                            item?.isKastenpfandEnabled === 1,
                         kastenpfand: Number(item?.kastenpfand ?? 0),
                         vatOnKastenpfand: isGermanyBillingAddress
-                          ? (item?.vatOnKastenpfand ?? 19)
-                          : 0,
+                            ? (item?.vatOnKastenpfand ?? 19)
+                            : 0,
                     };
                     return {
                         orderId: order?.id,
@@ -1496,8 +1498,8 @@ const OrderCreate = ({ route }: any) => {
                         vatOnPfand: isGermanyBillingAddress ? (item?.vatOnPfand ?? 19) : 0,
                         kastenpfand: Number(item?.kastenpfand ?? 0),
                         vatOnKastenpfand: isGermanyBillingAddress
-                          ? (item?.vatOnKastenpfand ?? 19)
-                          : 0,
+                            ? (item?.vatOnKastenpfand ?? 19)
+                            : 0,
                     };
                 });
             } else {
@@ -1516,12 +1518,12 @@ const OrderCreate = ({ route }: any) => {
                         ),
                         vatOnPfand: isGermanyBillingAddress ? (item?.vatOnPfand ?? 19) : 0,
                         isKastenpfandEnabled:
-                          item?.isKastenpfandEnabled === true ||
-                          item?.isKastenpfandEnabled === 1,
+                            item?.isKastenpfandEnabled === true ||
+                            item?.isKastenpfandEnabled === 1,
                         kastenpfand: Number(item?.kastenpfand ?? 0),
                         vatOnKastenpfand: isGermanyBillingAddress
-                          ? (item?.vatOnKastenpfand ?? 19)
-                          : 0,
+                            ? (item?.vatOnKastenpfand ?? 19)
+                            : 0,
                     };
                     return {
                         key: i,
@@ -1541,8 +1543,8 @@ const OrderCreate = ({ route }: any) => {
                         vatOnPfand: isGermanyBillingAddress ? (item?.vatOnPfand ?? 19) : 0,
                         kastenpfand: Number(item?.kastenpfand ?? 0),
                         vatOnKastenpfand: isGermanyBillingAddress
-                          ? (item?.vatOnKastenpfand ?? 19)
-                          : 0,
+                            ? (item?.vatOnKastenpfand ?? 19)
+                            : 0,
                     };
                 });
             }
@@ -2179,21 +2181,65 @@ const OrderCreate = ({ route }: any) => {
         [myOrderList],
     );
 
+    const {
+        headerHeight,
+        headerTranslateY,
+        headerOpacity,
+        onHeaderLayout,
+        onScroll,
+        resetHeader,
+    } = useCollapsibleHeader(60);
+
+    useFocusEffect(
+        useCallback(() => {
+            resetHeader();
+        }, [resetHeader]),
+    );
+
+    const formAnim = useRef(new Animated.Value(0)).current;
+    useEffect(() => {
+        Animated.timing(formAnim, {
+            toValue: 1,
+            duration: 240,
+            useNativeDriver: Platform.OS !== 'web',
+        }).start();
+    }, [formAnim]);
+
+    const webNoOutline: any = Platform.select({
+        web: { outlineStyle: 'none' },
+        default: {},
+    });
+
     return (isLoading && orderId ?
-        <View style={{ flex: 1, backgroundColor: '#ffffff' }}>
+        <View style={styles.screen}>
             <Header title={`${t("adminMenu.orderSection.createOrderForm.EditOrder")}`} onScreenChange={() => navigation.navigate("OrderAdmin")} />
             <AdminLoading title={`${t("loading.PleaseWaitLoading")}...`} />
         </View>
         :
-        // <View style={{ flex: 1, paddingBottom: insets.bottom, backgroundColor: '#ffffff' }}>
-        <View style={{ flex: 1, backgroundColor: '#ffffff' }}>
-            <Header title={orderId ? `${t("adminMenu.orderSection.createOrderForm.EditOrder")}` : `${t("adminMenu.orderSection.createOrderForm.CreateNewOrder")}`} onScreenChange={() => navigation.navigate("OrderAdmin")} />
+        <View style={styles.screen}>
+            <CollapsibleHeaderOverlay
+                headerTranslateY={headerTranslateY}
+                headerOpacity={headerOpacity}
+                onLayout={onHeaderLayout}
+            >
+                <Header title={orderId ? `${t("adminMenu.orderSection.createOrderForm.EditOrder")}` : `${t("adminMenu.orderSection.createOrderForm.CreateNewOrder")}`} onScreenChange={() => navigation.navigate("OrderAdmin")} />
+            </CollapsibleHeaderOverlay>
             <KeyboardAvoidingView
                 behavior={Platform.OS === "ios" ? "padding" : undefined}
+                enabled={Platform.OS === "ios"}
                 style={{ flex: 1 }}
             >
-                <ScrollView style={styles.container} ref={scrollViewRef} keyboardShouldPersistTaps="handled">
-                    <PaperProvider>
+                <ScrollView
+                    style={styles.container}
+                    contentContainerStyle={[styles.scrollContent, { paddingTop: headerHeight + 14 }]}
+                    ref={scrollViewRef}
+                    onScroll={onScroll}
+                    scrollEventThrottle={16}
+                    nestedScrollEnabled={true}
+                    keyboardShouldPersistTaps="handled"
+                    showsVerticalScrollIndicator={false}
+                >
+                    <View style={styles.contentWrapper}>
                         <Formik
                             initialValues={initialValues}
                             validationSchema={validationSchema}
@@ -2217,38 +2263,30 @@ const OrderCreate = ({ route }: any) => {
                                 return (
                                     <>
                                         {showConfirmAlert ? (
-                                            <View>
-                                                <Dialog.Container visible={visibleDialog}>
-                                                    <Dialog.Title>{t("adminMenu.orderSection.createOrderForm.Note")}!!</Dialog.Title>
-                                                    <Dialog.Description>
-                                                        {t("adminMenu.orderSection.createOrderForm.ThisWillNotifyTheUserThroughEmail")}
-                                                    </Dialog.Description>
-                                                    <Dialog.Button
-                                                        label={t("adminMenu.orderSection.createOrderForm.Proceed")}
-                                                        onPress={() => {
-                                                            setModifyAddressAlert(false)
-                                                            setVisibleDialog(false)
-                                                        }
-                                                        }
-                                                    />
-                                                    <Dialog.Button
-                                                        label={t("adminMenu.orderSection.createOrderForm.Abort")}
-                                                        onPress={() => {
-                                                            setShowConfirmAlert(false);
-                                                            setModifyAddressAlert(true)
-                                                            setVisibleDialog(false)
-                                                        }
-                                                        }
-                                                    />
-                                                </Dialog.Container>
-                                            </View>
+                                            <ConfirmDialogPopup
+                                                visible={visibleDialog}
+                                                title={t("adminMenu.orderSection.createOrderForm.Note")}
+                                                message={t("adminMenu.orderSection.createOrderForm.ThisWillNotifyTheUserThroughEmail")}
+                                                iconType="mail"
+                                                confirmText={t("adminMenu.orderSection.createOrderForm.Proceed")}
+                                                cancelText={t("adminMenu.orderSection.createOrderForm.Abort")}
+                                                onConfirm={() => {
+                                                    setModifyAddressAlert(false);
+                                                    setVisibleDialog(false);
+                                                }}
+                                                onCancel={() => {
+                                                    setShowConfirmAlert(false);
+                                                    setModifyAddressAlert(true);
+                                                    setVisibleDialog(false);
+                                                }}
+                                            />
                                         ) : null}
 
-                                        {orderId && <View>
+                                        {orderId && (
                                             <View style={styles.containerTopHeader}>
-                                                <ScrollView contentContainerStyle={{ display: "flex", flexDirection: "row" }} horizontal showsHorizontalScrollIndicator={false}>
-                                                    <View style={[styles.awaitingApprovalButton, { backgroundColor: "#fff", borderColor: "#E6F0FF", borderWidth: 0.7 }]}>
-                                                        <Text style={styles.awaitingApprovalText}>{formatId(order?.id)}</Text>
+                                                <ScrollView contentContainerStyle={{ flexDirection: "row", alignItems: "center" }} horizontal showsHorizontalScrollIndicator={false}>
+                                                    <View style={[styles.awaitingApprovalButton, { backgroundColor: "#F8FAFC", borderColor: "#CBD5E1" }]}>
+                                                        <Text style={[styles.awaitingApprovalText, { color: "#0F172A" }]}>{formatId(order?.id)}</Text>
                                                     </View>
                                                     <View style={styles.awaitingApprovalButton}>
                                                         <Text style={styles.awaitingApprovalText}>{order &&
@@ -2256,38 +2294,55 @@ const OrderCreate = ({ route }: any) => {
                                                             orderStatusOption?.find((item) => item?.value == order?.status)?.label ||
                                                             orderStatusOption[0]?.label}</Text>
                                                     </View>
-                                                    <View style={styles.awaitingApprovalButton}>
-                                                        <Text style={styles.awaitingApprovalText}>
+                                                    <View style={[
+                                                        styles.awaitingApprovalButton,
+                                                        Number(sortedBalanceSheetDetails?.[0]?.remainingAmount) == 0
+                                                            ? { backgroundColor: "#DCFCE7", borderColor: "#BBF7D0" }
+                                                            : Number(sortedBalanceSheetDetails?.[0]?.totalAmount) == Number(sortedBalanceSheetDetails?.[0]?.remainingAmount)
+                                                                ? { backgroundColor: "#FEE2E2", borderColor: "#FECACA" }
+                                                                : { backgroundColor: "#EFF6FF", borderColor: "#BFDBFE" },
+                                                    ]}>
+                                                        <Text style={[
+                                                            styles.awaitingApprovalText,
+                                                            Number(sortedBalanceSheetDetails?.[0]?.remainingAmount) == 0
+                                                                ? { color: "#15803D" }
+                                                                : Number(sortedBalanceSheetDetails?.[0]?.totalAmount) == Number(sortedBalanceSheetDetails?.[0]?.remainingAmount)
+                                                                    ? { color: "#DC2626" }
+                                                                    : { color: "#1D4ED8" },
+                                                        ]}>
                                                             {Number(sortedBalanceSheetDetails?.[0]?.remainingAmount) == 0 ? `${t("adminMenu.orderSection.createOrderForm.Paid")}` :
                                                                 Number(sortedBalanceSheetDetails?.[0]?.totalAmount) ==
                                                                     Number(sortedBalanceSheetDetails?.[0]?.remainingAmount) ? `${t("adminMenu.orderSection.createOrderForm.Unpaid")}` : "Partially Paid"}
-
                                                         </Text>
                                                     </View>
-                                                    <View style={styles.awaitingApprovalButton}>
-                                                        <Text style={styles.awaitingApprovalText}>{order &&
+                                                    <View style={[styles.awaitingApprovalButton, { backgroundColor: "#F8FAFC", borderColor: "#E2E8F0" }]}>
+                                                        <Text style={[styles.awaitingApprovalText, { color: "#475569" }]}>{order &&
                                                             new Date(order?.createdAt).toLocaleDateString()}
                                                         </Text>
                                                     </View>
                                                 </ScrollView>
 
-                                                <ScrollView contentContainerStyle={{ display: "flex", flexDirection: "row", marginTop: 10, justifyContent: "space-between" }} horizontal showsHorizontalScrollIndicator={false}>
-                                                    {session?.userDetails?.userRole != 5 && <TouchableOpacity style={styles.printOrderButton} onPress={() => {
-                                                        navigation.navigate("OrderDetail", { item: order, random: Math.random() })
-                                                    }}>
-                                                        <Text style={styles.printOrderText}>{t("adminMenu.orderSection.createOrderForm.PrintTheOrderDetails")}</Text>
-                                                    </TouchableOpacity>}
-                                                    <TouchableOpacity style={styles.printOrderButton} onPress={() => {
+                                                <ScrollView contentContainerStyle={{ flexDirection: "row", alignItems: "center" }} horizontal showsHorizontalScrollIndicator={false}>
+                                                    {session?.userDetails?.userRole != 5 && (
+                                                        <TouchableOpacity style={styles.printOrderButton} activeOpacity={0.75} onPress={() => {
+                                                            navigation.navigate("OrderDetail", { item: order, random: Math.random() })
+                                                        }}>
+                                                            <Text style={styles.printOrderText}>{t("adminMenu.orderSection.createOrderForm.PrintTheOrderDetails")}</Text>
+                                                        </TouchableOpacity>
+                                                    )}
+                                                    <TouchableOpacity style={styles.printOrderButton} activeOpacity={0.75} onPress={() => {
                                                         navigation.navigate("OrderDetailBarCode", { item: order, random: Math.random() })
                                                     }}>
                                                         <Text style={styles.printOrderText}>{t("adminMenu.orderSection.createOrderForm.DeliveryNote")}</Text>
                                                     </TouchableOpacity>
                                                     {order?.status !== 0 &&
-                                                        session?.userDetails?.userRole !== 5 && <TouchableOpacity style={styles.printOrderButton} onPress={() => {
-                                                            navigation.navigate("OrderDetailLocalInvoice", { item: order, random: Math.random() })
-                                                        }}>
-                                                            <Text style={styles.printOrderText}>{t("adminMenu.orderSection.createOrderForm.LocalInvoice")}</Text>
-                                                        </TouchableOpacity>}
+                                                        session?.userDetails?.userRole !== 5 && (
+                                                            <TouchableOpacity style={styles.printOrderButton} activeOpacity={0.75} onPress={() => {
+                                                                navigation.navigate("OrderDetailLocalInvoice", { item: order, random: Math.random() })
+                                                            }}>
+                                                                <Text style={styles.printOrderText}>{t("adminMenu.orderSection.createOrderForm.LocalInvoice")}</Text>
+                                                            </TouchableOpacity>
+                                                        )}
                                                     {order && (
                                                         <CreateLexOfficeInvoice
                                                             orderId={order?.id}
@@ -2299,19 +2354,25 @@ const OrderCreate = ({ route }: any) => {
                                                         />
                                                     )}
                                                 </ScrollView>
-
                                             </View>
-                                        </View>}
-
-
+                                        )}
 
                                         <View style={{ backgroundColor: "transparent" }} pointerEvents={(order?.status == 5 || order?.status == 4) ? "none" : "auto"}>
+                                            <View style={styles.formCard}>
+                                                <View style={styles.sectionHeaderRow}>
+                                                    <View style={styles.sectionIconBadge}>
+                                                        <Svg width={17} height={17} viewBox="0 0 24 24" fill="none">
+                                                            <Path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="#223794" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+                                                        </Svg>
+                                                    </View>
+                                                    <Text style={styles.sectionHeaderTitle}>Customer & Items</Text>
+                                                </View>
                                             {session?.userDetails?.userRole !== 5 && <View><Text style={styles.label}>{t("adminMenu.orderSection.createOrderForm.Users")} {values?.userId
                                                 ? "(" + values?.userId?.role?.split("-")[0] + ")"
                                                 : ""}</Text>
-                                                {order ? (<Dropdown
+                                                {order ? (<AdminDropdown
                                                     key={`users-select-for-venue`}
-                                                    style={[styles.input, styles.additionalInput]}
+                                                    style={styles.additionalInput}
                                                     data={userList}
                                                     labelField="label"
                                                     valueField="value"
@@ -2320,7 +2381,7 @@ const OrderCreate = ({ route }: any) => {
                                                     searchPlaceholder={t("placholders.searchPlaceholder")}
                                                     placeholder={`${t("adminMenu.orderSection.createOrderForm.EnterUserName")} `}
                                                     value={values.userId}
-                                                    onChange={(category) => {
+                                                    onChange={(category: any) => {
                                                         setFieldValue("userId", category);
                                                         setUserSelected(category);
                                                         setFieldValue("productId", "");
@@ -2328,15 +2389,10 @@ const OrderCreate = ({ route }: any) => {
                                                         setFieldValue("total", "");
                                                         setFieldValue("categoryId", null);
                                                     }}
-                                                    searchPlaceholderTextColor="#858383"
-                                                    placeholderStyle={{ color: "#858383" }}
-                                                    itemTextStyle={{ color: "#858383", fontSize: isTablet ? 19 : 14 }}
-                                                    selectedTextStyle={{ color: "#858383", fontSize: isTablet ? 19 : 14 }}
-                                                    inputSearchStyle={{ color: "#858383", fontSize: isTablet ? 19 : 14 }}
                                                     disable
-                                                />) : (<Dropdown
+                                                />) : (<AdminDropdown
                                                     key={`users-select-for-venue`}
-                                                    style={[styles.input, styles.additionalInput]}
+                                                    style={styles.additionalInput}
                                                     data={userList}
                                                     labelField="label"
                                                     valueField="value"
@@ -2345,7 +2401,7 @@ const OrderCreate = ({ route }: any) => {
                                                     autoScroll={false}
                                                     searchPlaceholder={t("placholders.searchPlaceholder")}
                                                     value={values.userId}
-                                                    onChange={(category) => {
+                                                    onChange={(category: any) => {
                                                         setFieldValue("userId", category);
                                                         setUserSelected(category);
                                                         setFieldValue("productId", "");
@@ -2356,11 +2412,6 @@ const OrderCreate = ({ route }: any) => {
                                                             setMyOrderList([]);
                                                         }
                                                     }}
-                                                    searchPlaceholderTextColor="#858383"
-                                                    placeholderStyle={{ color: "#858383" }}
-                                                    itemTextStyle={{ color: "#858383", fontSize: isTablet ? 19 : 14 }}
-                                                    selectedTextStyle={{ color: "#858383", fontSize: isTablet ? 19 : 14 }}
-                                                    inputSearchStyle={{ color: "#858383", fontSize: isTablet ? 19 : 14 }}
                                                 />)}</View>}
 
                                             {order &&
@@ -2368,9 +2419,9 @@ const OrderCreate = ({ route }: any) => {
                                                 order?.userDetails?.createdBy == 829 && (
                                                     <View style={{ marginTop: 10 }}>
                                                         <Text style={styles.label}>Upselling By</Text>
-                                                        <Dropdown
+                                                        <AdminDropdown
                                                             key={`salesperson-select-for-upselling`}
-                                                            style={[styles.input, styles.additionalInput]}
+                                                            style={styles.additionalInput}
                                                             data={salesPersons}
                                                             labelField="label"
                                                             valueField="value"
@@ -2379,14 +2430,9 @@ const OrderCreate = ({ route }: any) => {
                                                             autoScroll={false}
                                                             searchPlaceholder={t("placholders.searchPlaceholder")}
                                                             value={values.salesPersonId}
-                                                            onChange={(item) => {
+                                                            onChange={(item: any) => {
                                                                 setFieldValue("salesPersonId", item);
                                                             }}
-                                                            searchPlaceholderTextColor="#858383"
-                                                            placeholderStyle={{ color: "#858383" }}
-                                                            itemTextStyle={{ color: "#858383", fontSize: isTablet ? 19 : 14 }}
-                                                            selectedTextStyle={{ color: "#858383", fontSize: isTablet ? 19 : 14 }}
-                                                            inputSearchStyle={{ color: "#858383", fontSize: isTablet ? 19 : 14 }}
                                                             disable={
                                                                 !!order?.productDetails?.find((item: any) => item.salesPersonId > 0) ||
                                                                 isPaidOrder
@@ -2402,7 +2448,6 @@ const OrderCreate = ({ route }: any) => {
                                                         <Text style={styles.label}>{t("adminMenu.orderSection.createOrderForm.SelectProduct")}</Text>
                                                         {productLoading ? (<View
                                                             style={[
-                                                                styles.input,
                                                                 styles.additionalInput,
                                                                 {
                                                                     justifyContent: "center",
@@ -2411,14 +2456,14 @@ const OrderCreate = ({ route }: any) => {
                                                                 },
                                                             ]}
                                                         >
-                                                            <View style={{ display: "flex", flexDirection: "row" }}>
-                                                                <ActivityIndicator size="small" color="#223794" />
-                                                                <Text style={{ color: "#302f2fff", marginLeft: 10 }}>Loading Products..</Text>
+                                                            <View style={{ flexDirection: "row", alignItems: "center" }}>
+                                                                <ActivityIndicator size="small" color={COLOURS.blue} />
+                                                                <Text style={{ color: "#334155", marginLeft: 10, fontWeight: "600" }}>Loading Products..</Text>
                                                             </View>
                                                         </View>
-                                                        ) : <Dropdown
+                                                        ) : <AdminDropdown
                                                             key={values.productId}
-                                                            style={[styles.input, styles.additionalInput]}
+                                                            style={styles.additionalInput}
                                                             data={productDropdown}
                                                             labelField="label"
                                                             valueField="value"
@@ -2427,7 +2472,7 @@ const OrderCreate = ({ route }: any) => {
                                                             autoScroll={false}
                                                             searchPlaceholder={t("placholders.searchPlaceholderProduct")}
                                                             value={values?.productId}
-                                                            onChange={(product) => {
+                                                            onChange={(product: any) => {
                                                                 setFieldValue("productId", product);
                                                                 setFieldValue(
                                                                     "Quantity",
@@ -2439,20 +2484,20 @@ const OrderCreate = ({ route }: any) => {
                                                                 );
                                                                 setError(null);
                                                             }}
-                                                            searchPlaceholderTextColor="#858383"
-                                                            placeholderStyle={{ color: "#858383" }}
-                                                            itemTextStyle={{ color: "#858383", fontSize: isTablet ? 19 : 14 }}
-                                                            selectedTextStyle={{ color: "#858383", fontSize: isTablet ? 19 : 14 }}
-                                                            inputSearchStyle={{ color: "#858383", fontSize: isTablet ? 19 : 14 }}
                                                             flatListProps={{
                                                                 initialNumToRender: 10,
                                                                 maxToRenderPerBatch: 10,
                                                                 windowSize: 5,
                                                             }}
                                                         />}
-                                                        {Array.isArray(productDropdown) && productDropdown.length > 0 && <TouchableOpacity onPress={() => setShowScanner(true)} style={styles.iconButton}>
-                                                            <Icon name="qrcode-scan" size={30} color="#223794" />
-                                                        </TouchableOpacity>}
+                                                        {Array.isArray(productDropdown) && productDropdown.length > 0 && (
+                                                            <TouchableOpacity onPress={() => setShowScanner(true)} style={styles.iconButton} activeOpacity={0.78}>
+                                                                <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+                                                                    <Path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10" stroke="#223794" strokeWidth={2} strokeLinecap="round" />
+                                                                </Svg>
+                                                                <Text style={{ color: "#223794", fontWeight: "700", fontSize: 13 }}>Scan Barcode</Text>
+                                                            </TouchableOpacity>
+                                                        )}
                                                     </View>) : (
                                                     order?.userDetails?.userRoleDet?.[0]?.isAdmin !== 4 &&
                                                     !isPaidOrder && (
@@ -2464,63 +2509,53 @@ const OrderCreate = ({ route }: any) => {
                                                             </View>
 
                                                             <View>
-                                                                {/* <Switch
-                                                                    trackColor={{ false: '#767577', true: COLOURS.blue }}
-                                                                    thumbColor={showInputs ? '#fff' : '#f4f3f4'}
-                                                                    // ios_backgroundColor="#3e3e3e"
-                                                                    onValueChange={() => setShowInputs(!showInputs)}
-                                                                    value={showInputs}
-                                                                /> */}
                                                                 <TouchableOpacity
                                                                     activeOpacity={0.8}
                                                                     onPress={() => setShowInputs((v: any) => !v)}
                                                                     style={{
-                                                                        width: 36,
-                                                                        height: 22,
-                                                                        borderRadius: 11,
-                                                                        backgroundColor: showInputs ? COLOURS.blue : '#767577',
-                                                                        padding: 2,
+                                                                        width: 44,
+                                                                        height: 26,
+                                                                        borderRadius: 13,
+                                                                        backgroundColor: showInputs ? COLOURS.blue : '#CBD5E1',
+                                                                        padding: 3,
                                                                         justifyContent: 'center',
                                                                         alignItems: showInputs ? 'flex-end' : 'flex-start',
                                                                     }}
                                                                 >
                                                                     <View style={{
-                                                                        width: 18,
-                                                                        height: 18,
-                                                                        borderRadius: 9,
-                                                                        backgroundColor: showInputs ? '#fff' : '#f4f3f4',
+                                                                        width: 20,
+                                                                        height: 20,
+                                                                        borderRadius: 10,
+                                                                        backgroundColor: '#FFFFFF',
                                                                     }} />
                                                                 </TouchableOpacity>
                                                             </View>
-
-
                                                         </View>
                                                     )
                                                 )
 
                                                 }
-                                            </>) : <>
-                                            </>}
+                                            </>) : null}
                                             {values?.productId?.value ? (
                                                 <View style={styles.containerFieldSet}>
                                                     <Text style={styles.productName}>{values?.productId?.label ? values?.productId?.label : ""}</Text>
                                                     <View style={styles.row}>
                                                         <View style={styles.column}>
                                                             <Text style={styles.label}>{t("adminMenu.orderSection.createOrderForm.Price")}</Text>
-                                                            <TextInput style={styles.inputFieldSet} value={
+                                                            <TextInput style={[styles.inputFieldSet, webNoOutline]} value={
                                                                 values?.productId?.price
                                                                     ? values?.productId?.price?.toFixed(3)?.toString()
                                                                     : "0"
-                                                            } editable={false} keyboardType="numeric" placeholderTextColor={"#757272"} />
+                                                            } editable={false} keyboardType="numeric" placeholderTextColor="#94A3B8" />
                                                         </View>
                                                         <View style={styles.column}>
                                                             <Text style={styles.label}>{t("adminMenu.orderSection.createOrderForm.Quantity")}</Text>
                                                             <TextInput
-                                                                style={styles.inputFieldSet}
-                                                                value={values?.Quantity?.toString()} // Convert numeric value to string
+                                                                style={[styles.inputFieldSet, webNoOutline]}
+                                                                value={values?.Quantity?.toString()}
                                                                 keyboardType="numeric"
                                                                 editable={true}
-                                                                placeholderTextColor={"#757272"}
+                                                                placeholderTextColor="#94A3B8"
                                                                 placeholder={t("placholders.enterQuantity")}
                                                                 onChangeText={(text) => {
                                                                     setFieldValue("Quantity", text);
@@ -2549,25 +2584,25 @@ const OrderCreate = ({ route }: any) => {
                                                         </View>
                                                         <View style={styles.column}>
                                                             <Text style={styles.label}>{t("adminMenu.orderSection.createOrderForm.Total")}</Text>
-                                                            <TextInput style={[styles.inputFieldSet, { color: "#737373" }]} keyboardType="numeric" value={(values?.productId?.price * values?.Quantity).toFixed(3).toString()} editable={false} />
+                                                            <TextInput style={[styles.inputFieldSet, webNoOutline, { color: "#475569", backgroundColor: "#F1F5F9" }]} keyboardType="numeric" value={(values?.productId?.price * values?.Quantity).toFixed(3).toString()} editable={false} />
                                                         </View>
                                                     </View>
 
-                                                    {/* {!((quantityText && values?.Quantity?.toString()) < values?.productId?.minimumQuantity || ((quantityText && values?.Quantity?.toString()) > values?.productId?.maximumQuantity)) && */}
                                                     {values?.Quantity &&
-                                                        <TouchableOpacity style={styles.button} onPress={() => handlePress({ createEntry, values, setFieldValue, additionalUpdates, setAdditionalUpdates })} disabled={loading || typeof error === "string"}>
+                                                        <TouchableOpacity style={styles.button} activeOpacity={0.8} onPress={() => handlePress({ createEntry, values, setFieldValue, additionalUpdates, setAdditionalUpdates })} disabled={loading || typeof error === "string"}>
                                                             {loading ? (
-                                                                <View style={{ display: "flex", flexDirection: "row" }}>
-                                                                    <ActivityIndicator size="small" color="#464647" />
-                                                                    <Text style={[styles.buttonText, { marginLeft: 4, color: "#464647" }]}>loading</Text>
+                                                                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                                                                    <ActivityIndicator size="small" color="#FFFFFF" />
+                                                                    <Text style={[styles.buttonText, { marginLeft: 8 }]}>loading</Text>
                                                                 </View>
                                                             ) : (
-                                                                <Text style={[styles.buttonText, { color: "#fff" }]}>{t("adminMenu.orderSection.createOrderForm.AddProduct")}</Text>
+                                                                <Text style={styles.buttonText}>{t("adminMenu.orderSection.createOrderForm.AddProduct")}</Text>
                                                             )}
                                                         </TouchableOpacity>
                                                     }
                                                 </View>
-                                            ) : (<></>)}
+                                            ) : null}
+                                            </View>
 
 
                                             {myOrderList.length > 0 && myOrderList ? (
@@ -2596,63 +2631,67 @@ const OrderCreate = ({ route }: any) => {
 
 
                                             <View style={styles.innerContainer}>
+                                                <View style={styles.sectionHeaderRow}>
+                                                    <View style={styles.sectionIconBadge}>
+                                                        <Svg width={17} height={17} viewBox="0 0 24 24" fill="none">
+                                                            <Path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" stroke="#223794" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+                                                        </Svg>
+                                                    </View>
+                                                    <Text style={styles.sectionHeaderTitle}>Order Summary</Text>
+                                                </View>
+
                                                 {session?.userDetails?.userRole != 5 && (<View style={styles.row}>
                                                     <View style={styles.column}>
                                                         <Text style={[styles.label, styles.alignLabel]}>{t("adminMenu.orderSection.createOrderForm.Coupon")}</Text>
-                                                        <TextInput
-                                                            style={[styles.input, { minWidth: windowWidth * 0.43 }]}
-                                                            placeholder={t("placholders.total")}
-                                                            editable={false}
-                                                            value={finalCalculation?.couponDiscount?.toFixed(2)?.toString() || "0.00"}
-                                                        />
-                                                        {Number(couponDiscount.toFixed(3)) > 0 && couponInfo && session?.userDetails?.userRole !== 5 &&
-                                                            !isPaidOrder && (
-                                                                <TouchableOpacity style={{
-                                                                    position: "absolute", right: 20, ...Platform.select({
-                                                                        ios: {
-                                                                            top: 38
-                                                                        },
-                                                                        android: {
-                                                                            top: 45
-                                                                        }
-                                                                    })
-                                                                }} onPress={() => {
-                                                                    //@ts-ignore
-                                                                    dispatch(resetCouponInfo());
-                                                                    setCouponInfo(null);
-                                                                    setFieldValue("status", {
-                                                                        label: "Awaiting approval",
-                                                                        value: 0,
-                                                                    });
-                                                                }}>
-                                                                    <CrossIcon />
-                                                                </TouchableOpacity>
-                                                            )}
+                                                        <View style={{ width: "100%", justifyContent: "center" }}>
+                                                            <TextInput
+                                                                style={[styles.input, webNoOutline]}
+                                                                placeholder={t("placholders.total")}
+                                                                editable={false}
+                                                                value={finalCalculation?.couponDiscount?.toFixed(2)?.toString() || "0.00"}
+                                                            />
+                                                            {Number(couponDiscount.toFixed(3)) > 0 && couponInfo && session?.userDetails?.userRole !== 5 &&
+                                                                !isPaidOrder && (
+                                                                    <TouchableOpacity style={{
+                                                                        position: "absolute", right: 12,
+                                                                    }} onPress={() => {
+                                                                        //@ts-ignore
+                                                                        dispatch(resetCouponInfo());
+                                                                        setCouponInfo(null);
+                                                                        setFieldValue("status", {
+                                                                            label: "Awaiting approval",
+                                                                            value: 0,
+                                                                        });
+                                                                    }}>
+                                                                        <CrossIcon />
+                                                                    </TouchableOpacity>
+                                                                )}
+                                                        </View>
                                                     </View>
                                                     <View style={styles.column}>
-                                                        <View style={{ display: "flex", flexDirection: "row" }}>
-                                                            <View><Text style={[styles.label, styles.alignLabel, { minWidth: windowWidth * 0.30 }]}>{t("adminMenu.orderSection.createOrderForm.ShippingFee")} </Text></View>
+                                                        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
+                                                            <Text style={[styles.label, styles.alignLabel]} numberOfLines={1}>{t("adminMenu.orderSection.createOrderForm.ShippingFee")}</Text>
                                                             <View style={styles.shippingFeeContainer}>
-                                                                <View >
+                                                                <View>
                                                                     {session?.userDetails?.userRole == 2 &&
                                                                         order?.userDetails?.userRoleDet?.[0]?.isAdmin !== 4 && (<Tooltip
                                                                             isVisible={tooltipVisible}
-                                                                            content={<Text style={{ color: "#000" }}>{t("adminMenu.orderSection.createOrderForm.RecalculateShippingFee")}.</Text>}
+                                                                            content={<Text style={{ color: "#0F172A" }}>{t("adminMenu.orderSection.createOrderForm.RecalculateShippingFee")}.</Text>}
                                                                             placement="bottom"
                                                                             onClose={() => setTooltipVisible(false)}
                                                                         >
                                                                             <TouchableOpacity
                                                                                 onPress={() => setTooltipVisible(true)}
-                                                                                style={{ paddingHorizontal: 5, paddingVertical: 0 }}
+                                                                                style={{ paddingHorizontal: 4 }}
                                                                             >
                                                                                 <InfoIcon />
                                                                             </TouchableOpacity>
-
-                                                                        </Tooltip>)}</View>
+                                                                        </Tooltip>)}
+                                                                </View>
                                                                 {!isPaidOrder && <View>
                                                                     <TouchableOpacity
                                                                         onPress={() => handleReloadFee()}
-                                                                        style={{ paddingHorizontal: 5, paddingVertical: 0, top: 3 }}
+                                                                        style={{ paddingHorizontal: 4 }}
                                                                     >
                                                                         {session?.userDetails?.userRole == 2 &&
                                                                             order?.userDetails?.userRoleDet?.[0]?.isAdmin !== 4 && <RedoIcon />}
@@ -2661,7 +2700,7 @@ const OrderCreate = ({ route }: any) => {
                                                             </View>
                                                         </View>
                                                         <TextInput
-                                                            style={[styles.input, { minWidth: windowWidth * 0.43 }]}
+                                                            style={[styles.input, webNoOutline]}
                                                             placeholder="1"
                                                             keyboardType="numeric"
                                                             editable={!(session?.userDetails?.userRole != 2 || isPaidOrder)}
@@ -2689,12 +2728,10 @@ const OrderCreate = ({ route }: any) => {
                                                 }
 
                                                 <View style={styles.row}>
-
-
                                                     <View style={styles.column}>
                                                         <Text style={[styles.label, styles.alignLabel]}>{t("adminMenu.orderSection.createOrderForm.InvoiceTotal")}</Text>
                                                         <TextInput
-                                                            style={[styles.input, { minWidth: windowWidth * 0.43 }]}
+                                                            style={[styles.input, webNoOutline]}
                                                             editable={false}
                                                             value={
                                                                 finalCalculation?.totalInvoice != null
@@ -2704,34 +2741,32 @@ const OrderCreate = ({ route }: any) => {
                                                                     ).toFixed(2).toString()
                                                                     : "0.00"
                                                             }
-
                                                         />
                                                     </View>
 
                                                     <View style={styles.column}>
                                                         <Text style={[styles.label, styles.alignLabel]}>Total Vat</Text>
                                                         <TextInput
-                                                            style={[styles.input, { minWidth: windowWidth * 0.43 }]}
+                                                            style={[styles.input, webNoOutline]}
                                                             editable={false}
                                                             value={finalCalculation?.finalVatOnProduct?.toFixed(2).toString() || "0.00"}
                                                         />
                                                     </View>
                                                 </View>
 
-
-                                                <View style={[styles.row]}>
-                                                    <View style={[styles.column]}>
-                                                        <Text style={[styles.label, styles.alignLabel]}>Pfand <Text style={{ fontSize: 12 }}>{invoiceSummary.showVatColumns && invoiceSummary.pfandTaxRatePercentage > 0 ? `(incl. ${Math.round(invoiceSummary.pfandTaxRatePercentage)}% VAT)` : ""}</Text></Text>
+                                                <View style={[styles.row, finalCalculation?.kastenpfand > 0 ? undefined : { marginBottom: 0 }]}>
+                                                    <View style={styles.column}>
+                                                        <Text style={[styles.label, styles.alignLabel]}>Pfand <Text style={{ fontSize: 11, color: "#64748B" }}>{invoiceSummary.showVatColumns && invoiceSummary.pfandTaxRatePercentage > 0 ? `(incl. ${Math.round(invoiceSummary.pfandTaxRatePercentage)}% VAT)` : ""}</Text></Text>
                                                         <TextInput
-                                                            style={[styles.input, { minWidth: windowWidth * 0.43 }]}
+                                                            style={[styles.input, webNoOutline]}
                                                             editable={false}
                                                             value={finalCalculation?.pFand?.toFixed(2).toString() || "0.00"}
                                                         />
                                                     </View>
-                                                    <View style={[styles.column]}>
-                                                        <Text style={[styles.label, styles.alignLabel]}>{t("adminMenu.orderSection.createOrderForm.GrandTotal")}</Text>
+                                                    <View style={styles.column}>
+                                                        <Text style={[styles.label, styles.alignLabel, { color: "#223794" }]}>{t("adminMenu.orderSection.createOrderForm.GrandTotal")}</Text>
                                                         <TextInput
-                                                            style={[styles.input, { minWidth: windowWidth * 0.43 }]}
+                                                            style={[styles.input, webNoOutline, { backgroundColor: "#EEF2FF", borderColor: "#C7D2FE", color: "#223794", fontWeight: "800" }]}
                                                             editable={false}
                                                             value={
                                                                 finalCalculation?.totalInvoice
@@ -2752,24 +2787,20 @@ const OrderCreate = ({ route }: any) => {
                                                                     : "0.00"
                                                             }
                                                         />
-
                                                     </View>
                                                 </View>
 
                                                 {finalCalculation?.kastenpfand > 0 ? (
-                                                    <View style={[styles.row]}>
-                                                        <View style={[styles.column]}>
-                                                            <Text style={[styles.label, styles.alignLabel]}>Kastenpfand <Text style={{ fontSize: 12 }}>{invoiceSummary.showVatColumns && invoiceSummary.kastenpfandTaxRatePercentage > 0 ? `(incl. ${Math.round(invoiceSummary.kastenpfandTaxRatePercentage)}% VAT)` : ""}</Text></Text>
+                                                    <View style={[styles.row, { marginBottom: 0 }]}>
+                                                        <View style={styles.column}>
+                                                            <Text style={[styles.label, styles.alignLabel]}>Kastenpfand <Text style={{ fontSize: 11, color: "#64748B" }}>{invoiceSummary.showVatColumns && invoiceSummary.kastenpfandTaxRatePercentage > 0 ? `(incl. ${Math.round(invoiceSummary.kastenpfandTaxRatePercentage)}% VAT)` : ""}</Text></Text>
                                                             <TextInput
-                                                                style={[styles.input, { minWidth: windowWidth * 0.43 }]}
+                                                                style={[styles.input, webNoOutline]}
                                                                 editable={false}
                                                                 value={finalCalculation?.kastenpfand?.toFixed(2).toString() || "0.00"}
                                                             />
                                                         </View>
-                                                        <View style={[styles.column, { opacity: 0 }]}>
-                                                            <Text style={[styles.label, styles.alignLabel]} />
-                                                            <View style={{ minWidth: windowWidth * 0.43 }} />
-                                                        </View>
+                                                        <View style={[styles.column, { opacity: 0 }]} />
                                                     </View>
                                                 ) : null}
                                             </View>
@@ -2788,124 +2819,131 @@ const OrderCreate = ({ route }: any) => {
                                             </View>}
 
 
-                                            <Text style={styles.label}>{t("adminMenu.orderSection.createOrderForm.Remark")}</Text>
-                                            <TextInput
-                                                style={styles.textArea}
-                                                placeholder={`${t("adminMenu.orderSection.createOrderForm.EnterRemark")}`}
-                                                multiline={true}
-                                                numberOfLines={5}
-                                                editable={!(order?.userDetails?.userRoleDet?.[0]?.isAdmin == 4 ||
-                                                    session?.userDetails?.userRole === 5)}
-                                                onChangeText={(text) => {
-                                                    const filteredText = removeEmojis(text);
-                                                    setFieldValue("remark", filteredText)
-                                                }}
-                                                value={values.remark}
-                                                placeholderTextColor={"#858383"}
-                                            />
+                                            <View style={styles.formCard}>
+                                                <View style={styles.sectionHeaderRow}>
+                                                    <View style={styles.sectionIconBadge}>
+                                                        <Svg width={17} height={17} viewBox="0 0 24 24" fill="none">
+                                                            <Path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zM14 2v6h6M16 13H8M16 17H8M10 9H8" stroke="#223794" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+                                                        </Svg>
+                                                    </View>
+                                                    <Text style={styles.sectionHeaderTitle}>Notes, Status & Promotions</Text>
+                                                </View>
 
-                                            <Text style={styles.label}>{t("adminMenu.orderSection.createOrderForm.CustomerComment")}</Text>
-                                            <TextInput
-                                                style={styles.textArea}
-                                                placeholder={`${t("adminMenu.orderSection.createOrderForm.EnterRemark")}`}
-                                                multiline={true}
-                                                numberOfLines={5}
-                                                editable={!(order?.userDetails?.userRoleDet?.[0]?.isAdmin == 4 ||
-                                                    session?.userDetails?.userRole === 5)}
-                                                onChangeText={(text) => {
-                                                    const filteredText = removeEmojis(text);
-                                                    setFieldValue("customerComments", filteredText)
-                                                }}
-                                                value={values.customerComments}
-                                                placeholderTextColor={"#858383"}
+                                                <Text style={styles.label}>{t("adminMenu.orderSection.createOrderForm.Remark")}</Text>
+                                                <TextInput
+                                                    style={[styles.textArea, webNoOutline]}
+                                                    placeholder={`${t("adminMenu.orderSection.createOrderForm.EnterRemark")}`}
+                                                    multiline={true}
+                                                    numberOfLines={5}
+                                                    editable={!(order?.userDetails?.userRoleDet?.[0]?.isAdmin == 4 ||
+                                                        session?.userDetails?.userRole === 5)}
+                                                    onChangeText={(text) => {
+                                                        const filteredText = removeEmojis(text);
+                                                        setFieldValue("remark", filteredText)
+                                                    }}
+                                                    value={values.remark}
+                                                    placeholderTextColor="#94A3B8"
+                                                />
 
-                                            />
+                                                <Text style={[styles.label, { marginTop: 12 }]}>{t("adminMenu.orderSection.createOrderForm.CustomerComment")}</Text>
+                                                <TextInput
+                                                    style={[styles.textArea, webNoOutline]}
+                                                    placeholder={`${t("adminMenu.orderSection.createOrderForm.EnterRemark")}`}
+                                                    multiline={true}
+                                                    numberOfLines={5}
+                                                    editable={!(order?.userDetails?.userRoleDet?.[0]?.isAdmin == 4 ||
+                                                        session?.userDetails?.userRole === 5)}
+                                                    onChangeText={(text) => {
+                                                        const filteredText = removeEmojis(text);
+                                                        setFieldValue("customerComments", filteredText)
+                                                    }}
+                                                    value={values.customerComments}
+                                                    placeholderTextColor="#94A3B8"
+                                                />
 
+                                                {order ? (
+                                                    <>
+                                                        <Text style={[styles.label, { marginTop: 12 }]}>{t("adminMenu.orderSection.Status")}</Text>
+                                                        <AdminDropdown
+                                                            key={`status-${order?.id ?? 'new'}-${statusList.length}`}
+                                                            style={[styles.additionalInput, { marginBottom: 8 }]}
+                                                            data={statusList}
+                                                            labelField="label"
+                                                            valueField="value"
+                                                            placeholder={t("adminMenu.orderSection.EnterStatus")}
+                                                            value={values?.status}
+                                                            onChange={(status: any) => {
+                                                                setFieldValue("status", status);
+                                                                setOrderStatus(status);
+                                                                setAdditionalUpdates({
+                                                                    ...additionalUpdates,
+                                                                    changedStatus: status.label,
+                                                                });
+                                                            }}
+                                                            autoScroll={false}
+                                                            disable={
+                                                                isLoading ||
+                                                                    session?.userDetails?.userRole === 5 ||
+                                                                    (order?.status > 0 && values?.status?.value == 0)
+                                                                    ? true
+                                                                    : false
+                                                            }
+                                                        />
+                                                    </>
+                                                ) : null}
 
-                                            {order ? (
-                                                <>
-                                                    <Text style={styles.label}>{t("adminMenu.orderSection.Status")}</Text>
-                                                    <Dropdown
-                                                        key={`status-${order?.id ?? 'new'}-${statusList.length}`}
-                                                        style={[styles.input, { borderWidth: 0.7, padding: 10, borderRadius: 5, marginBottom: 20 }]}
-                                                        data={statusList}
-                                                        labelField="label"
-                                                        valueField="value"
-                                                        placeholder={t("adminMenu.orderSection.EnterStatus")}
-                                                        value={values?.status}
-                                                        onChange={(status) => {
-                                                            setFieldValue("status", status);
-                                                            setOrderStatus(status);
-                                                            setAdditionalUpdates({
-                                                                ...additionalUpdates,
-                                                                changedStatus: status.label,
-                                                            });
-                                                        }}
-                                                        autoScroll={false}
-                                                        disable={
-                                                            isLoading ||
-                                                                session?.userDetails?.userRole === 5 ||
-                                                                (order?.status > 0 && values?.status?.value == 0)
-                                                                ? true
-                                                                : false
-                                                        }
-                                                        searchPlaceholderTextColor="#858383"
-                                                        placeholderStyle={{ color: "#858383" }}
-                                                        itemTextStyle={{ color: "#858383", fontSize: isTablet ? 19 : 14 }}
-                                                        selectedTextStyle={{ color: "#858383", fontSize: isTablet ? 19 : 14 }}
-                                                        inputSearchStyle={{ color: "#858383", fontSize: isTablet ? 19 : 14 }}
-                                                    /></>
-                                            ) : (
-                                                ""
-                                            )}
-
-                                            {session?.userDetails?.userRole !== 5 &&
-                                                !isAnAssigedOrder &&
-                                                !isPaidOrder &&
-                                                !allProductsAreVapesGas &&
-                                                !isLoading && (<View style={styles.couponContainer}>
-                                                    <CouponApplingForm
-                                                        order={order}
-                                                        productList={myOrderList}
-                                                        userId={userSelected?.value || 0}
-                                                        dictonary={"en"}
-                                                        removeCoupon={true}
-                                                        existingCoupon={couponInfo}
-                                                        onRemoveCoupon={() => setCouponInfo(null)}
-                                                    />
-                                                </View>)}
-
+                                                {session?.userDetails?.userRole !== 5 &&
+                                                    !isAnAssigedOrder &&
+                                                    !isPaidOrder &&
+                                                    !allProductsAreVapesGas &&
+                                                    !isLoading && (<View style={styles.couponContainer}>
+                                                        <CouponApplingForm
+                                                            order={order}
+                                                            productList={myOrderList}
+                                                            userId={userSelected?.value || 0}
+                                                            dictonary={"en"}
+                                                            removeCoupon={true}
+                                                            existingCoupon={couponInfo}
+                                                            onRemoveCoupon={() => setCouponInfo(null)}
+                                                        />
+                                                    </View>)}
+                                            </View>
 
                                             {userSelected?.value ? (
                                                 <View style={styles.addressDetailContainer}>
-                                                    <View style={{
-                                                        display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between"
-                                                    }}>
-                                                        < Text style={styles.addressDetailText} >
-                                                            {t("adminMenu.orderSection.AddressDetails")}
-                                                        </Text>
+                                                    <View style={[styles.sectionHeaderRow, { justifyContent: "space-between" }]}>
+                                                        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                                                            <View style={styles.sectionIconBadge}>
+                                                                <Svg width={17} height={17} viewBox="0 0 24 24" fill="none">
+                                                                    <Path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" stroke="#223794" strokeWidth={2} />
+                                                                    <Path d="M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" stroke="#223794" strokeWidth={2} />
+                                                                </Svg>
+                                                            </View>
+                                                            <Text style={styles.addressDetailText}>
+                                                                {t("adminMenu.orderSection.AddressDetails")}
+                                                            </Text>
+                                                        </View>
                                                         {!isAnAssigedOrder && !isPaidOrder && !order && (
-                                                            <View style={{ justifyContent: "flex-end", flexDirection: "row", top: 0, right: 0 }}>
+                                                            <View style={{ justifyContent: "flex-end", flexDirection: "row" }}>
                                                                 {modifyAddressAlert ?
                                                                     <TouchableOpacity onPress={() => {
                                                                         setModifyAddressAlert(false)
                                                                         setShowConfirmAlert(true);
                                                                         setVisibleDialog(true)
-
                                                                     }}>
                                                                         <EditPencilIcon />
                                                                     </TouchableOpacity>
                                                                     : order?.id &&
                                                                     <TouchableOpacity onPress={() => setModifyAddressAlert(true)}>
-                                                                        <Text style={{ color: "#017022", borderColor: COLOURS.blue, borderWidth: 0.6, borderRadius: 5, paddingHorizontal: 5 }}>{t("common.SameAsPreviousAddress")}</Text>
+                                                                        <Text style={{ color: "#15803D", borderColor: "#BBF7D0", backgroundColor: "#DCFCE7", borderWidth: 1, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, fontSize: 12, fontWeight: "700" }}>{t("common.SameAsPreviousAddress")}</Text>
                                                                     </TouchableOpacity>}
                                                             </View>)}
                                                     </View>
-                                                    <View style={{ marginBottom: 10, marginTop: 2 }}>
+                                                    <View style={{ marginBottom: 4, marginTop: 2 }}>
                                                         {isAddressLoading ? (
                                                             <View style={{ height: 100, justifyContent: 'center', alignItems: 'center' }}>
                                                                 <ActivityIndicator size="small" color={COLOURS.blue} />
-                                                                <Text style={{ color: '#545353', marginTop: 6, fontSize: isTablet ? 16 : 13 }}>{t("loading.PleaseWaitLoading")}...</Text>
+                                                                <Text style={{ color: '#64748B', marginTop: 6, fontSize: isTablet ? 15 : 13 }}>{t("loading.PleaseWaitLoading")}...</Text>
                                                             </View>
                                                         ) : (
                                                             <AdminAddressBoxs
@@ -2923,19 +2961,13 @@ const OrderCreate = ({ route }: any) => {
                                                         )}
                                                     </View>
                                                 </View >
-                                            ) : ("")}
-
-
+                                            ) : null}
 
                                             {(!order || hasPermission("edit-order", session?.user?.alias)) && (
                                                 <View style={[styles.buttonContainer, isKeyboardVisible ? {
                                                     ...Platform.select({
-                                                        ios: {
-                                                            marginBottom: 100
-                                                        },
-                                                        android: {
-                                                            marginBottom: 100
-                                                        }
+                                                        ios: { marginBottom: 100 },
+                                                        android: { marginBottom: 100 },
                                                     })
                                                 } : {}]}>
                                                     <Button
@@ -2943,9 +2975,9 @@ const OrderCreate = ({ route }: any) => {
                                                         onPress={() => {
                                                             navigateToList()
                                                         }}
-                                                        style={{ borderColor: COLOURS.blue, borderRadius: 5 }}
+                                                        style={styles.footerCancelBtn}
                                                     >
-                                                        <Text style={{ color: COLOURS.blue, fontSize: isTablet ? 18 : 14 }}>
+                                                        <Text style={{ color: "#334155", fontSize: isTablet ? 16 : 14, fontWeight: "700" }}>
                                                             {`${t("adminMenu.orderSection.createOrderForm.Cancel")}`}
                                                         </Text>
                                                     </Button>
@@ -2972,54 +3004,39 @@ const OrderCreate = ({ route }: any) => {
                                                                 }) : handleSubmit(values, myOrderList, undefined, setFieldValue);
                                                             }
                                                         }}
-                                                        style={{
-                                                            backgroundColor: COLOURS.blue,
-                                                            borderRadius: 5,
-                                                        }}
+                                                        style={styles.footerSubmitBtn}
                                                         textColor="#fff"
                                                     >
-                                                        <Text style={{ fontSize: isTablet ? 18 : 14, color: "#fff" }}>{order && order?.id ? t("adminMenu.orderSection.createOrderForm.UpdateOrder") : t("adminMenu.orderSection.createOrderForm.CreateOrder")}</Text>
+                                                        <Text style={{ fontSize: isTablet ? 16 : 14, color: "#fff", fontWeight: "700" }}>{order && order?.id ? t("adminMenu.orderSection.createOrderForm.UpdateOrder") : t("adminMenu.orderSection.createOrderForm.CreateOrder")}</Text>
                                                     </Button>
 
                                                 </View>)}
 
-                                            <View style={{ marginBottom: 250 }} />
-
                                             {showModal ? (
-                                                <View>
-                                                    <Dialog.Container visible={visibleEditConfirmation}>
-                                                        <Dialog.Title>{t("adminMenu.orderSection.createOrderForm.Confirmation")}??</Dialog.Title>
-                                                        <Dialog.Description>
-                                                            {`${t("adminMenu.orderSection.createOrderForm.OrderIs")} ${orderStatus?.label?.toLowerCase()}, ${t("adminMenu.orderSection.createOrderForm.EditOrderModalMsg")}`}
-                                                        </Dialog.Description>
-                                                        <Dialog.Button
-                                                            label={t("adminMenu.orderSection.createOrderForm.Proceed")}
-                                                            onPress={() => {
-                                                                let dataValues = {
-                                                                    ...values,
-                                                                    status: { label: "Awaiting approval", value: 0 },
-                                                                };
-                                                                handleSubmit(dataValues, myOrderList, undefined, setFieldValue);
-                                                                setShowModal(false);
-                                                                setVisibleEditConfirmation(false)
-                                                            }
-                                                            }
-                                                        />
-                                                        <Dialog.Button
-                                                            label={t("adminMenu.orderSection.createOrderForm.Abort")}
-                                                            onPress={() => {
-                                                                setShowModal(false)
-                                                                setVisibleEditConfirmation(false)
-                                                            }
-                                                            }
-                                                        />
-                                                    </Dialog.Container>
-                                                </View>
+                                                <ConfirmDialogPopup
+                                                    visible={visibleEditConfirmation}
+                                                    title={t("adminMenu.orderSection.createOrderForm.Confirmation")}
+                                                    message={`${t("adminMenu.orderSection.createOrderForm.OrderIs")} ${orderStatus?.label?.toLowerCase()}, ${t("adminMenu.orderSection.createOrderForm.EditOrderModalMsg")}`}
+                                                    iconType="warning"
+                                                    confirmText={t("adminMenu.orderSection.createOrderForm.Proceed")}
+                                                    cancelText={t("adminMenu.orderSection.createOrderForm.Abort")}
+                                                    onConfirm={() => {
+                                                        let dataValues = {
+                                                            ...values,
+                                                            status: { label: "Awaiting approval", value: 0 },
+                                                        };
+                                                        handleSubmit(dataValues, myOrderList, undefined, setFieldValue);
+                                                        setShowModal(false);
+                                                        setVisibleEditConfirmation(false);
+                                                    }}
+                                                    onCancel={() => {
+                                                        setShowModal(false);
+                                                        setVisibleEditConfirmation(false);
+                                                    }}
+                                                />
                                             ) : null}
 
-
                                         </View >
-
 
                                     </>
                                 )
@@ -3027,23 +3044,20 @@ const OrderCreate = ({ route }: any) => {
                             }
 
                         </Formik>
-                    </PaperProvider>
+                    </View>
                 </ScrollView>
-
 
             </KeyboardAvoidingView >
             {
                 sendInvoiceInMail && <Modal
                     visible={sendInvoiceInMail}
                     transparent={true}
-                    animationType="slide"
+                    animationType="fade"
                 >
-                    <View style={[styles.overlay]}>
+                    <View style={styles.overlay}>
                         <View style={[styles.modalContent, isKeyboardVisible ? {
                             ...Platform.select({
-                                ios: {
-                                    marginBottom: 200
-                                }
+                                ios: { marginBottom: 200 }
                             })
                         } : {}]}>
                             <Text style={styles.title}>{t("adminMenu.orderSection.createOrderForm.SendingInvoiceThroughMail")}</Text>
@@ -3051,7 +3065,7 @@ const OrderCreate = ({ route }: any) => {
                             <View style={styles.fieldContainer}>
                                 <Text style={styles.label}>Email To</Text>
                                 <TextInput
-                                    style={styles.input}
+                                    style={[styles.input, webNoOutline]}
                                     value={emailTo}
                                     onChangeText={(text) => {
                                         setEmailTo(text)
@@ -3064,23 +3078,23 @@ const OrderCreate = ({ route }: any) => {
                                     autoCapitalize="none"
                                     keyboardType="email-address"
                                     placeholder="write email here"
-                                    placeholderTextColor={"#444444"}
+                                    placeholderTextColor="#94A3B8"
                                 />
                                 {emailToError !== "" && (
-                                    <Text style={{ color: "red", marginTop: 4 }}>{emailToError}</Text>
+                                    <Text style={{ color: "#DC2626", marginTop: 4, fontSize: 12, fontWeight: "600" }}>{emailToError}</Text>
                                 )}
                             </View>
 
                             <View style={styles.fieldContainer}>
                                 <Text style={styles.label}>Cc To (optional)</Text>
                                 <TextInput
-                                    style={styles.input}
+                                    style={[styles.input, webNoOutline]}
                                     value={carbonCopyTo}
                                     onChangeText={(text) => setCarbonCopyTo(text)}
                                     autoCapitalize="none"
                                     keyboardType="email-address"
                                     placeholder="write email here"
-                                    placeholderTextColor={"#444444"}
+                                    placeholderTextColor="#94A3B8"
                                 />
                             </View>
 
@@ -3089,39 +3103,37 @@ const OrderCreate = ({ route }: any) => {
                                     <Text style={styles.loadingText}>
                                         Please wait while we process and send your invoice via email.
                                     </Text>
-                                    <ActivityIndicator size="large" color="#3B82F6" style={{ marginTop: 16 }} />
+                                    <ActivityIndicator size="large" color={COLOURS.blue} style={{ marginTop: 16 }} />
                                 </View>
                             ) : (
                                 <View style={styles.buttonRow}>
                                     <TouchableOpacity
                                         style={styles.cancelButton}
+                                        activeOpacity={0.75}
                                         onPress={() => {
                                             setSendInvoiceInMail(false)
                                             setEmailToError("")
-                                        }
-                                        }
+                                        }}
                                     >
-                                        <Text style={styles.buttonText}>{t("adminMenu.orderSection.createOrderForm.Cancel")}</Text>
+                                        <Text style={[styles.buttonText, { color: "#334155" }]}>{t("adminMenu.orderSection.createOrderForm.Cancel")}</Text>
                                     </TouchableOpacity>
 
                                     <TouchableOpacity
-                                        style={[styles.confirmButton, !emailTo || emailToError ? { backgroundColor: "#ccc" } : {},
-                                        ]}
+                                        style={[styles.confirmButton, !emailTo || emailToError ? { backgroundColor: "#CBD5E1" } : {}]}
+                                        activeOpacity={0.8}
                                         onPress={() => {
                                             if (!emailTo || emailToError) {
                                                 return;
                                             }
                                             setEmailToError("")
                                             setSendInvoiceInMail(false)
-                                            // iOS can fail to present mail composer if called while modal is dismissing.
                                             setTimeout(() => {
                                                 sendInvoiceThroughMail()
                                             }, 300)
-                                        }
-                                        }
+                                        }}
                                         disabled={!emailTo || emailToError !== ""}
                                     >
-                                        <Text style={[styles.buttonText, { color: "#fff" }]}>{t("adminMenu.orderSection.createOrderForm.Confirm")}</Text>
+                                        <Text style={styles.buttonText}>{t("adminMenu.orderSection.createOrderForm.Confirm")}</Text>
                                     </TouchableOpacity>
                                 </View>
                             )}

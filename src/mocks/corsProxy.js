@@ -3,7 +3,42 @@ const https = require('https');
 const fs = require('fs');
 const path = require('path');
 
-const TARGET_HOST = 'phpstack-1529799-5896323.cloudwaysapps.com';
+function resolveTargetFromEnv() {
+  const fallback = {
+    protocol: 'https:',
+    hostname: 'phpstack-1529799-5896323.cloudwaysapps.com',
+    port: 443,
+  };
+  try {
+    const envPath = path.resolve(__dirname, '../../.env');
+    if (!fs.existsSync(envPath)) return fallback;
+    const raw = fs.readFileSync(envPath, 'utf8');
+    let apiBaseUrl = null;
+    let baseUrl = null;
+    for (const line of raw.split(/\r?\n/)) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) continue;
+      const eqIdx = trimmed.indexOf('=');
+      if (eqIdx === -1) continue;
+      const key = trimmed.slice(0, eqIdx).trim();
+      const val = trimmed.slice(eqIdx + 1).trim().replace(/^["']|["']$/g, '');
+      if (key === 'API_BaseURLs' && val) apiBaseUrl = val;
+      if (key === 'baseURL' && val) baseUrl = val;
+    }
+    const candidate = apiBaseUrl || baseUrl;
+    if (!candidate) return fallback;
+    const parsed = new URL(candidate);
+    return {
+      protocol: parsed.protocol || 'https:',
+      hostname: parsed.hostname || fallback.hostname,
+      port: parsed.port ? Number(parsed.port) : parsed.protocol === 'http:' ? 80 : 443,
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+const TARGET = resolveTargetFromEnv();
 const ERROR_LOG_PATH = path.join(__dirname, 'last_error.txt');
 
 // Clear the log file at startup
@@ -37,23 +72,41 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  const targetConfig = resolveTargetFromEnv();
+  const isHttps = targetConfig.protocol === 'https:';
+  const transport = isHttps ? https : http;
+
   const options = {
-    hostname: TARGET_HOST,
-    port: 443,
+    hostname: targetConfig.hostname,
+    port: targetConfig.port,
     path: req.url,
     method: req.method,
+    ...(isHttps ? { rejectUnauthorized: false, servername: targetConfig.hostname } : {}),
     headers: {
       ...req.headers,
-      host: TARGET_HOST, // Override host header to match target
-    }
+      host: targetConfig.hostname, // Override host header to match target
+    },
   };
 
   // Remove browser-specific headers that might cause the target to reject the request
   delete options.headers.origin;
   delete options.headers.referer;
 
-  const proxyReq = https.request(options, (proxyRes) => {
-    res.writeHead(proxyRes.statusCode, proxyRes.headers);
+  const proxyReq = transport.request(options, (proxyRes) => {
+    const responseHeaders = { ...proxyRes.headers };
+    delete responseHeaders['cross-origin-resource-policy'];
+    delete responseHeaders['cross-origin-opener-policy'];
+    delete responseHeaders['x-frame-options'];
+    delete responseHeaders['access-control-allow-origin'];
+    delete responseHeaders['access-control-allow-methods'];
+    delete responseHeaders['access-control-allow-headers'];
+    delete responseHeaders['access-control-allow-credentials'];
+
+    responseHeaders['access-control-allow-origin'] = '*';
+    responseHeaders['access-control-allow-methods'] = 'GET, POST, PUT, PATCH, DELETE, OPTIONS';
+    responseHeaders['access-control-allow-headers'] = '*';
+
+    res.writeHead(proxyRes.statusCode, responseHeaders);
     proxyRes.pipe(res);
   });
 
@@ -68,5 +121,5 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(8085, () => {
-  console.log('CORS Proxy running on http://localhost:8085');
+  console.log(`CORS Proxy running on http://localhost:8085 -> ${TARGET.protocol}//${TARGET.hostname}`);
 });

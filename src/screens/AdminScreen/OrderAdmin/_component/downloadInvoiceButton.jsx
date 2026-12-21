@@ -154,25 +154,30 @@ const DownloadInvoiceButton = ({
 const styles = StyleSheet.create({
   button: {
     backgroundColor: "#1f3790",
-    paddingVertical: 10,
+    paddingVertical: 8,
     paddingHorizontal: 14,
+    height: 38,
     borderRadius: 8,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 8,
+    gap: 6,
+    marginRight: 10,
   },
   disabled: {
     opacity: 0.5,
   },
   text: {
     color: "#fff",
-    fontSize: 14,
-    fontWeight: "500",
+    fontSize: 13,
+    fontWeight: "600",
+    fontFamily: "SF Pro Text",
   },
   loadingText: {
     color: "#fff",
-    marginLeft: 8,
+    marginLeft: 6,
+    fontSize: 13,
+    fontFamily: "SF Pro Text",
   },
 });
 

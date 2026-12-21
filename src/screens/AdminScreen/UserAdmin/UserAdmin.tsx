@@ -5,105 +5,179 @@ import { DrawerNavigationProp } from "@react-navigation/drawer";
 import { createSelector } from "@reduxjs/toolkit";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Dimensions, FlatList, Modal, RefreshControl, Text, TouchableOpacity, View, Platform } from "react-native";
+import {
+  Animated,
+  Dimensions,
+  FlatList,
+  LayoutChangeEvent,
+  Modal,
+  Platform,
+  RefreshControl,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { Dropdown } from "react-native-element-dropdown";
 import { ScrollView } from "react-native-gesture-handler";
 import LinearGradient from "react-native-linear-gradient";
 import { ActivityIndicator, Button } from "react-native-paper";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Svg, { Circle, Path, Rect } from "react-native-svg";
 import { useToast } from "react-native-toast-notifications";
 import { useDispatch, useSelector } from "react-redux";
 import ActionMenu from "../../../components/ActionMenu/ActionMenu.tsx";
 import AdminCommonSearch from "../../../components/AdminCommonSearch/AdminCommonSearch.tsx";
+import {
+  AdminEmptyState,
+  AnimatedAdminCard,
+  AnimatedFab,
+  AnimatedFilterChip,
+} from "../../../components/AdminCommonSearch/AdminUiPrimitives.tsx";
+import AdminLoading from "../../../components/AdminLoading/AdminLoading";
 import ConfirmDialogPopup from "../../../components/ConfirmDialogPopup/ConfirmDialogPopup.tsx";
 import CrossIcon from "../../../components/Icons/Cross/CrossIcon.tsx";
-import DownArrowIcon from "../../../components/Icons/DownArrow/DownArrow.tsx";
 import ThreeDotIcon from "../../../components/Icons/ThreeDot/ThreeDot.tsx";
 import SharePopup from "../../../components/SharePopup/SharePopup.tsx";
 import FilterModal from "../../../components/SortModal/SortModal.tsx";
 import ToggleSwitch from "../../../components/ToggleSwitch/ToggleSwitch.tsx";
-import { getBackgroundStatusColor, getStatusColor, UserStatusOption, UserStatusOptionGerman, windowWidth } from "../../../constants/common.constants.ts";
+import { UserStatusOption, UserStatusOptionGerman, windowWidth } from "../../../constants/common.constants.ts";
 import { getRoleList } from "../../../redux/slices/role/roleSlice.tsx";
 import { changeUserStatus, getUsersListing, getUsersListingOrder, resetUserList, salesPersonsCommission, sendApprovalEmail } from "../../../redux/slices/userSlice/userSlice.tsx";
 import { AppDispatch, RootState } from "../../../redux/store.ts";
 import ApiService from "../../../services/ApiService.tsx";
 import { COLOURS } from "../../../Util/Color.ts";
+import { useCollapsibleHeader } from "../../../Util/useCollapsibleHeader";
 import { hasPermission, removeRepetitions, roles } from "../../../Util/Utilities.tsx";
-import AdminLoading from "../../../components/AdminLoading/AdminLoading";
 import styles from "./UserAdmin.ts";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+const MailMiniSvg = () => (
+  <Svg width={13} height={13} viewBox="0 0 24 24" fill="none">
+    <Rect x={2} y={4} width={20} height={16} rx={2} stroke="#64748B" strokeWidth={2} />
+    <Path d="M22 7l-10 6L2 7" stroke="#64748B" strokeWidth={2} strokeLinecap="round" />
+  </Svg>
+);
+
+const PhoneMiniSvg = () => (
+  <Svg width={13} height={13} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"
+      stroke="#64748B"
+      strokeWidth={2}
+      strokeLinecap="round"
+    />
+  </Svg>
+);
+
+const CompanyMiniSvg = () => (
+  <Svg width={13} height={13} viewBox="0 0 24 24" fill="none">
+    <Rect x={3} y={7} width={18} height={14} rx={2} stroke="#64748B" strokeWidth={2} />
+    <Path d="M8 7V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3" stroke="#64748B" strokeWidth={2} />
+  </Svg>
+);
 
 const UserCard = React.memo(({ user, onMorePress, currentLanguage }: any) => {
   //@ts-ignore
   const userRef = useRef<TouchableOpacity>(null);
-  
-  const initials = (
-    (user?.firstName?.[0] || "") + (user?.lastName?.[0] || "")
-  ).toUpperCase() || "?";
+
+  const initials =
+    ((user?.firstName?.[0] || "") + (user?.lastName?.[0] || "")).toUpperCase() ||
+    "?";
 
   let statusBg = "#F1F5F9";
+  let statusBorder = "#E2E8F0";
   let statusTextColor = "#64748B";
+  let statusDotColor = "#94A3B8";
   let statusLabel = "-";
+
   if (user?.status == 2) {
-    statusBg = "#FEF9C3"; // soft yellow
+    statusBg = "#FEF9C3";
+    statusBorder = "#FDE047";
     statusTextColor = "#A16207";
+    statusDotColor = "#CA8A04";
     statusLabel = currentLanguage !== "de" ? "Pending" : "Anhängig";
   } else if (user?.status == 1) {
-    statusBg = "#DCFCE7"; // soft green
+    statusBg = "#DCFCE7";
+    statusBorder = "#86EFAC";
     statusTextColor = "#15803D";
+    statusDotColor = "#16A34A";
     statusLabel = currentLanguage !== "de" ? "Approved" : "Genehmigt";
   } else if (user?.status == 0) {
-    statusBg = "#FEE2E2"; // soft red
+    statusBg = "#FEE2E2";
+    statusBorder = "#FCA5A5";
     statusTextColor = "#B91C1C";
+    statusDotColor = "#EF4444";
     statusLabel = currentLanguage !== "de" ? "Disapproved" : "Nicht genehmigt";
   }
 
   return (
-    <TouchableOpacity onPress={() => onMorePress(user, userRef.current)}>
-      <View style={styles.card}>
-        <View style={styles.header}>
-          <View style={{ flexDirection: "row", alignItems: "center", flex: 1, marginRight: 12 }}>
-            <View style={styles.avatarContainer}>
-              <Text style={styles.avatarText}>{initials}</Text>
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.name} numberOfLines={1}>
-                {user?.firstName ? `${user?.firstName} ${user?.lastName}` : "-"}
-              </Text>
+    <AnimatedAdminCard onPress={() => onMorePress(user, userRef.current)} style={styles.card}>
+      <View style={styles.header}>
+        <View style={{ flexDirection: "row", alignItems: "center", flex: 1, marginRight: 10 }}>
+          <View style={styles.avatarContainer}>
+            <Text style={styles.avatarText}>{initials}</Text>
+          </View>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={styles.name} numberOfLines={1}>
+              {user?.firstName ? `${user?.firstName} ${user?.lastName}` : "-"}
+            </Text>
+            <View style={styles.badgeRow}>
               <View style={styles.roleBadge}>
                 <Text style={styles.roleText}>
                   {user?.userRoleDet ? user?.userRoleDet?.name : "-"}
                 </Text>
               </View>
+              <View
+                style={[
+                  styles.statusBadge,
+                  { backgroundColor: statusBg, borderColor: statusBorder },
+                ]}
+              >
+                <View style={[styles.statusDot, { backgroundColor: statusDotColor }]} />
+                <Text style={[styles.statusText, { color: statusTextColor }]}>
+                  {statusLabel}
+                </Text>
+              </View>
             </View>
           </View>
-          <TouchableOpacity ref={userRef} onPress={() => onMorePress(user, userRef.current)} style={{ width: 40, height: 30, justifyContent: 'center', alignItems: 'flex-end' }}>
-            <ThreeDotIcon />
-          </TouchableOpacity>
         </View>
-        <View style={styles.line} />
-        <View style={styles.lineAlign}>
-          <View style={{ flex: 1, marginRight: 12 }}>
-            <View style={styles.metadataRow}>
-              <Text style={styles.metadataLabel}>E-Mail:</Text>
-              <Text style={styles.metadataText} numberOfLines={1}>{user.email || "-"}</Text>
-            </View>
-            <View style={styles.metadataRow}>
-              <Text style={styles.metadataLabel}>Telefon:</Text>
-              <Text style={styles.metadataText} numberOfLines={1}>{user.phoneNumber || "-"}</Text>
-            </View>
-            <View style={styles.metadataRow}>
-              <Text style={styles.metadataLabel}>Firma:</Text>
-              <Text style={styles.metadataText} numberOfLines={1}>{user.companyName || "-"}</Text>
-            </View>
+        <TouchableOpacity
+          ref={userRef}
+          onPress={() => onMorePress(user, userRef.current)}
+          style={styles.moreBtn}
+        >
+          <ThreeDotIcon />
+        </TouchableOpacity>
+      </View>
+
+      <View style={styles.line} />
+
+      <View style={styles.metaGrid}>
+        <View style={styles.metadataRow}>
+          <View style={styles.metaIconBox}>
+            <MailMiniSvg />
           </View>
-          <View style={[styles.statusBadge, { backgroundColor: statusBg }]}>
-            <Text style={[styles.statusText, { color: statusTextColor }]}>
-              {statusLabel}
-            </Text>
+          <Text style={styles.metadataText} numberOfLines={1}>
+            {user.email || "-"}
+          </Text>
+        </View>
+        <View style={styles.metadataRow}>
+          <View style={styles.metaIconBox}>
+            <PhoneMiniSvg />
           </View>
+          <Text style={styles.metadataText} numberOfLines={1}>
+            {user.phoneNumber || "-"}
+          </Text>
+        </View>
+        <View style={styles.metadataRow}>
+          <View style={styles.metaIconBox}>
+            <CompanyMiniSvg />
+          </View>
+          <Text style={styles.metadataText} numberOfLines={1}>
+            {user.companyName || "-"}
+          </Text>
         </View>
       </View>
-    </TouchableOpacity>
+    </AnimatedAdminCard>
   );
 });
 
@@ -169,14 +243,31 @@ const UserAdmin = () => {
   const { netConnection, session } = useSelector((state: RootState) => state?.auth);
   const [searchText, setSearchText] = useState("");
   const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const [subHeaderHeight, setSubHeaderHeight] = useState(56);
+  const {
+    headerHeight,
+    headerTranslateY,
+    headerOpacity,
+    onHeaderLayout,
+    onScroll,
+    resetHeader,
+  } = useCollapsibleHeader(64);
+
+  const onSubHeaderLayout = useCallback((e: LayoutChangeEvent) => {
+    const measured = Math.round(e.nativeEvent.layout.height);
+    if (measured > 0) {
+      setSubHeaderHeight((prev) => (prev !== measured ? measured : prev));
+    }
+  }, []);
 
 
   useFocusEffect(
     useCallback(() => {
+      resetHeader();
       if (!session?.user?.accessToken) return;
 
       RefreshList()
-    }, [session?.user?.accessToken, isFocused, globalAccess])
+    }, [session?.user?.accessToken, isFocused, globalAccess, resetHeader])
   );
 
   useEffect(() => {
@@ -829,262 +920,357 @@ const UserAdmin = () => {
     return <UserCard user={item} onMorePress={handleMorePress} currentLanguage={currentLanguage} />;
   }, [handleMorePress, currentLanguage]);
 
-  return (
-    <View style={[styles.container]}>
-      <LinearGradient
-        colors={["#F1ECFF", "#FFFFFF"]}
-        style={[styles.headerGradient]}
-      >
-        <View style={styles.searchContainer}>
-          <AdminCommonSearch
-            showArrow={false}
-            showMenu={true}
-            showSearches={true}
-            onSearch={handleChangeText}
-            searchText={searchText}
-            setSearchText={setSearchText}
-            searchPlaceholder={`${t("adminMenu.userSection.SearchUsers")}`}
-          />
-        </View>
-      </LinearGradient>
-      <View style={{ display: "flex", flexDirection: "row", justifyContent: "space-between" }}>
-        <Text style={styles.activeTab}>{t("adminMenu.users")}</Text>
-        {session?.user?.role == 3 &&
-          session?.user?.permissionList?.includes(
-            "manage/global-access"
-          ) && (<View>
-            <ToggleSwitch
-              label={"Show Global Users"}
-              value={globalAccess}
-              onValueChange={() => {
-                setGlobalAccess(!globalAccess)
-                setRefreshing(true);
-                setPage(1);
-                RefreshList()
-                setRefreshing(false);
-              }}
-            />
-          </View>)}
-      </View>
-      {session?.user?.role == 2 && <>
-        <View style={styles.toggleContainer}>
+  const uniqueFilteredUsers = removeRepetitions(filteredList);
+  const hasAnyActiveFilter = Boolean(
+    (statusFilter !== null && statusFilter?.value != null && statusFilter?.value !== "") ||
+      (stdRoleType !== null && stdRoleType?.value != null && stdRoleType?.value !== "") ||
+      (roleFilter !== null && roleFilter?.value != null && roleFilter?.value !== "") ||
+      (salesFilter !== null && salesFilter?.value != null && salesFilter?.value !== ""),
+  );
 
-          <ToggleSwitch
-            label={t("adminMenu.userSection.ShowDeletedUser")}
-            value={showDeletedUser}
-            onValueChange={() => {
-              setShowDeletedUser(!showDeletedUser);
-              RefreshList();
+  return (
+    <View style={styles.container}>
+      <Animated.View
+        style={[
+          styles.stickyHeaderContainer,
+          { transform: [{ translateY: headerTranslateY }] },
+        ]}
+      >
+        <Animated.View
+          onLayout={onHeaderLayout}
+          style={{ opacity: headerOpacity }}
+        >
+          <LinearGradient
+            colors={["#DFE7FF", "#EEF3FF", "#F8FAFC"]}
+            style={styles.headerGradient}
+          >
+            <AdminCommonSearch
+              showArrow={false}
+              showMenu={true}
+              showSearches={true}
+              onSearch={handleChangeText}
+              searchText={searchText}
+              setSearchText={setSearchText}
+              searchPlaceholder={`${t("adminMenu.userSection.SearchUsers")}`}
+            />
+          </LinearGradient>
+        </Animated.View>
+
+        <View style={styles.stickySubBar} onLayout={onSubHeaderLayout}>
+          <View style={styles.stickySubBarInner}>
+            <View style={styles.titleHeaderRow}>
+              <View style={styles.titleLeftRow}>
+                <Text style={styles.activeTab}>{t("adminMenu.users")}</Text>
+                {uniqueFilteredUsers.length > 0 && (
+                  <View style={styles.countBadge}>
+                    <Text style={styles.countBadgeText}>
+                      {uniqueFilteredUsers.length}
+                    </Text>
+                  </View>
+                )}
+              </View>
+              {session?.user?.role == 3 &&
+                session?.user?.permissionList?.includes(
+                  "manage/global-access"
+                ) && (
+                  <ToggleSwitch
+                    label={"Show Global Users"}
+                    value={globalAccess}
+                    onValueChange={() => {
+                      setGlobalAccess(!globalAccess);
+                      setRefreshing(true);
+                      setPage(1);
+                      RefreshList();
+                      setRefreshing(false);
+                    }}
+                  />
+                )}
+            </View>
+
+            {session?.user?.role == 2 && (
+              <>
+                <View style={styles.toggleContainer}>
+                  <ToggleSwitch
+                    label={t("adminMenu.userSection.ShowDeletedUser")}
+                    value={showDeletedUser}
+                    onValueChange={() => {
+                      setShowDeletedUser(!showDeletedUser);
+                      RefreshList();
+                    }}
+                  />
+                  <ToggleSwitch
+                    label={t("adminMenu.userSection.FilterBySalesPerson")}
+                    value={isChecked}
+                    onValueChange={() => {
+                      setIsChecked(!isChecked);
+                      if (isChecked) {
+                        //@ts-ignore
+                        setSalesFilter({ label: "All Sales Person", value: null });
+                        //@ts-ignore
+                        setRoleFilter({ label: "All Roles", value: null });
+                      }
+                    }}
+                  />
+                </View>
+
+                <View style={styles.tabContainer}>
+                  <ScrollView horizontal={true} showsHorizontalScrollIndicator={false}>
+                    <AnimatedFilterChip
+                      label={
+                        statusFilter?.value != null && statusFilter?.value !== ""
+                          ? `${t("adminMenu.userSection.SelectStatus")}: ${statusFilter.label}`
+                          : t("adminMenu.userSection.SelectStatus")
+                      }
+                      active={statusFilter !== null && statusFilter?.value != null && statusFilter?.value !== ""}
+                      onPress={() => handleOpenModal("status")}
+                    />
+                    <AnimatedFilterChip
+                      label={
+                        stdRoleType?.value != null && stdRoleType?.value !== ""
+                          ? `${t("adminMenu.userSection.UserType")}: ${stdRoleType.label}`
+                          : t("adminMenu.userSection.UserType")
+                      }
+                      active={stdRoleType !== null && stdRoleType?.value != null && stdRoleType?.value !== ""}
+                      onPress={() => handleOpenModal("userType")}
+                    />
+                    <AnimatedFilterChip
+                      label={
+                        roleFilter?.value != null && roleFilter?.value !== ""
+                          ? `${t("adminMenu.userSection.Role")}: ${roleFilter.label}`
+                          : t("adminMenu.userSection.Role")
+                      }
+                      active={roleFilter !== null && roleFilter?.value != null && roleFilter?.value !== ""}
+                      onPress={() => handleOpenModal("role")}
+                    />
+                    {isChecked && (
+                      <AnimatedFilterChip
+                        label={
+                          salesFilter?.value != null && salesFilter?.value !== ""
+                            ? salesFilter.label
+                            : t("adminMenu.userSection.SalesPerson")
+                        }
+                        active={salesFilter !== null && salesFilter?.value != null && salesFilter?.value !== ""}
+                        onPress={() => handleOpenModal("salesPerson")}
+                      />
+                    )}
+                    {hasAnyActiveFilter && (
+                      <TouchableOpacity
+                        activeOpacity={0.8}
+                        onPress={onRefresh}
+                        style={styles.resetChip}
+                      >
+                        <Text style={styles.resetChipText}>Reset</Text>
+                      </TouchableOpacity>
+                    )}
+                  </ScrollView>
+                </View>
+              </>
+            )}
+          </View>
+        </View>
+      </Animated.View>
+
+      {session?.user?.role == 2 && (
+        <>
+          <FilterModal
+            isVisible={isSortModalVisible && activeModal === 'status'}
+            onClose={handleCloseModal}
+            data={currentLanguage !== 'de' ? UserStatusOption : UserStatusOptionGerman}
+            value={statusFilter}
+            onChange={(status: any) => {
+              handleFilterChange(status, stdRoleType, roleFilter);
             }}
+            placeholder={t("adminMenu.userSection.SelectStatus")}
+            //@ts-ignore
+            clearValue={() => handleFilterClear("status")}
           />
-          <ToggleSwitch
-            label={t("adminMenu.userSection.FilterBySalesPerson")}
-            value={isChecked}
-            onValueChange={() => {
-              setIsChecked(!isChecked);
-              if (isChecked) {
-                //@ts-ignore
-                setSalesFilter({ label: "All Sales Person", value: null });
-                //@ts-ignore
-                setRoleFilter({ label: "All Roles", value: null });
+          <FilterModal
+            isVisible={isSortModalVisible && activeModal === 'userType'}
+            onClose={handleCloseModal}
+            data={roles}
+            value={stdRoleType}
+            onChange={(roleType: any) => {
+              handleFilterChange(statusFilter, roleType, roleFilter);
+              setStdRole(null);
+              if (roleType?.value == 0) {
+                setIsChecked(true);
+              } else {
+                setIsChecked(false);
               }
             }}
-
+            placeholder={t("adminMenu.userSection.UserType")}
+            //@ts-ignore
+            clearValue={() => handleFilterClear("roleType")}
           />
-        </View>
-        <View style={styles.tabContainer}>
-
-          <ScrollView horizontal={true} showsHorizontalScrollIndicator={false}>
-            <TouchableOpacity style={[styles.tabButton]} onPress={() => handleOpenModal('status')}>
-              <Text style={styles.tabText}>{t("adminMenu.userSection.SelectStatus")}</Text>
-              <DownArrowIcon width={11} height={11} />
-              {/* Red Dot Indicator */}
-              {statusFilter !== null && statusFilter?.value != null && (
-                <View style={styles.redDot} />
-              )}
-            </TouchableOpacity>
-            <TouchableOpacity style={[styles.tabButton]} onPress={() => handleOpenModal('userType')}>
-              <Text style={styles.tabText}>{t("adminMenu.userSection.UserType")}</Text>
-              <DownArrowIcon width={11} height={11} />
-              {/* Red Dot Indicator */}
-              {stdRoleType !== null && stdRoleType?.value != null && (
-                <View style={styles.redDot} />
-              )}
-            </TouchableOpacity>
-            <TouchableOpacity style={[styles.tabButton]} onPress={() => handleOpenModal('role')}>
-              <Text style={styles.tabText}>{t("adminMenu.userSection.Role")}</Text>
-              <DownArrowIcon width={11} height={11} />
-              {/* Red Dot Indicator */}
-              {roleFilter !== null && roleFilter?.value != null && (
-                <View style={styles.redDot} />
-              )}
-            </TouchableOpacity>
-            {isChecked &&
-              <TouchableOpacity style={[styles.tabButton]} onPress={() => handleOpenModal('salesPerson')}>
-                <Text style={styles.tabText}>{t("adminMenu.userSection.SalesPerson")}</Text>
-                <DownArrowIcon width={11} height={11} />
-                {/* Red Dot Indicator */}
-                {salesFilter !== null && salesFilter?.value != null && (
-                  <View style={styles.redDot} />
-                )}
-              </TouchableOpacity>}
-          </ScrollView>
-        </View>
-        <FilterModal
-          isVisible={isSortModalVisible && activeModal === 'status'}
-          onClose={handleCloseModal}
-          data={currentLanguage !== 'de' ? UserStatusOption : UserStatusOptionGerman}
-          value={statusFilter}
-          onChange={(status: any) => {
-            handleFilterChange(status, stdRoleType, roleFilter);
-          }}
-          placeholder={t("adminMenu.userSection.SelectStatus")}
-          //@ts-ignore
-          clearValue={() => handleFilterClear("status")}
-        />
-        <FilterModal
-          isVisible={isSortModalVisible && activeModal === 'userType'}
-          onClose={handleCloseModal}
-          data={roles}
-          value={stdRoleType}
-          onChange={(roleType: any) => {
-            handleFilterChange(statusFilter, roleType, roleFilter);
-            setStdRole(null);
-            if (roleType?.value == 0) {
-              setIsChecked(true);
-            } else {
-              setIsChecked(false);
-            }
-          }}
-          placeholder={t("adminMenu.userSection.UserType")}
-          //@ts-ignore
-          clearValue={() => handleFilterClear("roleType")}
-        />
-        <FilterModal
-          isVisible={isSortModalVisible && activeModal === 'role'}
-          onClose={handleCloseModal}
-          data={roleListOption}
-          value={roleFilter}
-          onChange={(role: any) => {
-            handleFilterChange(statusFilter, stdRoleType, role);
-          }}
-          placeholder={t("adminMenu.userSection.Role")}
-          //@ts-ignore
-          clearValue={() => handleFilterClear("role")}
-        />
-        <FilterModal
-          isVisible={isSortModalVisible && activeModal === 'salesPerson' && isChecked}
-          onClose={handleCloseModal}
-          data={salesPeronOption.sort((a: any, b: any) =>
-            a.label.localeCompare(b.label)
-          )}
-          value={salesFilter}
-          onChange={(createdBy: any) => {
-            setSalesFilter(createdBy);
-          }}
-          placeholder={t("adminMenu.userSection.SalesPerson")}
-          //@ts-ignore
-          clearValue={() => handleFilterClear("salesPerson")}
+          <FilterModal
+            isVisible={isSortModalVisible && activeModal === 'role'}
+            onClose={handleCloseModal}
+            data={roleListOption}
+            value={roleFilter}
+            onChange={(role: any) => {
+              handleFilterChange(statusFilter, stdRoleType, role);
+            }}
+            placeholder={t("adminMenu.userSection.Role")}
+            //@ts-ignore
+            clearValue={() => handleFilterClear("role")}
           />
-      </>}
+          <FilterModal
+            isVisible={isSortModalVisible && activeModal === 'salesPerson' && isChecked}
+            onClose={handleCloseModal}
+            data={salesPeronOption.sort((a: any, b: any) =>
+              a.label.localeCompare(b.label)
+            )}
+            value={salesFilter}
+            onChange={(createdBy: any) => {
+              setSalesFilter(createdBy);
+            }}
+            placeholder={t("adminMenu.userSection.SalesPerson")}
+            //@ts-ignore
+            clearValue={() => handleFilterClear("salesPerson")}
+          />
+        </>
+      )}
+
       {showModal && (
         <Modal
-          animationType="slide"
+          animationType="fade"
           transparent={true}
           visible={true}
           onRequestClose={handleCloseAssignModal}
         >
           <View style={styles.modalOverlay}>
             <View style={styles.modalContainer}>
-              <TouchableOpacity onPress={handleCloseAssignModal} style={styles.closeButton}>
-                <CrossIcon />
-              </TouchableOpacity>
-              <View style={styles.dropdownContainer}>
-                <View style={styles.dropdownWrapper}>
-                  <Text style={styles.label}>{t("common.RoleType")}</Text>
-                  <Dropdown
-                    style={styles.dropdownStyle}
-                    data={roles}
-                    labelField="label"
-                    valueField="value"
-                    placeholder={t("placholders.selectRoleType")}
-                    value={stdRoleModelType}
-                    onChange={(roleType: any) => {
-                      setStdRoleModelType(roleType);
-                      setStdRoleModelId(null);
-                    }}
-                    autoScroll={false}
-                    placeholderStyle={{ color: "#858383" }}
-                    itemTextStyle={{ color: "#858383" }}
-                    selectedTextStyle={{ color: "#858383" }}
-                  />
-                </View>
-
-                <View style={styles.dropdownWrapper}>
-                  <Text style={styles.label}>{t("common.UsersRoles")}</Text>
-                  <Dropdown
-                    style={styles.dropdownStyle}
-                    data={roleListOption.slice(1)}
-                    labelField="label"
-                    valueField="value"
-                    placeholder={t("placholders.selectUserRole")}
-                    value={stdRoleModelId}
-                    autoScroll={false}
-                    onChange={(roleId) => setStdRoleModelId(roleId)}
-                    placeholderStyle={{ color: "#858383" }}
-                    itemTextStyle={{ color: "#858383" }}
-                    selectedTextStyle={{ color: "#858383" }}
-                  />
-                </View>
+              <View style={styles.modalHeaderBar}>
+                <Text style={styles.modalTitle}>{t("common.AssignRole")}</Text>
+                <TouchableOpacity onPress={handleCloseAssignModal} style={styles.closeCircleBtn}>
+                  <CrossIcon />
+                </TouchableOpacity>
               </View>
-              <Button
-                mode="contained"
-                //@ts-ignore
-                onPress={assignRole}
-                style={[styles.button, (!stdRoleModelType || !stdRoleModelId) && styles.buttonDisabled]}
-                loading={loadingSubmit}
-                disabled={!stdRoleModelType || !stdRoleModelId}
+              <View style={styles.modalBody}>
+                <View style={styles.dropdownContainer}>
+                  <View style={styles.dropdownWrapper}>
+                    <Text style={styles.label}>{t("common.RoleType")}</Text>
+                    <Dropdown
+                      style={styles.dropdownStyle}
+                      data={roles}
+                      labelField="label"
+                      valueField="value"
+                      placeholder={t("placholders.selectRoleType")}
+                      value={stdRoleModelType}
+                      onChange={(roleType: any) => {
+                        setStdRoleModelType(roleType);
+                        setStdRoleModelId(null);
+                      }}
+                      autoScroll={false}
+                      placeholderStyle={{ color: "#94A3B8", fontSize: 13.5 }}
+                      itemTextStyle={{ color: "#1E293B", fontSize: 13.5 }}
+                      selectedTextStyle={{ color: "#0F172A", fontSize: 13.5, fontWeight: "600" }}
+                    />
+                  </View>
 
-              >
-                <Text style={styles.buttonText}>{t("common.AssignRole")}</Text>
-              </Button>
+                  <View style={styles.dropdownWrapper}>
+                    <Text style={styles.label}>{t("common.UsersRoles")}</Text>
+                    <Dropdown
+                      style={styles.dropdownStyle}
+                      data={roleListOption.slice(1)}
+                      labelField="label"
+                      valueField="value"
+                      placeholder={t("placholders.selectUserRole")}
+                      value={stdRoleModelId}
+                      autoScroll={false}
+                      onChange={(roleId) => setStdRoleModelId(roleId)}
+                      placeholderStyle={{ color: "#94A3B8", fontSize: 13.5 }}
+                      itemTextStyle={{ color: "#1E293B", fontSize: 13.5 }}
+                      selectedTextStyle={{ color: "#0F172A", fontSize: 13.5, fontWeight: "600" }}
+                    />
+                  </View>
+                </View>
+                <Button
+                  mode="contained"
+                  //@ts-ignore
+                  onPress={assignRole}
+                  style={[styles.button, (!stdRoleModelType || !stdRoleModelId) && styles.buttonDisabled]}
+                  contentStyle={{ height: 48 }}
+                  loading={loadingSubmit}
+                  disabled={!stdRoleModelType || !stdRoleModelId}
+                >
+                  <Text style={styles.buttonText}>{t("common.AssignRole")}</Text>
+                </Button>
+              </View>
             </View>
           </View>
         </Modal>
       )}
 
-      <View style={[styles.container, { height: "85%" }]}>
-
+      <View style={styles.listWrapper}>
         {filteredList.length > 0 ? (
           <FlatList
-            data={removeRepetitions(filteredList)}
+            data={uniqueFilteredUsers}
             renderItem={renderUserCard}
             keyExtractor={(item: any) => String(item.id)}
-            contentContainerStyle={styles.userList}
-            ListFooterComponent={loading ? <View style={styles.loaderContainer}><ActivityIndicator size="large" color="#0000ff" /></View> : null}
+            onScroll={onScroll}
+            scrollEventThrottle={16}
+            contentContainerStyle={[
+              styles.userList,
+              { paddingTop: headerHeight + subHeaderHeight + 8 },
+            ]}
+            ListFooterComponent={
+              loading ? (
+                <View style={styles.loaderContainer}>
+                  <ActivityIndicator size="large" color={COLOURS.blue} />
+                </View>
+              ) : null
+            }
             onEndReached={handleLoadMore}
             onEndReachedThreshold={0.5}
             removeClippedSubviews={true}
             initialNumToRender={10}
             maxToRenderPerBatch={5}
             windowSize={10}
+            showsVerticalScrollIndicator={false}
             refreshControl={
               <RefreshControl
                 refreshing={refreshing}
                 onRefresh={onRefresh}
+                progressViewOffset={headerHeight + subHeaderHeight}
               />
             }
-          />) : filteredList.length == 0 && !loading ?
-          ( // Added ScrollView for refresh feature
-            <ScrollView
-              contentContainerStyle={styles.userList}
-              refreshControl={
-                <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          />
+        ) : filteredList.length == 0 && !loading ? (
+          <ScrollView
+            contentContainerStyle={[
+              styles.userList,
+              { flexGrow: 1, paddingTop: headerHeight + subHeaderHeight },
+            ]}
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={onRefresh}
+                progressViewOffset={headerHeight + subHeaderHeight}
+              />
+            }
+          >
+            <AdminEmptyState
+              title={t("loading.UserNotFound")}
+              subtitle="Adjust your search or filters to see matching accounts."
+              icon={
+                <Svg width={32} height={32} viewBox="0 0 24 24" fill="none">
+                  <Circle cx={12} cy={8} r={4} stroke="#223794" strokeWidth={2} />
+                  <Path
+                    d="M4 20c1-4 4-6 8-6s7 2 8 6"
+                    stroke="#223794"
+                    strokeWidth={2}
+                    strokeLinecap="round"
+                  />
+                </Svg>
               }
-            >
-              <Text style={styles.notFoundText}>{t("loading.UserNotFound")}</Text>
-            </ScrollView>)
-          : <AdminLoading title={t("loading.PleaseWaitLoading")} />}
+            />
+          </ScrollView>
+        ) : (
+          <View style={{ flex: 1, paddingTop: headerHeight + subHeaderHeight }}>
+            <AdminLoading title={t("loading.PleaseWaitLoading")} />
+          </View>
+        )}
 
         <ActionMenu
           isVisible={isActionMenuVisible}
@@ -1092,9 +1278,12 @@ const UserAdmin = () => {
           position={iconPosition}
           options={options}
         />
-        <SharePopup visible={isPopupVisible} onClose={() => setPopupVisible(false)}
+        <SharePopup
+          visible={isPopupVisible}
+          onClose={() => setPopupVisible(false)}
           //@ts-ignore
-          id={selectedUser?.id} />
+          id={selectedUser?.id}
+        />
 
         <ConfirmDialogPopup
           visible={showConfirmAlert}
@@ -1115,36 +1304,65 @@ const UserAdmin = () => {
           iconType="warning"
         />
 
-        {hasPermission("create-user", session?.user?.alias) && <TouchableOpacity style={styles.addButton} onPress={() => navigation.navigate("UserCreate", { randomValue: Math.random(), setSalesFilter, setRoleFilter, setStatusFilter, setStdRoleType, setSearchParam, setSearchText })}>
-          <Text style={styles.addButtonText}>+</Text>
-        </TouchableOpacity>}
-
+        {hasPermission("create-user", session?.user?.alias) && (
+          <AnimatedFab
+            bottomOffset={Math.max(insets.bottom, 14)}
+            onPress={() =>
+              navigation.navigate("UserCreate", {
+                randomValue: Math.random(),
+                setSalesFilter,
+                setRoleFilter,
+                setStatusFilter,
+                setStdRoleType,
+                setSearchParam,
+                setSearchText,
+              })
+            }
+          />
+        )}
 
         {showConfirmAlertPermanentDel?.status && (
           <Modal transparent visible animationType="fade">
             <View style={styles.overlay}>
               <View style={styles.containerModal}>
-                <Text style={styles.message}>{`${isProductExist > 0 ? "You cannot delete this user because they have pending orders." : showConfirmAlertPermanentDel?.type + "?"}`}</Text>
+                <View style={styles.warnIconCircle}>
+                  <Svg width={24} height={24} viewBox="0 0 24 24" fill="none">
+                    <Path
+                      d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"
+                      stroke="#DC2626"
+                      strokeWidth={2}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </Svg>
+                </View>
+                <Text style={styles.message}>
+                  {`${
+                    isProductExist > 0
+                      ? "You cannot delete this user because they have pending orders."
+                      : showConfirmAlertPermanentDel?.type + "?"
+                  }`}
+                </Text>
                 <View style={styles.buttonContainer}>
-                  <Button 
-                    mode="contained" 
-                    buttonColor="#EF4444" 
+                  <Button
+                    mode="contained"
+                    buttonColor="#EF4444"
                     textColor="#fff"
-                    style={{ flex: 1, marginRight: 8, borderRadius: 8 }}
+                    style={{ flex: 1, borderRadius: 12 }}
                     onPress={() => handleYasPermanentDeleteButton()}
                   >
                     Yes
                   </Button>
-                  <Button 
-                    mode="outlined" 
-                    textColor="#64748B"
-                    style={{ flex: 1, marginLeft: 8, borderRadius: 8, borderColor: '#CBD5E1' }}
+                  <Button
+                    mode="outlined"
+                    textColor="#475569"
+                    style={{ flex: 1, borderRadius: 12, borderColor: "#CBD5E1" }}
                     onPress={() => {
                       setIsProductExist(0);
                       setShowConfirmAlertPermanentDel({
                         status: false,
-                        type: null
-                      })
+                        type: null,
+                      });
                     }}
                   >
                     No
@@ -1152,10 +1370,9 @@ const UserAdmin = () => {
                 </View>
               </View>
             </View>
-          </Modal>)}
-
+          </Modal>
+        )}
       </View>
-
     </View>
   );
 };

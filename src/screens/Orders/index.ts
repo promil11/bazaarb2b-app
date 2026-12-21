@@ -1,98 +1,205 @@
 import { StyleSheet } from "react-native";
-import { COLOURS } from "../../Util/Color";
 import { windowWidth } from "../../constants/common.constants";
-const isTablet = windowWidth >= 600
+
+const isTablet = windowWidth >= 600;
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8F9FA',
-    zIndex: 1,
+    backgroundColor: "#F8FAFC",
+    overflow: "hidden",
   },
-  subContainer: {
-    marginHorizontal: 16,
-    flex: 1,
+  stickyHeaderContainer: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 20,
   },
-  headerGradient: {
-    paddingBottom: 20,
-    zIndex: 1,
-    marginTop: 10
+  stickySubBar: {
+    backgroundColor: "#F8FAFC",
+    borderBottomWidth: 1,
+    borderBottomColor: "rgba(226, 232, 240, 0.85)",
+    shadowColor: "#0F172A",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
+    elevation: 3,
   },
-  headerContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 16,
-    height: 40,
+  stickySubBarInner: {
+    width: "100%",
+    maxWidth: 960,
+    alignSelf: "center",
+    paddingHorizontal: 16,
+  },
+  topHeaderBar: {
+    backgroundColor: "#FFFFFF",
+    borderBottomWidth: 1,
+    borderBottomColor: "#E2E8F0",
+    paddingTop: 10,
+    paddingBottom: 10,
   },
   searchContainer: {
-    height: 50,
-    marginBottom: 7,
+    height: 46,
     alignItems: "center",
     justifyContent: "center",
-    top: 10,
     marginHorizontal: 16,
+    maxWidth: 960,
+    width: "100%",
+    alignSelf: "center",
+    paddingHorizontal: 16,
+  },
+  subContainer: {
+    flex: 1,
+    width: "100%",
+    maxWidth: 960,
+    alignSelf: "center",
+    paddingHorizontal: 16,
+  },
+  headerContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: 14,
+    marginBottom: 10,
+  },
+  titleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
   },
   title: {
-    fontSize: isTablet ? 26 : 20,
-    fontWeight: '800',
-    color: '#223794',
-    fontFamily: 'SF Pro Text',
+    fontSize: isTablet ? 24 : 20,
+    fontWeight: "800",
+    color: "#0F172A",
+    fontFamily: "SF Pro Text",
   },
-  filterContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+  countBadge: {
+    backgroundColor: "#EEF2FF",
+    borderWidth: 1,
+    borderColor: "#C7D2FE",
+    paddingHorizontal: 9,
+    paddingVertical: 2,
+    borderRadius: 12,
+  },
+  countBadgeText: {
+    fontSize: 12,
+    fontWeight: "800",
+    color: "#223794",
+    fontFamily: "SF Pro Text",
+  },
+  sortPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    borderRadius: 20,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    shadowColor: "#0F172A",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.03,
+    shadowRadius: 3,
+    elevation: 1,
+  },
+  sortPillText: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#223794",
+    fontFamily: "SF Pro Text",
+  },
+  chipsWrapper: {
+    marginBottom: 10,
+  },
+  chipsScrollContent: {
+    flexDirection: "row",
+    alignItems: "center",
     gap: 8,
-    height: 32,
+    paddingVertical: 2,
+  },
+  statusChip: {
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    borderRadius: 20,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+  },
+  statusChipActive: {
+    backgroundColor: "#223794",
+    borderColor: "#223794",
+  },
+  statusChipText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#475569",
+    fontFamily: "SF Pro Text",
+  },
+  statusChipTextActive: {
+    color: "#FFFFFF",
+    fontWeight: "700",
   },
   flatListContainer: {
     flex: 1,
   },
   orderList: {
-    paddingBottom: 20,
+    paddingTop: 4,
+    paddingBottom: 28,
   },
-  dropdown: {
-    height: 32,
-    backgroundColor: "white",
-    borderColor: '#E2E8F0',
-    borderWidth: 1,
-    borderRadius: 16,
-    paddingHorizontal: 12,
-    minWidth: isTablet ? 140 : 120,
-    maxWidth: isTablet ? 180 : 160,
-  },
-  placeholderStyle: {
-    fontSize: isTablet ? 14 : 12,
-    color: '#64748B',
-    fontFamily: 'SF Pro Text',
-  },
-  selectedTextStyle: {
-    fontSize: isTablet ? 14 : 12,
-    color: '#1E293B',
-    fontWeight: '600',
-    fontFamily: 'SF Pro Text',
+  footerLoader: {
+    paddingVertical: 18,
+    alignItems: "center",
+    justifyContent: "center",
   },
   containerNotFound: {
-    justifyContent: 'center',
-    alignItems: 'center',
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingVertical: 32,
+  },
+  emptyCard: {
+    width: "100%",
+    maxWidth: 380,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    padding: 28,
+    alignItems: "center",
+    shadowColor: "#0F172A",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.04,
+    shadowRadius: 10,
+    elevation: 2,
+  },
+  emptyImageHalo: {
+    width: 140,
+    height: 140,
+    borderRadius: 70,
+    backgroundColor: "#EEF2FF",
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 16,
   },
   image: {
-    width: 150,
-    height: 150,
-    marginBottom: 20,
+    width: 106,
+    height: 106,
   },
   text: {
-    fontSize: 18,
-    color: COLOURS.blue,
-    fontWeight: "500",
-
+    fontSize: 16,
+    color: "#334155",
+    fontWeight: "700",
+    textAlign: "center",
+    fontFamily: "SF Pro Text",
   },
   loadingStyle: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-  }
-
+    paddingVertical: 40,
+  },
 });
-
 
 export default styles;

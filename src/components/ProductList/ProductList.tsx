@@ -1,36 +1,52 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, FlatList, Image, RefreshControl, Text, View, TouchableOpacity } from "react-native";
+import { ActivityIndicator, FlatList, Image, RefreshControl, Text, View, TouchableOpacity, useWindowDimensions } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import Svg, { Circle, Path } from "react-native-svg";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import { useDispatch, useSelector } from "react-redux";
-import { windowWidth } from "../../constants/common.constants.ts";
 import { getProductList } from "../../redux/slices/productSlice/productSlice.tsx";
 import { AppDispatch, RootState } from "../../redux/store.ts";
 import ProductItem from "../ProductItem/ProductItem.tsx";
 import styles from "./index.ts";
 
-const ProductListComponent = ({ count, selectedView = "grid", sortByRecent_AvailabilityValue, refreshing, onRefresh, flatListRef }: any) => {
+const ProductListComponent = ({
+  count,
+  selectedView = "grid",
+  sortByRecent_AvailabilityValue,
+  refreshing,
+  onRefresh,
+  flatListRef,
+  onScroll,
+  scrollEventThrottle = 16,
+  extraTopPadding = 0,
+  listHeaderComponent,
+}: any) => {
   const { t } = useTranslation()
   const dispatch: AppDispatch = useDispatch();
   const navigation = useNavigation<any>();
   const [loadingMore, setLoadingMore] = useState(false);
   const { netConnection, session } = useSelector((state: RootState) => state?.auth);
-  const { productList, loading, seachedQuery, categoryFilter, hasMore, brandsChecked, newProductChecked, productsOnSaleChecked, expiredDiscountedChecked, page, halalChecked } = useSelector((state: RootState) => state.product);
+  const { productList, loading, productLoading, seachedQuery, categoryFilter, hasMore, brandsChecked, newProductChecked, productsOnSaleChecked, expiredDiscountedChecked, page, halalChecked } = useSelector((state: RootState) => state.product);
 
-  const isTablet = windowWidth >= 600
+  const { width } = useWindowDimensions();
+  const isTablet = width >= 600;
+  const numColumns = selectedView === "grid" ? (width >= 960 ? 4 : isTablet ? 3 : 2) : 1;
+  const containerWidth = Math.min(width, 1120) - 24;
+  const cardWidth = selectedView === "grid"
+    ? Math.floor((containerWidth - numColumns * 12) / numColumns)
+    : containerWidth - 8;
 
   // Refs used by the stable viewability callback to avoid stale closures
   const hasMoreRef = useRef(hasMore);
-  const isLoadingRef = useRef(loadingMore || loading || !netConnection);
+  const isLoadingRef = useRef(loadingMore || loading || productLoading || !netConnection);
   const productListLengthRef = useRef(productList.length);
   const fetchProductListRef = useRef<() => void>(() => {});
   const lastFetchedCountRef = useRef(0);
   const countRef = useRef(count);
 
   useEffect(() => { hasMoreRef.current = hasMore; }, [hasMore]);
-  useEffect(() => { isLoadingRef.current = loadingMore || loading || !netConnection; }, [loadingMore, loading, netConnection]);
+  useEffect(() => { isLoadingRef.current = loadingMore || loading || productLoading || !netConnection; }, [loadingMore, loading, productLoading, netConnection]);
   useEffect(() => { productListLengthRef.current = productList.length; }, [productList.length]);
   useEffect(() => { countRef.current = count; }, [count]);
   useEffect(() => {
@@ -128,18 +144,19 @@ const ProductListComponent = ({ count, selectedView = "grid", sortByRecent_Avail
           item={item}
           session={session}
           viewType={selectedView}
+          cardWidth={cardWidth}
         />
       );
     },
-    [selectedView, session]
+    [selectedView, session, cardWidth]
   );
 
   const renderSkeletonGrid = () => (
     <SkeletonPlaceholder>
-      <View style={styles.skeletonCard}>
-        <View style={styles.skeletonImage} />
-        <View style={styles.skeletonText} />
-        <View style={styles.skeletonTextShort} />
+      <View style={[styles.skeletonCard, { width: cardWidth }]}>
+        <View style={[styles.skeletonImage, { width: Math.max(80, cardWidth - 20) }]} />
+        <View style={[styles.skeletonText, { width: Math.max(60, cardWidth - 20) }]} />
+        <View style={[styles.skeletonTextShort, { width: Math.max(40, cardWidth - 50) }]} />
       </View>
     </SkeletonPlaceholder>
   );
@@ -186,7 +203,6 @@ const ProductListComponent = ({ count, selectedView = "grid", sortByRecent_Avail
     },
     [count, selectedView]
   );
-  const numColumns = selectedView === "grid" ? isTablet ? 3 : 2 : 1;
   const formattedData = useMemo(
     () => formatData(productList, numColumns),
     [productList, numColumns]
@@ -195,20 +211,21 @@ const ProductListComponent = ({ count, selectedView = "grid", sortByRecent_Avail
   const shouldShowAllProductsFetched =
     !hasMore &&
     !loading &&
+    !productLoading &&
     !loadingMore &&
     !count &&
     productList?.length > 0;
   return (
-    <View style={{ flex: 1, marginHorizontal: 16 }}>
+    <View style={{ flex: 1, marginHorizontal: 12 }}>
       <FlatList
         ref={flatListRef}
-        key={selectedView}
+        key={`${selectedView}-${numColumns}`}
         data={formattedData}
         numColumns={numColumns}
         renderItem={renderItem}
         keyExtractor={keyExtractor}
         ListEmptyComponent={
-          loading || !netConnection || loadingMore ? (
+          productLoading || loading || !netConnection || loadingMore ? (
             selectedView === "grid" ? (
               <View
                 style={{
@@ -217,13 +234,13 @@ const ProductListComponent = ({ count, selectedView = "grid", sortByRecent_Avail
                   alignItems: "center",
                 }}
               >
-                {Array(6)
+                {Array(4)
                   .fill(null)
                   .map((_, index) => (
                     <View key={index} style={{ flexDirection: "row" }}>
-                      {renderSkeletonGrid()}
-                      {renderSkeletonGrid()}
-                      {isTablet ? renderSkeletonGrid() : <></>}
+                      {Array.from({ length: numColumns }).map((__, colIdx) => (
+                        <React.Fragment key={colIdx}>{renderSkeletonGrid()}</React.Fragment>
+                      ))}
                     </View>
                   ))}
               </View>
@@ -273,9 +290,13 @@ const ProductListComponent = ({ count, selectedView = "grid", sortByRecent_Avail
             </View>
           ) : null
         } //@ts-ignore
-        contentContainerStyle={
-          session?.user?.accessToken ? styles.flatListStyleToken : null
-        }
+        ListHeaderComponent={listHeaderComponent || null}
+        contentContainerStyle={[
+          session?.user?.accessToken ? styles.flatListStyleToken : null,
+          extraTopPadding > 0 ? { paddingTop: extraTopPadding } : null,
+        ]}
+        onScroll={onScroll}
+        scrollEventThrottle={scrollEventThrottle}
         ListFooterComponent={
           loadingMore && !count ? (
             <View
@@ -310,7 +331,8 @@ const ProductListComponent = ({ count, selectedView = "grid", sortByRecent_Avail
         refreshControl={
           <RefreshControl
             refreshing={refreshing}  // Use parent's refreshing state
-              onRefresh={onRefresh}     // Trigger parent's refresh logic
+            onRefresh={onRefresh}     // Trigger parent's refresh logic
+            progressViewOffset={extraTopPadding}
           />
         }
       />

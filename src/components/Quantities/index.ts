@@ -2,45 +2,47 @@ import { StyleSheet } from "react-native";
 import { COLOURS } from "../../Util/Color";
 const styles = StyleSheet.create({
   container: {
-    height: 38,
+    height: 36,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    paddingHorizontal: 8,
+    borderColor: '#CBD5E1',
+    paddingHorizontal: 5,
     flexDirection: 'row',
-    alignItems: 'center', 
+    alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFFFFF',
   },
 
   upperButton: {
-    height: 28,
-    width: 28,
-    justifyContent: 'center', 
+    height: 26,
+    width: 26,
+    borderRadius: 8,
+    backgroundColor: '#EEF2FF',
+    justifyContent: 'center',
     alignItems: 'center',
   },
 
   pressedStyleItem: {
-    backgroundColor: COLOURS.touchEffect,
-    borderRadius: 100,
+    backgroundColor: '#DBEAFE',
+    borderRadius: 8,
   },
 
   button: {
     justifyContent: 'center',
     alignItems: 'center',
   },
-input: {
-  textAlign: 'center',
-  fontSize: 15,
-  fontWeight: '700',
-  width: "50%",
-  color: '#1E293B',
-  height: '100%',              
-  paddingVertical: 0,          
-  includeFontPadding: false,   
-  textAlignVertical: 'center', 
-  lineHeight: 18,
-  fontFamily: 'SF Pro Text',
-},
+  input: {
+    textAlign: 'center',
+    fontSize: 14,
+    fontWeight: '700',
+    width: "48%",
+    color: '#0F172A',
+    height: '100%',
+    paddingVertical: 0,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
+    lineHeight: 18,
+    fontFamily: 'SF Pro Text',
+  },
 });
 export default styles

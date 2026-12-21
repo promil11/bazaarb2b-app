@@ -1,10 +1,11 @@
 import { useIsFocused } from "@react-navigation/core";
-import { useRoute } from '@react-navigation/native';
+import { NavigationProp, ParamListBase, useNavigation, useRoute } from '@react-navigation/native';
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, FlatList, View } from "react-native";
+import { ActivityIndicator, FlatList, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { Text } from "react-native-paper";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
+import Svg, { Path } from "react-native-svg";
 import { useDispatch, useSelector } from "react-redux";
 import { windowWidth } from "../../constants/common.constants.ts";
 import { getHighlightProduct, isFromWishList } from "../../redux/slices/productSlice/productSlice.tsx";
@@ -14,10 +15,17 @@ import styles from "./index.ts";
 
 const HomeProductListComponent = React.memo(({ navigation, selectedView = "grid" }: any) => {
   const dispatch: AppDispatch = useDispatch();
+  const nav: NavigationProp<ParamListBase> = useNavigation();
   const [loadingMore, setLoadingMore] = useState(false);
   const { session, netConnection } = useSelector((state: RootState) => state?.auth);
   const { loading, productForHeilight, isFromWishListState } = useSelector((state: RootState) => state.product);
-  const isTablet = windowWidth >= 600
+  const { width } = useWindowDimensions();
+  const isTablet = width >= 600;
+  const numColumns = selectedView === "grid" ? (width >= 960 ? 4 : isTablet ? 3 : 2) : 1;
+  const containerWidth = Math.min(width, 1120) - 20;
+  const cardWidth = selectedView === "grid"
+    ? Math.floor((containerWidth - numColumns * 12) / numColumns)
+    : containerWidth - 8;
   const { t } = useTranslation();
   const isFocused = useIsFocused();
   const [refetchProductHighLight, setRefetchProductHighLight] = useState(productForHeilight)
@@ -79,6 +87,7 @@ const HomeProductListComponent = React.memo(({ navigation, selectedView = "grid"
           navigation={navigation}
           viewType={selectedView}
           removeWishlist={true}
+          cardWidth={cardWidth}
         />
       );
     }
@@ -135,8 +144,6 @@ const HomeProductListComponent = React.memo(({ navigation, selectedView = "grid"
     [count, selectedView]
   );
 
-  const numColumns = selectedView === "grid" ? isTablet ? 3 : 2 : 1;
-
   const formattedData = useMemo(
     () => formatData(refetchProductHighLight, numColumns),
     [refetchProductHighLight, numColumns]
@@ -145,14 +152,35 @@ const HomeProductListComponent = React.memo(({ navigation, selectedView = "grid"
   return (
     <View style={styles.container}>
 
-      {formattedData?.length != 0 && <View style={styles.topCategoriesTitle}>
-        <Text style={styles.textStyle}>
-          {t("common.HightlightsProducts")}
-        </Text>
-      </View>}
-      <View style={{ marginTop: windowWidth >= 600 ? 20 : 0 }}>
+      {formattedData?.length != 0 && (
+        <View style={styles.topCategoriesTitle}>
+          <Text style={styles.textStyle}>
+            {t("common.HightlightsProducts")}
+          </Text>
+          <TouchableOpacity
+            activeOpacity={0.75}
+            style={styles.seeAllBtn}
+            onPress={() => nav.navigate("ShoppingWithFilterDrawer")}
+          >
+            <Text style={styles.seeAllText}>{t("common.ViewAll")}</Text>
+            <Svg
+              width={12}
+              height={12}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#223794"
+              strokeWidth="2.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <Path d="M5 12h14M12 5l7 7-7 7" />
+            </Svg>
+          </TouchableOpacity>
+        </View>
+      )}
+      <View style={{ marginTop: isTablet ? 12 : 0 }}>
         <FlatList
-          key={selectedView + isFromWishListState}
+          key={`${selectedView}-${numColumns}-${isFromWishListState}`}
           data={formattedData}
           numColumns={numColumns}
           renderItem={renderItem}

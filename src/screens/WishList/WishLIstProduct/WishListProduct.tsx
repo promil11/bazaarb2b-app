@@ -269,7 +269,7 @@ const WishListProduct = ({ item, session, currentRouteName }: any) => {
         key={item.id}
         style={[
           styles.card,
-          isTablet ? { width: windowWidth / 3 - 24, minHeight: 485 } : { width: windowWidth / 2 - 24, minHeight: 420 },
+          isTablet ? { width: windowWidth / 3 - 24, minHeight: 485 } : { width: windowWidth / 2 - 24, minHeight: Platform.OS === 'android' ? 380 : 420 },
         ]}
       >
         {item?.ExpiryRule && (

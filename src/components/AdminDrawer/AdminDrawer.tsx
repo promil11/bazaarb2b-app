@@ -1,27 +1,33 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { DrawerContentScrollView, DrawerItem, useDrawerStatus } from '@react-navigation/drawer';
+import { DrawerContentScrollView, useDrawerStatus } from '@react-navigation/drawer';
 import React, { useEffect, useReducer, useRef, useState } from 'react';
-import { useTranslation } from "react-i18next";
-import { Linking, Pressable, Text, TouchableOpacity, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import {
+  Animated,
+  Linking,
+  Platform,
+  Pressable,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { Badge } from 'react-native-elements';
 import FastImage from 'react-native-fast-image';
+import LinearGradient from 'react-native-linear-gradient';
+import Svg, { Path } from 'react-native-svg';
 import { useDispatch, useSelector } from 'react-redux';
 import { redirectToPlayStore } from '../../constants/common.constants';
 import { logout } from '../../redux/slices/authSlice';
-import { setBalanceSheetInfo } from '../../redux/slices/balanceSheet/balanceSheetSlice';
 import { resetOrderList } from '../../redux/slices/order/orderSlice';
 import { resetProduct, setBrandsChecked, setCategoryFilter } from '../../redux/slices/productSlice/productSlice';
-import { setIsLanguageSelected } from '../../redux/slices/translate/translate';
 import { setComeFromAdminPanel } from '../../redux/slices/userSlice/userSlice';
 import { AppDispatch, RootState } from '../../redux/store';
-import { hasPermission, shareLoginLink, getImpersonationLoginLink } from '../../Util/Utilities';
+import { getImpersonationLoginLink, hasPermission } from '../../Util/Utilities';
 import BannerIcon from '../Icons/Banner/BannerIcon';
 import BasketIcon from '../Icons/Basket/BasketIcon';
 import BrandIcon from '../Icons/Brand/Brand';
 import CategoriesIcon from '../Icons/Categories/CategoriesIcon';
 import CouponIcon from '../Icons/Coupon/Coupon';
-import CrossIcon from '../Icons/Cross/CrossIcon';
-import DownArrowIcon from '../Icons/DownArrow/DownArrow';
 import FlavourIcon from '../Icons/Flavour/FlavourIcon';
 import LogoutIcon from '../Icons/Logout/Logout';
 import OrderIcon from '../Icons/Order/Order';
@@ -31,29 +37,188 @@ import ProductIcon from '../Icons/Product/ProductIcon';
 import RoleIcon from '../Icons/Role/Role';
 import SortingIcon from '../Icons/Sorting/SortingIcon';
 import TranslateIcon from '../Icons/Translate/Translate';
-import UpArrowIcon from '../Icons/UpArrow/UpArrow';
 import UpdateIcon from '../Icons/Update/UpdateIcon';
 import UserIcon from '../Icons/User/User';
 import WishListIcon from '../Icons/WishList/WishListIcon';
-import styles from './index';
 import LanguagePickerModal from '../LanguagePickerModal/LanguagePickerModal';
+import styles from './index';
 
 const TypedText = Text as any;
 
+const AnimatedChevron = ({ expanded }: { expanded: boolean }) => {
+  const rotateAnim = useRef(new Animated.Value(expanded ? 1 : 0)).current;
+
+  useEffect(() => {
+    Animated.timing(rotateAnim, {
+      toValue: expanded ? 1 : 0,
+      duration: 200,
+      useNativeDriver: Platform.OS !== 'web',
+    }).start();
+  }, [expanded, rotateAnim]);
+
+  const rotate = rotateAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0deg', '180deg'],
+  });
+
+  return (
+    <Animated.View style={{ transform: [{ rotate }] }}>
+      <Svg width={16} height={16} viewBox="0 0 24 24" fill="none">
+        <Path
+          d="m6 9 6 6 6-6"
+          stroke={expanded ? '#223794' : '#64748B'}
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </Svg>
+    </Animated.View>
+  );
+};
+
+const ExternalArrowIcon = () => (
+  <Svg width={13} height={13} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M7 17 17 7M10 7h7v7"
+      stroke="#94A3B8"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
+const DrawerMenuRow = ({
+  icon,
+  label,
+  active = false,
+  expanded,
+  external = false,
+  onPress,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  active?: boolean;
+  expanded?: boolean;
+  external?: boolean;
+  onPress: () => void;
+}) => {
+  const scaleAnim = useRef(new Animated.Value(1)).current;
+
+  const animateScale = (toValue: number) => {
+    Animated.spring(scaleAnim, {
+      toValue,
+      friction: 8,
+      tension: 120,
+      useNativeDriver: Platform.OS !== 'web',
+    }).start();
+  };
+
+  return (
+    <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
+      <TouchableOpacity
+        activeOpacity={0.78}
+        onPressIn={() => animateScale(0.98)}
+        onPressOut={() => animateScale(1)}
+        onPress={onPress}
+        style={[styles.menuRow, (active || expanded) && styles.menuRowActive]}
+      >
+        <View style={[styles.iconBadge, (active || expanded) && styles.iconBadgeActive]}>
+          {icon}
+        </View>
+        <TypedText
+          style={[styles.drawerItemLabel, (active || expanded) && styles.selectedLabel]}
+          numberOfLines={1}
+        >
+          {label}
+        </TypedText>
+        {typeof expanded === 'boolean' ? <AnimatedChevron expanded={expanded} /> : null}
+        {external ? <ExternalArrowIcon /> : null}
+      </TouchableOpacity>
+    </Animated.View>
+  );
+};
+
+const AnimatedAccordionGroup = ({
+  visible,
+  children,
+}: {
+  visible: boolean;
+  children: React.ReactNode;
+}) => {
+  const anim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (visible) {
+      anim.setValue(0);
+      Animated.timing(anim, {
+        toValue: 1,
+        duration: 180,
+        useNativeDriver: Platform.OS !== 'web',
+      }).start();
+    }
+  }, [visible, anim]);
+
+  if (!visible) return null;
+
+  const translateY = anim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [-6, 0],
+  });
+
+  return (
+    <Animated.View
+      style={[
+        styles.nestedItemsContainer,
+        { opacity: anim, transform: [{ translateY }] },
+      ]}
+    >
+      {children}
+    </Animated.View>
+  );
+};
+
+const SubMenuItem = ({
+  label,
+  active,
+  onPress,
+}: {
+  label: string;
+  active: boolean;
+  onPress: () => void;
+}) => (
+  <TouchableOpacity
+    activeOpacity={0.75}
+    onPress={onPress}
+    style={[styles.nestedItem, active && styles.nestedItemActive]}
+  >
+    <View style={[styles.nestedDot, active && styles.nestedDotActive]} />
+    <TypedText
+      style={[styles.nestedItemText, active && styles.nestedItemTextActive]}
+      numberOfLines={1}
+    >
+      {label}
+    </TypedText>
+  </TouchableOpacity>
+);
+
 const AdminDrawer = (props: any) => {
   const { t } = useTranslation();
-  const isDrawerOpen = useDrawerStatus(); // Returns 'open' or 'closed'
+  const isDrawerOpen = useDrawerStatus();
   const scrollViewRef: any = useRef(null);
   const dispatch: AppDispatch = useDispatch();
   const [languageModalVisible, setLanguageModalVisible] = useState(false);
   const [selectedItem, setSelectedItem] = useState('DashboardAdmin');
   const session = useSelector((state: RootState) => state?.auth?.session);
 
+  const activeRouteName = props?.state?.routeNames?.[props?.state?.index] || selectedItem;
+
   const getInitials = (name: string) => {
-    if (!name) return "AD";
-    const parts = name.trim().split(" ");
-    return parts.map((p) => p[0]).join("").substring(0, 2).toUpperCase();
+    if (!name) return 'AD';
+    const parts = name.trim().split(' ').filter(Boolean);
+    return parts.map((p) => p[0]).join('').substring(0, 2).toUpperCase() || 'AD';
   };
+
   const initialState = {
     dashboardExpand: false,
     categoriesExpand: false,
@@ -63,560 +228,439 @@ const AdminDrawer = (props: any) => {
     ordersExpanded: false,
     productsExpanded: false,
     usersExpanded: false,
-    selectedUrl: "",
+    selectedUrl: '',
     bucketExpanded: false,
-    WishListExpanded: false
+    WishListExpanded: false,
   };
+
   const [state, dispatchState] = useReducer((prevState: any, action: any) => {
     return { ...initialState, [action.type]: !prevState[action.type] };
   }, initialState);
+
   const { needUpdateVersion, versionUpdateType }: any = useSelector(
-    (state: RootState) => state?.version
+    (state: RootState) => state?.version,
   );
-  const comeFromAdminPanel = useSelector((state: RootState) => state.user.comeFromAdminPanel)
-  const { dashboardExpand, ordersExpanded, productsExpanded, usersExpanded, categoriesExpand, brandsExpand, couponsExpand, rolesExpand, bucketExpanded, WishListExpanded } = state;
+  const comeFromAdminPanel = useSelector(
+    (state: RootState) => state.user.comeFromAdminPanel,
+  );
+  const {
+    ordersExpanded,
+    productsExpanded,
+    usersExpanded,
+    bucketExpanded,
+    WishListExpanded,
+  } = state;
 
   useEffect(() => {
-    if (isDrawerOpen === "open") {
-      scrollViewRef.current?.scrollTo({ y: 0, animated: true }); // Scroll to top
+    if (isDrawerOpen === 'open') {
+      scrollViewRef.current?.scrollTo({ y: 0, animated: true });
     }
   }, [isDrawerOpen]);
 
   const handleRedirect = async (identifiers: string) => {
     if (session && session.userDetails.userId) {
-      const url = await getImpersonationLoginLink(session.userDetails.userId, identifiers)
-      Linking.openURL(url).catch((err) => console.error("Failed to open URL:", err));
+      const url = await getImpersonationLoginLink(session.userDetails.userId, identifiers);
+      Linking.openURL(url).catch((err) => console.error('Failed to open URL:', err));
     }
-
   };
 
   const handleSelectItem = (item: string) => {
     setSelectedItem(item);
     props.navigation.navigate(item);
     if (comeFromAdminPanel) {
-      dispatch(setComeFromAdminPanel(false))
+      dispatch(setComeFromAdminPanel(false));
     }
   };
 
-  const DrawerLabel = ({ label, expand, focused }: any) => (
-    <View style={[styles.labelContainer, focused ? styles.selectedItem : null]}>
-      <TypedText
-        style={[
-          styles.drawerItemLabel,
-          focused ? styles.selectedLabel : null
-        ]}
-      >
-        {label}
-      </TypedText>
+  const alias = session?.user?.alias;
+  const adminDisplayName =
+    session?.userDetails?.name ||
+    session?.user?.name ||
+    [session?.userDetails?.firstName, session?.userDetails?.lastName]
+      .filter(Boolean)
+      .join(' ') ||
+    'Admin';
+  const adminEmail =
+    session?.userDetails?.email || 'admin@bazaar.com';
 
-    </View>
-  );
+  const hasOperationsSection =
+    hasPermission('view-user', alias) ||
+    hasPermission('view-order', alias) ||
+    hasPermission('view-product', alias) ||
+    hasPermission('view-bucket', alias) ||
+    hasPermission('view-wishlist', alias);
+
+  const hasCatalogToolsSection =
+    hasPermission('view-categories', alias) ||
+    hasPermission('view-brand', alias) ||
+    hasPermission('view-product-requests', alias) ||
+    hasPermission('view-coupon', alias) ||
+    hasPermission('view-role', alias) ||
+    hasPermission('view-banner', alias) ||
+    hasPermission('view-origin', alias) ||
+    hasPermission('view-flavour', alias) ||
+    hasPermission('view-account', alias) ||
+    hasPermission('view-filter-rules', alias);
+
   return (
-    <DrawerContentScrollView {...props} contentContainerStyle={styles.container} showsVerticalScrollIndicator={false} ref={scrollViewRef} >
-      <View style={styles.closeIconContainer}>
-        <Pressable onPress={() => props.navigation.closeDrawer()} style={({ pressed }) => [
-          styles.buttonCross,
-          pressed ? styles.pressedStyleCross : null,
-        ]}>
-          <View style={styles.iconWrapper}>
-            <CrossIcon />
-          </View>
-        </Pressable>
-      </View>
-      <View style={styles.logoContainer}>
-        <FastImage
-          source={require("../../assets/images/BazaarAppLogo.png")}
-          style={styles.logo}
-        />
-      </View>
-      <View style={styles.profileContainer}>
-        <View style={styles.profileAvatar}>
-          <TypedText style={styles.profileAvatarText}>
-            {getInitials(session?.userDetails?.name || session?.user?.name || "Admin")}
-          </TypedText>
-        </View>
-        <View style={styles.profileInfo}>
-          <TypedText style={styles.profileName} numberOfLines={1}>
-            {session?.userDetails?.name || session?.user?.name || "Admin"}
-          </TypedText>
-          <TypedText style={styles.profileEmail} numberOfLines={1}>
-            {session?.userDetails?.email || "admin@bazaar.com"}
-          </TypedText>
-        </View>
-      </View>
-      <View>
-        <View>
-
-
-
-          {hasPermission("view-user", session?.user?.alias) &&
-            <DrawerItem
-              label={({ focused }) => (
-                <View style={{ display: "flex", flexDirection: "row" }}>
-                  <UserIcon />
-                  <DrawerLabel
-                    label={t("adminMenu.users")}
-                    iconName="people"
-                    focused={selectedItem === 'Users'}
-                    expand={usersExpanded}
-                  />
-                  <View style={styles.arrowIcon}>{usersExpanded ? <UpArrowIcon /> : <DownArrowIcon />}</View>
-                </View>
-              )}
-              onPress={() => dispatchState({ type: 'usersExpanded' })}
-            />}
-          {usersExpanded && (
-            <View style={styles.nestedItemsContainer}>
-              {hasPermission("view-user", session?.user?.alias) &&
-                <DrawerItem
-                  label={() => (
-                    <TypedText style={[
-                      styles.nestedItemText,
-                      selectedItem === 'UserAdmin' && { color: '#2563EB', fontWeight: '700' }
-                    ]}>
-                      {t("adminMenu.subUsers.usersList")}
-                    </TypedText>
-                  )}
-                  onPress={() => handleSelectItem('UserAdmin')}
-                  style={[
-                    styles.nestedItem,
-                    selectedItem === 'UserAdmin' && { backgroundColor: '#EFF6FF' }
-                  ]}
-                />}
-            </View>
-          )}
-
-          {hasPermission("view-order", session?.user?.alias) &&
-            <DrawerItem
-              label={({ focused }) => (
-                <View style={{ display: "flex", flexDirection: "row" }}>
-                  <OrderIcon />
-                  <DrawerLabel
-                    label={t("adminMenu.orders")}
-                    iconName="receipt"
-                    focused={selectedItem === 'Orders'}
-                    expand={ordersExpanded}
-                  />
-                  <View style={styles.arrowIcon}>{ordersExpanded ? <UpArrowIcon /> : <DownArrowIcon />}</View>
-
-                </View>
-              )}
-              onPress={() => dispatchState({ type: 'ordersExpanded' })}
-            />}
-          {ordersExpanded && (
-            <View style={styles.nestedItemsContainer}>
-              {hasPermission("view-order", session?.user?.alias) &&
-                <DrawerItem
-                  label={() => (
-                    <TypedText style={[
-                      styles.nestedItemText,
-                      selectedItem === 'OrderAdmin' && { color: '#2563EB', fontWeight: '700' }
-                    ]}>
-                      {t("adminMenu.subOrders.ordersList")}
-                    </TypedText>
-                  )}
-                  onPress={() => handleSelectItem('OrderAdmin')}
-                  style={[
-                    styles.nestedItem,
-                    selectedItem === 'OrderAdmin' && { backgroundColor: '#EFF6FF' }
-                  ]}
-                />}
-            </View>
-          )}
-
-
-          {hasPermission("view-product", session?.user?.alias) &&
-            <DrawerItem
-              label={({ focused }) => (
-                <View style={{ display: "flex", flexDirection: "row" }}>
-                  <ProductIcon />
-                  <DrawerLabel
-                    label={t("adminMenu.products")}
-                    iconName="local-offer"
-                    focused={selectedItem === 'Products'}
-                    expand={productsExpanded}
-                  />
-                  <View style={styles.arrowIcon}>{productsExpanded ? <UpArrowIcon /> : <DownArrowIcon />}</View>
-                </View>
-              )}
-              onPress={() => dispatchState({ type: 'productsExpanded' })}
-            />}
-
-          {productsExpanded && (
-            <View style={styles.nestedItemsContainer}>
-              {hasPermission("view-product", session?.user?.alias) &&
-                <DrawerItem
-                  label={() => (
-                    <TypedText style={[
-                      styles.nestedItemText,
-                      selectedItem === 'ProductAdmin' && { color: '#2563EB', fontWeight: '700' }
-                    ]}>
-                      {t("adminMenu.subProducts.productList")}
-                    </TypedText>
-                  )}
-                  onPress={() => handleSelectItem('ProductAdmin')}
-                  style={[
-                    styles.nestedItem,
-                    selectedItem === 'ProductAdmin' && { backgroundColor: '#EFF6FF' }
-                  ]}
-                />}
-              {hasPermission("view-expiry-rules", session?.user?.alias) &&
-                <DrawerItem
-                  label={() => (
-                    <TypedText style={[
-                      styles.nestedItemText,
-                      selectedItem === 'ExpiryRulesAdmin' && { color: '#2563EB', fontWeight: '700' }
-                    ]}>
-                      Expiry Rules
-                    </TypedText>
-                  )}
-                  onPress={() => handleSelectItem('ExpiryRulesAdmin')}
-                  style={[
-                    styles.nestedItem,
-                    selectedItem === 'ExpiryRulesAdmin' && { backgroundColor: '#EFF6FF' }
-                  ]}
-                />}
-            </View>
-          )}
-
-
-          {hasPermission("view-bucket", session?.user?.alias) &&
-            <DrawerItem
-              label={({ focused }) => (
-                <View style={{ display: "flex", flexDirection: "row" }}>
-                  <BasketIcon />
-                  <DrawerLabel
-                    label={t("adminMenu.basket")}
-                    iconName="local-offer"
-                    focused={selectedItem === 'Buckets'}
-                    expand={bucketExpanded}
-                  />
-                  <View style={styles.arrowIcon}>{bucketExpanded ? <UpArrowIcon /> : <DownArrowIcon />}</View>
-                </View>
-              )}
-              onPress={() => dispatchState({ type: 'bucketExpanded' })}
-            />}
-
-          {bucketExpanded && (
-            <View style={styles.nestedItemsContainer}>
-              {hasPermission("view-bucket", session?.user?.alias) &&
-                <DrawerItem
-                  label={() => (
-                    <TypedText style={[
-                      styles.nestedItemText,
-                      selectedItem === 'BasketPendingAdmin' && { color: '#2563EB', fontWeight: '700' }
-                    ]}>
-                      {t("adminMenu.basketPending.basketPending")}
-                    </TypedText>
-                  )}
-                  onPress={() => handleSelectItem('BasketPendingAdmin')}
-                  style={[
-                    styles.nestedItem,
-                    selectedItem === 'BasketPendingAdmin' && { backgroundColor: '#EFF6FF' }
-                  ]}
-                />}
-            </View>
-          )}
-
-          {hasPermission("view-wishlist", session?.user?.alias) &&
-            <DrawerItem
-              label={({ focused }) => (
-                <View style={{ display: "flex", flexDirection: "row" }}>
-                  <WishListIcon />
-                  <DrawerLabel
-                    label={t("adminMenu.wishlist")}
-                    iconName="local-offer"
-                    focused={selectedItem === 'Wishlist'}
-                    expand={WishListExpanded}
-                  />
-                  <View style={styles.arrowIcon}>{WishListExpanded ? <UpArrowIcon /> : <DownArrowIcon />}</View>
-                </View>
-              )}
-              onPress={() => dispatchState({ type: 'WishListExpanded' })}
-            />}
-
-          {WishListExpanded && (
-            <View style={styles.nestedItemsContainer}>
-              {hasPermission("view-wishlist", session?.user?.alias) &&
-                <DrawerItem
-                  label={() => (
-                    <TypedText style={[
-                      styles.nestedItemText,
-                      selectedItem === 'WishlistPendingAdmin' && { color: '#2563EB', fontWeight: '700' }
-                    ]}>
-                      {t("adminMenu.wishlistPending.wishlistPending")}
-                    </TypedText>
-                  )}
-                  onPress={() => handleSelectItem('WishlistPendingAdmin')}
-                  style={[
-                    styles.nestedItem,
-                    selectedItem === 'WishlistPendingAdmin' && { backgroundColor: '#EFF6FF' }
-                  ]}
-                />}
-            </View>
-          )}
-
-
-          {hasPermission("view-categories", session?.user?.alias) &&
-            <DrawerItem
-              label={({ focused }) => (
-                <View style={{ display: "flex", flexDirection: "row" }}>
-                  <CategoriesIcon />
-                  <DrawerLabel
-                    label={t("adminMenu.categories")}
-                    iconName="category"
-                    focused={selectedItem === 'Categories'}
-                  />
-                </View>
-              )}
-              onPress={() => handleRedirect('categories')}
-            />
-          }
-          {hasPermission("view-brand", session?.user?.alias) &&
-            <DrawerItem
-              label={({ focused }) => (
-                <View style={{ display: "flex", flexDirection: "row" }}>
-                  <BrandIcon />
-                  <DrawerLabel
-                    label={t("adminMenu.brands")}
-                    iconName="branding-watermark"
-                    focused={selectedItem === 'Brands'}
-                  />
-                </View>
-              )}
-              onPress={() => handleRedirect('brands')}
-            />}
-
-          {hasPermission("view-product-requests", session?.user?.alias) &&
-            <DrawerItem
-              label={({ focused }) => (
-                <View style={{ display: "flex", flexDirection: "row" }}>
-                  <ProductIcon />
-                  <DrawerLabel
-                    label={t("adminMenu.ProductRequests")}
-                    iconName="card-giftcard"
-                    focused={selectedItem === 'product-requests'}
-                  />
-                </View>
-              )}
-              onPress={() => handleRedirect('product-requests')}
-            />}
-
-          {/* {hasPermission("view-inventory", session?.user?.alias) &&
-            <DrawerItem
-              label={({ focused }) => (
-                <View style={{ display: "flex", flexDirection: "row" }}>
-                  <ProductIcon />
-                  <DrawerLabel
-                    label={t("adminMenu.Inventory")}
-                    iconName="card-giftcard"
-                    focused={selectedItem === 'inventory'}
-                  />
-                </View>
-              )}
-              onPress={() => handleRedirect('inventory')}
-            />} */}
-
-          {hasPermission("view-coupon", session?.user?.alias) &&
-            <DrawerItem
-              label={({ focused }) => (
-                <View style={{ display: "flex", flexDirection: "row" }}>
-                  <CouponIcon />
-                  <DrawerLabel
-                    label={t("adminMenu.coupons")}
-                    iconName="card-giftcard"
-                    focused={selectedItem === 'Coupons'}
-                  />
-                </View>
-              )}
-              onPress={() => handleRedirect('coupons')}
-            />}
-          {hasPermission("view-role", session?.user?.alias) &&
-            <DrawerItem
-              label={({ focused }) => (
-                <View style={{ display: "flex", flexDirection: "row" }}>
-                  <RoleIcon />
-                  <DrawerLabel
-                    label={t("adminMenu.roles")}
-                    iconName="security"
-                    focused={selectedItem === 'Roles'}
-                  />
-                </View>
-
-              )}
-              onPress={() => handleRedirect('roles')}
-            />}
-
-          {hasPermission("view-banner", session?.user?.alias) &&
-            <DrawerItem
-              label={({ focused }) => (
-                <View style={{ display: "flex", flexDirection: "row" }}>
-                  <BannerIcon />
-                  <DrawerLabel
-                    label={t("adminMenu.Banners")}
-                    iconName="security"
-                    focused={selectedItem === 'Banners'}
-                  />
-                </View>
-
-              )}
-              onPress={() => handleRedirect('banners')}
-            />}
-
-          {hasPermission("view-origin", session?.user?.alias) &&
-            <DrawerItem
-              label={({ focused }) => (
-                <View style={{ display: "flex", flexDirection: "row" }}>
-                  <OriginIcon />
-                  <DrawerLabel
-                    label={t("adminMenu.Origin")}
-                    iconName="security"
-                    focused={selectedItem === 'Origin'}
-                  />
-                </View>
-
-              )}
-              onPress={() => handleRedirect('origin')}
-            />}
-
-          {hasPermission("view-flavour", session?.user?.alias) &&
-            <DrawerItem
-              label={({ focused }) => (
-                <View style={{ display: "flex", flexDirection: "row" }}>
-                  <FlavourIcon />
-                  <DrawerLabel
-                    label={t("adminMenu.Flavour")}
-                    iconName="security"
-                    focused={selectedItem === 'Flavour'}
-                  />
-                </View>
-
-              )}
-              onPress={() => handleRedirect('flavour')}
-            />}
-
-          {hasPermission("view-account", session?.user?.alias) &&
-            <DrawerItem
-              label={({ focused }) => (
-                <View style={{ display: "flex", flexDirection: "row" }}>
-                  <UserIcon />
-                  <DrawerLabel
-                    label={t("adminMenu.Accounts")}
-                    iconName="security"
-                    focused={selectedItem === 'Accounts'}
-                  />
-                </View>
-
-              )}
-              onPress={() => handleRedirect('accounts')}
-            />}
-
-          {hasPermission("view-filter-rules", session?.user?.alias) &&
-            <DrawerItem
-              label={({ focused }) => (
-                <View style={{ display: "flex", flexDirection: "row" }}>
-                  <SortingIcon />
-                  <DrawerLabel
-                    label={t("adminMenu.CategorySorting")}
-                    iconName="security"
-                    focused={selectedItem === 'Category Sorting'}
-                  />
-                </View>
-
-              )}
-              onPress={() => handleRedirect('filterRules')}
-            />}
-
-
-          {hasPermission("view-categories", session?.user?.alias) &&
-            <DrawerItem
-              label={({ focused }) => (
-                <View style={{ display: "flex", flexDirection: "row" }}>
-                  <TranslateIcon />
-                  <DrawerLabel
-                    label={t("common.userDashboard.Translate")}
-                    iconName="translate"
-                    focused={selectedItem === 'LanguageSelectionScreen'}
-                  />
-                </View>
-              )}
-              onPress={() => setLanguageModalVisible(true)}
-            // onPress={() => {
-            // dispatch(setIsLanguageSelected(false));
-            // setSelectedItem("LanguageSelectionScreen");
-            // props.navigation.navigate("LanguageSelectionScreen");
-            // }}
-            />}
-          {hasPermission("view-categories", session?.user?.alias) &&
-            <DrawerItem
-              label={({ focused }) => (
-                <View style={{ display: "flex", flexDirection: "row" }}>
-                  <PolicyIcon />
-                  <DrawerLabel
-                    label={t("common.userDashboard.policy")}
-                    iconName="policy"
-                    focused={selectedItem === 'policy'}
-                  />
-                </View>
-              )}
-              onPress={() => {
-                setSelectedItem('Impressum');
-                props.navigation.navigate('Impressum');
-              }
-              }
-            />}
-          <DrawerItem
-            label={({ focused }) => (
-              <View style={{ display: "flex", flexDirection: "row", marginBottom: 15 }}>
-                <LogoutIcon />
-                <DrawerLabel
-                  label={t("adminMenu.logout")}
-                  iconName="logout"
-                  focused={selectedItem === 'Roles'}
+    <View style={styles.root}>
+      <DrawerContentScrollView
+        {...props}
+        contentContainerStyle={styles.container}
+        showsVerticalScrollIndicator={false}
+        ref={scrollViewRef}
+      >
+        <LinearGradient colors={['#EEF2FF', '#F8FAFC']} style={styles.headerGradient}>
+          <View style={styles.topBar}>
+            <View style={styles.logoWrap}>
+              <View style={styles.logoFrame}>
+                <FastImage
+                  source={require('../../assets/images/BazaarAppLogo.png')}
+                  style={styles.logo}
+                  resizeMode="contain"
                 />
               </View>
-            )}
-            onPress={() => {
-              //@ts-ignore
-              dispatch(resetOrderList())
-              //@ts-ignore
-              dispatch(resetProduct())
-              dispatch(setCategoryFilter(null))
-              dispatch(setBrandsChecked(null))
-              dispatch(logout())
-              dispatch(setComeFromAdminPanel(false))
-              props.navigation.closeDrawer()
-            }}
-          />
+              <View style={styles.adminPill}>
+                <TypedText style={styles.adminPillText}>Admin</TypedText>
+              </View>
+            </View>
+
+            <Pressable
+              onPress={() => props.navigation.closeDrawer()}
+              style={({ pressed }) => [
+                styles.buttonCross,
+                pressed ? styles.pressedStyleCross : null,
+              ]}
+            >
+              <Svg width={15} height={15} viewBox="0 0 24 24" fill="none">
+                <Path
+                  d="M18 6 6 18M6 6l12 12"
+                  stroke="#475569"
+                  strokeWidth={2.2}
+                  strokeLinecap="round"
+                />
+              </Svg>
+            </Pressable>
+          </View>
+
+          <View style={styles.profileContainer}>
+            <View style={styles.profileAvatar}>
+              <TypedText style={styles.profileAvatarText}>
+                {getInitials(adminDisplayName)}
+              </TypedText>
+            </View>
+            <View style={styles.profileInfo}>
+              <TypedText style={styles.profileName} numberOfLines={1}>
+                {adminDisplayName}
+              </TypedText>
+              <TypedText style={styles.profileEmail} numberOfLines={1}>
+                {adminEmail}
+              </TypedText>
+            </View>
+          </View>
+        </LinearGradient>
+
+        <View style={styles.menuBody}>
+          {hasOperationsSection && (
+            <TypedText style={styles.sectionLabel}>Operations</TypedText>
+          )}
+
+          {hasPermission('view-user', alias) && (
+            <>
+              <DrawerMenuRow
+                icon={<UserIcon />}
+                label={t('adminMenu.users')}
+                active={activeRouteName === 'UserAdmin' || selectedItem === 'UserAdmin'}
+                expanded={usersExpanded}
+                onPress={() => dispatchState({ type: 'usersExpanded' })}
+              />
+              <AnimatedAccordionGroup visible={usersExpanded}>
+                <SubMenuItem
+                  label={t('adminMenu.subUsers.usersList')}
+                  active={activeRouteName === 'UserAdmin' || selectedItem === 'UserAdmin'}
+                  onPress={() => handleSelectItem('UserAdmin')}
+                />
+              </AnimatedAccordionGroup>
+            </>
+          )}
+
+          {hasPermission('view-order', alias) && (
+            <>
+              <DrawerMenuRow
+                icon={<OrderIcon />}
+                label={t('adminMenu.orders')}
+                active={activeRouteName === 'OrderAdmin' || selectedItem === 'OrderAdmin'}
+                expanded={ordersExpanded}
+                onPress={() => dispatchState({ type: 'ordersExpanded' })}
+              />
+              <AnimatedAccordionGroup visible={ordersExpanded}>
+                <SubMenuItem
+                  label={t('adminMenu.subOrders.ordersList')}
+                  active={activeRouteName === 'OrderAdmin' || selectedItem === 'OrderAdmin'}
+                  onPress={() => handleSelectItem('OrderAdmin')}
+                />
+              </AnimatedAccordionGroup>
+            </>
+          )}
+
+          {hasPermission('view-product', alias) && (
+            <>
+              <DrawerMenuRow
+                icon={<ProductIcon />}
+                label={t('adminMenu.products')}
+                active={
+                  activeRouteName === 'ProductAdmin' ||
+                  activeRouteName === 'ExpiryRulesAdmin' ||
+                  selectedItem === 'ProductAdmin' ||
+                  selectedItem === 'ExpiryRulesAdmin'
+                }
+                expanded={productsExpanded}
+                onPress={() => dispatchState({ type: 'productsExpanded' })}
+              />
+              <AnimatedAccordionGroup visible={productsExpanded}>
+                <SubMenuItem
+                  label={t('adminMenu.subProducts.productList')}
+                  active={activeRouteName === 'ProductAdmin' || selectedItem === 'ProductAdmin'}
+                  onPress={() => handleSelectItem('ProductAdmin')}
+                />
+                {hasPermission('view-expiry-rules', alias) && (
+                  <SubMenuItem
+                    label={t('adminMenu.subProducts.ExpiryRules')}
+                    active={
+                      activeRouteName === 'ExpiryRulesAdmin' ||
+                      selectedItem === 'ExpiryRulesAdmin'
+                    }
+                    onPress={() => handleSelectItem('ExpiryRulesAdmin')}
+                  />
+                )}
+              </AnimatedAccordionGroup>
+            </>
+          )}
+
+          {hasPermission('view-bucket', alias) && (
+            <>
+              <DrawerMenuRow
+                icon={<BasketIcon />}
+                label={t('adminMenu.basket')}
+                active={
+                  activeRouteName === 'BasketPendingAdmin' ||
+                  selectedItem === 'BasketPendingAdmin'
+                }
+                expanded={bucketExpanded}
+                onPress={() => dispatchState({ type: 'bucketExpanded' })}
+              />
+              <AnimatedAccordionGroup visible={bucketExpanded}>
+                <SubMenuItem
+                  label={t('adminMenu.basketPending.basketPending')}
+                  active={
+                    activeRouteName === 'BasketPendingAdmin' ||
+                    selectedItem === 'BasketPendingAdmin'
+                  }
+                  onPress={() => handleSelectItem('BasketPendingAdmin')}
+                />
+              </AnimatedAccordionGroup>
+            </>
+          )}
+
+          {hasPermission('view-wishlist', alias) && (
+            <>
+              <DrawerMenuRow
+                icon={<WishListIcon />}
+                label={t('adminMenu.wishlist')}
+                active={
+                  activeRouteName === 'WishlistPendingAdmin' ||
+                  selectedItem === 'WishlistPendingAdmin'
+                }
+                expanded={WishListExpanded}
+                onPress={() => dispatchState({ type: 'WishListExpanded' })}
+              />
+              <AnimatedAccordionGroup visible={WishListExpanded}>
+                <SubMenuItem
+                  label={t('adminMenu.wishlistPending.wishlistPending')}
+                  active={
+                    activeRouteName === 'WishlistPendingAdmin' ||
+                    selectedItem === 'WishlistPendingAdmin'
+                  }
+                  onPress={() => handleSelectItem('WishlistPendingAdmin')}
+                />
+              </AnimatedAccordionGroup>
+            </>
+          )}
+
+          {hasCatalogToolsSection && (
+            <TypedText style={styles.sectionLabel}>Catalog & Settings</TypedText>
+          )}
+
+          {hasPermission('view-categories', alias) && (
+            <DrawerMenuRow
+              icon={<CategoriesIcon />}
+              label={t('adminMenu.categories')}
+              external
+              onPress={() => handleRedirect('categories')}
+            />
+          )}
+
+          {hasPermission('view-brand', alias) && (
+            <DrawerMenuRow
+              icon={<BrandIcon />}
+              label={t('adminMenu.brands')}
+              external
+              onPress={() => handleRedirect('brands')}
+            />
+          )}
+
+          {hasPermission('view-product-requests', alias) && (
+            <DrawerMenuRow
+              icon={<ProductIcon />}
+              label={t('adminMenu.ProductRequests')}
+              external
+              onPress={() => handleRedirect('product-requests')}
+            />
+          )}
+
+          {hasPermission('view-coupon', alias) && (
+            <DrawerMenuRow
+              icon={<CouponIcon />}
+              label={t('adminMenu.coupons')}
+              external
+              onPress={() => handleRedirect('coupons')}
+            />
+          )}
+
+          {hasPermission('view-role', alias) && (
+            <DrawerMenuRow
+              icon={<RoleIcon />}
+              label={t('adminMenu.roles')}
+              external
+              onPress={() => handleRedirect('roles')}
+            />
+          )}
+
+          {hasPermission('view-banner', alias) && (
+            <DrawerMenuRow
+              icon={<BannerIcon />}
+              label={t('adminMenu.Banners')}
+              external
+              onPress={() => handleRedirect('banners')}
+            />
+          )}
+
+          {hasPermission('view-origin', alias) && (
+            <DrawerMenuRow
+              icon={<OriginIcon />}
+              label={t('adminMenu.Origin')}
+              external
+              onPress={() => handleRedirect('origin')}
+            />
+          )}
+
+          {hasPermission('view-flavour', alias) && (
+            <DrawerMenuRow
+              icon={<FlavourIcon />}
+              label={t('adminMenu.Flavour')}
+              external
+              onPress={() => handleRedirect('flavour')}
+            />
+          )}
+
+          {hasPermission('view-account', alias) && (
+            <DrawerMenuRow
+              icon={<UserIcon />}
+              label={t('adminMenu.Accounts')}
+              external
+              onPress={() => handleRedirect('accounts')}
+            />
+          )}
+
+          {hasPermission('view-filter-rules', alias) && (
+            <DrawerMenuRow
+              icon={<SortingIcon />}
+              label={t('adminMenu.CategorySorting')}
+              external
+              onPress={() => handleRedirect('filterRules')}
+            />
+          )}
+
+          {hasPermission('view-categories', alias) && (
+            <>
+              <TypedText style={styles.sectionLabel}>Preferences</TypedText>
+              <DrawerMenuRow
+                icon={<TranslateIcon />}
+                label={t('common.userDashboard.Translate')}
+                onPress={() => setLanguageModalVisible(true)}
+              />
+              <DrawerMenuRow
+                icon={<PolicyIcon />}
+                label={t('common.userDashboard.policy')}
+                active={activeRouteName === 'Impressum' || selectedItem === 'Impressum'}
+                onPress={() => {
+                  setSelectedItem('Impressum');
+                  props.navigation.navigate('Impressum');
+                }}
+              />
+            </>
+          )}
+        </View>
+
+        <View style={styles.footerWrap}>
           {needUpdateVersion && (
             <View style={styles.updateSection}>
-              <TouchableOpacity style={styles.updateButton} onPress={() => {
-                AsyncStorage.setItem("setToolTip", "true")
-                redirectToPlayStore()
-              }}>
-                <UpdateIcon />
-                <View style={styles.badgeContainer}>
-                  <Badge
-                    status={
-                      versionUpdateType?.settingSlug === "minor-update"
-                        ? "warning"
-                        : "error"
-                    }
-                    containerStyle={styles.badgeContainer}
-                  />
+              <TouchableOpacity
+                style={styles.updateButton}
+                activeOpacity={0.8}
+                onPress={() => {
+                  AsyncStorage.setItem('setToolTip', 'true');
+                  redirectToPlayStore();
+                }}
+              >
+                <View>
+                  <UpdateIcon />
+                  <View style={styles.badgeContainer}>
+                    <Badge
+                      status={
+                        versionUpdateType?.settingSlug === 'minor-update'
+                          ? 'warning'
+                          : 'error'
+                      }
+                      containerStyle={styles.badgeContainer}
+                    />
+                  </View>
                 </View>
-                <TypedText style={styles.updateText}>{t("common.navbar.updateNow")}</TypedText>
+                <TypedText style={styles.updateText}>
+                  {t('common.navbar.updateNow')}
+                </TypedText>
               </TouchableOpacity>
             </View>
           )}
-        </View>
-      </View>
-      <LanguagePickerModal
-        visible={languageModalVisible}
-        onClose={() => setLanguageModalVisible(false)}
-      />
 
-    </DrawerContentScrollView>
+          <TouchableOpacity
+            style={styles.logoutButton}
+            activeOpacity={0.78}
+            onPress={() => {
+              //@ts-ignore
+              dispatch(resetOrderList());
+              //@ts-ignore
+              dispatch(resetProduct());
+              dispatch(setCategoryFilter(null));
+              dispatch(setBrandsChecked(null));
+              dispatch(logout());
+              dispatch(setComeFromAdminPanel(false));
+              props.navigation.closeDrawer();
+            }}
+          >
+            <View style={styles.logoutIconBadge}>
+              <LogoutIcon />
+            </View>
+            <TypedText style={styles.logoutText}>{t('adminMenu.logout')}</TypedText>
+          </TouchableOpacity>
+        </View>
+
+        <LanguagePickerModal
+          visible={languageModalVisible}
+          onClose={() => setLanguageModalVisible(false)}
+        />
+      </DrawerContentScrollView>
+    </View>
   );
 };
 

@@ -5,17 +5,37 @@ import { COLOURS } from "../../Util/Color";
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingHorizontal: 10
+    paddingHorizontal: 10,
+    marginTop: 6,
   },
   topCategoriesTitle: {
-    height: windowWidth >= 600 ? 33 : 22,
-    marginBottom: 10
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingHorizontal: 6,
+    marginBottom: 10,
   },
   textStyle: {
-    fontWeight: "700",
-    fontSize: windowWidth >= 600 ? 20 : 16,
+    fontWeight: "800",
+    fontSize: windowWidth >= 600 ? 20 : 17,
     lineHeight: 22,
-    color: "#1E293B",
+    color: "#0F172A",
+    fontFamily: "SF Pro Text",
+    letterSpacing: -0.2,
+  },
+  seeAllBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#EEF2FF",
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 10,
+    gap: 4,
+  },
+  seeAllText: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#223794",
     fontFamily: "SF Pro Text",
   },
   containerNotFound: {

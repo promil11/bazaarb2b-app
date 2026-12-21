@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createStackNavigator } from "@react-navigation/stack";
 import React, { useEffect } from "react";
+import { Platform } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import BottomTabsNavigator from "../../components/BottomTabsNavigator/BottomTabsNavigator.tsx";
 import { setNeedUpdateVersion } from "../../redux/slices/versions/versionSlice.tsx";
@@ -56,7 +57,13 @@ const StackNavigationComponentAdmin = () => {
   return (
     <>
       {/* comment: This are the screens which is wrapped in stack navigation  */}
-      <Stack.Navigator>
+      <Stack.Navigator
+        screenOptions={{
+          cardStyle: Platform.OS === "web"
+            ? ({ flex: 1, height: "100%", overflow: "hidden" } as any)
+            : { flex: 1 },
+        }}
+      >
         <Stack.Screen
           name="BottomTabsNavigator"
           component={BottomTabsNavigator}
@@ -97,15 +104,10 @@ const StackNavigationComponentAdmin = () => {
           component={UserCreate}
           options={{
             title: "UserCreate",
-            header: () => null,
-            headerShown: true,
-            headerStyle: {
-              backgroundColor: "#838385",
-            },
-            headerTintColor: "#fff",
-            headerTitleStyle: {
-              fontWeight: "bold",
-            },
+            headerShown: false,
+            cardStyle: Platform.OS === "web"
+              ? ({ flex: 1, height: "100%", overflow: "hidden" } as any)
+              : { flex: 1 },
           }}
         />
         <Stack.Screen
@@ -145,15 +147,10 @@ const StackNavigationComponentAdmin = () => {
           component={ProductCreate}
           options={{
             title: "ProductCreate",
-            header: () => null,
-            headerShown: true,
-            headerStyle: {
-              backgroundColor: "#838385",
-            },
-            headerTintColor: "#fff",
-            headerTitleStyle: {
-              fontWeight: "bold",
-            },
+            headerShown: false,
+            cardStyle: Platform.OS === "web"
+              ? ({ flex: 1, height: "100%", overflow: "hidden" } as any)
+              : { flex: 1 },
           }}
         />
       

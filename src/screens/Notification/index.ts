@@ -1,8 +1,7 @@
-import { Dimensions, Platform, StyleSheet } from "react-native";
-import { COLOURS } from "../../Util/Color";
+import { Platform, StyleSheet } from "react-native";
 import { windowWidth } from "../../constants/common.constants";
-const screenWidth = Dimensions.get('window').width;
-const isTablet = windowWidth >= 600
+
+const isTablet = windowWidth >= 600;
 
 const styles = StyleSheet.create({
   container: {
@@ -10,112 +9,215 @@ const styles = StyleSheet.create({
     alignItems: "center",
     zIndex: 100000,
   },
-  notificationIcon: {
-    fontSize: 24,
-    color: "#000",
+  bellTrigger: {
+    position: "relative",
+    padding: 4,
+  },
+  badgeAnimWrap: {
+    position: "absolute",
+    top: -4,
+    right: -6,
   },
   notificationBadge: {
-    position: "absolute",
-    top: -15,
-    left: -2,
-    backgroundColor: COLOURS.blue,
-    borderRadius: 12,
-    width: 22,
-    height: 22,
-    justifyContent: "center",
-    alignItems: "center",
-    fontSize: 8,
-    color: "#fff",
+    backgroundColor: "#223794",
+    color: "#FFFFFF",
+    fontSize: 9,
+    fontWeight: "800",
+    borderWidth: 1.5,
+    borderColor: "#FFFFFF",
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: "rgba(15, 23, 42, 0.35)",
   },
   dropdown: {
     position: "absolute",
-    ...Platform.select({
-      ios: {
-        top: 110,
-      },
-      android: {
-        top: 55,
-      }
-    }),
-    right: 20,
+    top: Platform.OS === "ios" ? 104 : Platform.OS === "android" ? 58 : 66,
+    right: 16,
     backgroundColor: "#FFFFFF",
-    borderRadius: 16,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: "#F1F5F9",
-    width: screenWidth >= 500 ? 340 : screenWidth * 0.82,
-    maxHeight: 400,
-    zIndex: 1000,
+    borderColor: "#E2E8F0",
+    maxHeight: 480,
+    overflow: "hidden",
     shadowColor: "#0F172A",
-    shadowOffset: { width: 0, height: 12 },
+    shadowOffset: { width: 0, height: 14 },
     shadowOpacity: 0.18,
-    shadowRadius: 18,
-    elevation: 8,
+    shadowRadius: 22,
+    elevation: 12,
+  },
+  modalHeaderBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    backgroundColor: "#F8FAFC",
+    borderBottomWidth: 1,
+    borderBottomColor: "#E2E8F0",
+  },
+  modalHeaderLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  modalHeaderTitle: {
+    fontSize: 15,
+    fontWeight: "800",
+    color: "#0F172A",
+    fontFamily: "SF Pro Text",
+  },
+  modalCountBadge: {
+    backgroundColor: "#EEF2FF",
+    borderWidth: 1,
+    borderColor: "#C7D2FE",
+    paddingHorizontal: 8,
+    paddingVertical: 1,
+    borderRadius: 10,
+  },
+  modalCountText: {
+    fontSize: 11,
+    fontWeight: "800",
+    color: "#223794",
+    fontFamily: "SF Pro Text",
+  },
+  modalCloseButton: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  modalCloseScale: {
+    transform: [{ scale: 0.72 }],
+  },
+  notificationScroll: {
+    maxHeight: 320,
+  },
+  notificationList: {
+    paddingVertical: 4,
   },
   notificationItem: {
-    paddingVertical: 14,
+    paddingVertical: 13,
     paddingHorizontal: 16,
     borderBottomColor: "#F1F5F9",
     borderBottomWidth: 1,
     backgroundColor: "#FFFFFF",
   },
+  notificationItemUnread: {
+    backgroundColor: "#F8FAFF",
+  },
   notificationRow: {
     flexDirection: "row",
     alignItems: "flex-start",
   },
-  notificationImage: {
-    width: 38,
-    height: 38,
-    borderRadius: 8,
+  notificationIconBox: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: "#EEF2FF",
+    borderWidth: 1,
+    borderColor: "#E0E7FF",
+    alignItems: "center",
+    justifyContent: "center",
     marginRight: 12,
+  },
+  notificationImage: {
+    width: 24,
+    height: 24,
+    borderRadius: 6,
   },
   textContainer: {
     flex: 1,
   },
+  headingMetaRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  unreadDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: "#223794",
+  },
   notificationHeading: {
+    flex: 1,
     fontWeight: "700",
-    fontSize: isTablet ? 16 : 14,
-    color: "#1E293B", // Deep slate text
+    fontSize: isTablet ? 15 : 13,
+    color: "#0F172A",
+    fontFamily: "SF Pro Text",
   },
   notificationTime: {
-    fontSize: isTablet ? 13 : 11,
-    color: "#94A3B8", // Soft slate text
+    fontSize: 11,
+    color: "#94A3B8",
     marginTop: 2,
+    fontWeight: "500",
+    fontFamily: "SF Pro Text",
   },
   notificationMessage: {
-    fontSize: isTablet ? 14 : 12,
+    fontSize: isTablet ? 13 : 12,
     lineHeight: 18,
-    color: "#475569", // Medium slate text
-    marginTop: 6,
+    color: "#475569",
+    marginTop: 5,
+    fontFamily: "SF Pro Text",
   },
-  notificationList: {
-    paddingHorizontal: 0, // Let items span the full width cleanly
-  },
-  viewAllButton: {
-    height: 48,
+  emptyStateBox: {
+    paddingVertical: 28,
+    paddingHorizontal: 22,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: COLOURS.blue,
-    borderBottomLeftRadius: 15,
-    borderBottomRightRadius: 15,
+    backgroundColor: "#FFFFFF",
+  },
+  emptyBellHalo: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: "#EEF2FF",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 12,
+  },
+  emptyBellImage: {
+    width: 30,
+    height: 30,
+  },
+  emptyHeading: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#0F172A",
+    textAlign: "center",
+    fontFamily: "SF Pro Text",
+    marginBottom: 4,
+  },
+  emptyMessage: {
+    fontSize: 12,
+    color: "#64748B",
+    textAlign: "center",
+    lineHeight: 18,
+    marginBottom: 6,
+    fontFamily: "SF Pro Text",
+  },
+  viewAllButton: {
+    height: 46,
+    flexDirection: "row",
+    gap: 8,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#223794",
   },
   viewAllText: {
     color: "#FFFFFF",
-    fontSize: 13,
-    fontWeight: "600",
+    fontSize: 12,
+    fontWeight: "700",
     textTransform: "uppercase",
     letterSpacing: 0.5,
+    fontFamily: "SF Pro Text",
   },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'flex-end',
-  },
-  modalBackdrop: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0)',
-  }
 });
 
 export default styles;

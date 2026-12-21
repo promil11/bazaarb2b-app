@@ -1,7 +1,9 @@
-import React, { useEffect, useState } from "react";
+import { useFocusEffect } from "@react-navigation/native";
+import React, { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
+  Alert,
   Keyboard,
   Platform,
   ScrollView,
@@ -10,6 +12,7 @@ import {
   View,
 } from "react-native";
 import DocumentPicker from "react-native-document-picker";
+import { launchImageLibrary } from "react-native-image-picker";
 import CheckBox from "@react-native-community/checkbox";
 import { Button, HelperText, TextInput } from "react-native-paper";
 import { useToast } from "react-native-toast-notifications";
@@ -18,9 +21,11 @@ import { Formik } from "formik";
 import * as Yup from "yup";
 import LinearGradient from "react-native-linear-gradient";
 import Svg, { Path, Rect, Circle } from "react-native-svg";
+import CollapsibleHeaderOverlay from "../../components/AppHeader/CollapsibleHeaderOverlay";
 import Header from "../../components/AppHeader/Header";
 import { RootState } from "../../redux/store";
 import ApiService from "../../services/ApiService";
+import { useCollapsibleHeader } from "../../Util/useCollapsibleHeader";
 import styles from "./style";
 
 // Custom premium section header component with SVG icons
@@ -63,6 +68,20 @@ const RequestProductScreen = ({ navigation }: any) => {
   const session = useSelector((state: RootState) => state?.auth?.session);
   const [isSuccess, setIsSuccess] = useState(false);
   const [loadingSubmit, setLoadingSubmit] = useState(false);
+  const {
+    headerHeight,
+    headerTranslateY,
+    headerOpacity,
+    onHeaderLayout,
+    onScroll,
+    resetHeader,
+  } = useCollapsibleHeader(60);
+
+  useFocusEffect(
+    useCallback(() => {
+      resetHeader();
+    }, [resetHeader]),
+  );
 
   // Picked files state
   const [productImageFile, setProductImageFile] = useState<any>(null);
@@ -108,6 +127,54 @@ const RequestProductScreen = ({ navigation }: any) => {
     ),
   });
 
+  const handlePickImage = (type: "image" | "attachment") => {
+    launchImageLibrary(
+      {
+        mediaType: "photo",
+        selectionLimit: 1,
+      },
+      (response) => {
+        if (response.didCancel) {
+          return;
+        }
+        if (response.errorCode) {
+          toast.show("Failed to pick image", {
+            type: "danger",
+            placement: "bottom",
+            duration: 2000,
+          });
+          return;
+        }
+        if (response.assets && response.assets.length > 0) {
+          const asset = response.assets[0];
+          const MAX_SIZE = 5 * 1024 * 1024; // 5MB
+
+          if (asset.fileSize && asset.fileSize > MAX_SIZE) {
+            toast.show("File size must be 5MB or less", {
+              type: "danger",
+              placement: "bottom",
+              duration: 2000,
+            });
+            return;
+          }
+
+          const normalizedFile = {
+            uri: Platform.OS === "ios" && asset.uri ? decodeURI(asset.uri) : asset.uri,
+            name: asset.fileName || `image_${Date.now()}.jpg`,
+            type: asset.type || "image/jpeg",
+            size: asset.fileSize || 0,
+          };
+
+          if (type === "image") {
+            setProductImageFile(normalizedFile);
+          } else {
+            setAttachmentFile(normalizedFile);
+          }
+        }
+      }
+    );
+  };
+
   const handlePickDocument = async (type: "image" | "attachment") => {
     try {
       const allowedTypes =
@@ -117,6 +184,7 @@ const RequestProductScreen = ({ navigation }: any) => {
 
       const res = await DocumentPicker.pick({
         type: allowedTypes,
+        copyTo: "cachesDirectory",
       });
 
       const pickedFile = res[0];
@@ -131,10 +199,21 @@ const RequestProductScreen = ({ navigation }: any) => {
         return;
       }
 
+      const fileUri = Platform.OS === "ios"
+        ? decodeURI(pickedFile.fileCopyUri || pickedFile.uri)
+        : pickedFile.uri;
+
+      const normalizedFile = {
+        uri: fileUri,
+        name: pickedFile.name || `document_${Date.now()}`,
+        type: pickedFile.type || "application/octet-stream",
+        size: pickedFile.size || 0,
+      };
+
       if (type === "image") {
-        setProductImageFile(pickedFile);
+        setProductImageFile(normalizedFile);
       } else {
-        setAttachmentFile(pickedFile);
+        setAttachmentFile(normalizedFile);
       }
     } catch (err) {
       if (!DocumentPicker.isCancel(err)) {
@@ -143,6 +222,35 @@ const RequestProductScreen = ({ navigation }: any) => {
           placement: "bottom",
           duration: 2000,
         });
+      }
+    }
+  };
+
+  const handleChooseSource = (type: "image" | "attachment") => {
+    if (type === "image") {
+      handlePickImage("image");
+    } else {
+      if (Platform.OS === "ios") {
+        Alert.alert(
+          t("common.SelectAttachmentSource"),
+          t("common.SelectAttachmentDesc"),
+          [
+            {
+              text: t("common.PhotoGallery"),
+              onPress: () => handlePickImage("attachment"),
+            },
+            {
+              text: t("common.FilesDocuments"),
+              onPress: () => handlePickDocument("attachment"),
+            },
+            {
+              text: t("common.cancel"),
+              style: "cancel",
+            },
+          ]
+        );
+      } else {
+        handlePickDocument("attachment");
       }
     }
   };
@@ -233,33 +341,42 @@ const RequestProductScreen = ({ navigation }: any) => {
   if (isSuccess) {
     return (
       <View style={styles.successContainer}>
-        <View style={styles.successIconCircle}>
-          <Text style={styles.successIcon}>✓</Text>
+        <View style={styles.successCard}>
+          <View style={styles.successIconCircle}>
+            <Text style={styles.successIcon}>✓</Text>
+          </View>
+          <Text style={styles.successTitle}>
+            {t("productRequest.successTitle")}
+          </Text>
+          <Text style={styles.successMessage}>
+            {t("productRequest.successMessage")}
+          </Text>
+          <TouchableOpacity
+            activeOpacity={0.85}
+            style={styles.successButton}
+            onPress={() => {
+              setIsSuccess(false);
+              setProductImageFile(null);
+              setAttachmentFile(null);
+              navigation.navigate("Home");
+            }}
+          >
+            <Text style={styles.successButtonText}>Back to Home</Text>
+          </TouchableOpacity>
         </View>
-        <Text style={styles.successTitle}>
-          {t("productRequest.successTitle")}
-        </Text>
-        <Text style={styles.successMessage}>
-          {t("productRequest.successMessage")}
-        </Text>
-        <TouchableOpacity
-          style={styles.successButton}
-          onPress={() => {
-            setIsSuccess(false);
-            setProductImageFile(null);
-            setAttachmentFile(null);
-            navigation.navigate("Home");
-          }}
-        >
-          <Text style={styles.successButtonText}>Back to Home</Text>
-        </TouchableOpacity>
       </View>
     );
   }
 
   return (
-    <View style={styles.container}>
-      <Header title={t("common.userDashboard.PRODUCT_REQUEST")} />
+    <View style={[styles.container, { overflow: "hidden" }]}>
+      <CollapsibleHeaderOverlay
+        headerTranslateY={headerTranslateY}
+        headerOpacity={headerOpacity}
+        onLayout={onHeaderLayout}
+      >
+        <Header title={t("common.userDashboard.PRODUCT_REQUEST")} />
+      </CollapsibleHeaderOverlay>
       <Formik
         enableReinitialize
         initialValues={initialForm}
@@ -277,12 +394,18 @@ const RequestProductScreen = ({ navigation }: any) => {
         }: any) => (
           <ScrollView
             style={styles.container}
-            contentContainerStyle={styles.contentContainer}
+            contentContainerStyle={[
+              styles.contentContainer,
+              { paddingTop: 16 + headerHeight },
+            ]}
             keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            onScroll={onScroll}
+            scrollEventThrottle={16}
           >
             {/* Introductory Header Banner with Gradient */}
             <LinearGradient
-              colors={["#223794", "#162565"]}
+              colors={["#1E2F8A", "#223794", "#3B5BDB"]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={styles.headerBanner}
@@ -678,7 +801,7 @@ const RequestProductScreen = ({ navigation }: any) => {
                   >
                     <TouchableOpacity
                       style={styles.uploadButton}
-                      onPress={() => handlePickDocument("image")}
+                      onPress={() => handleChooseSource("image")}
                     >
                       <Text style={styles.uploadButtonText}>Choose</Text>
                     </TouchableOpacity>
@@ -713,7 +836,7 @@ const RequestProductScreen = ({ navigation }: any) => {
                   >
                     <TouchableOpacity
                       style={styles.uploadButton}
-                      onPress={() => handlePickDocument("attachment")}
+                      onPress={() => handleChooseSource("attachment")}
                     >
                       <Text style={styles.uploadButtonText}>Choose</Text>
                     </TouchableOpacity>

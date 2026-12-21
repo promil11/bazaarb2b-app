@@ -1,69 +1,119 @@
-import { Platform, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 import { windowWidth } from "../../constants/common.constants";
 import { COLOURS } from "../../Util/Color";
-const isTablet = windowWidth >= 600
+
+const isTablet = windowWidth >= 600;
+
 const styles = StyleSheet.create({
-  headerGradient: {
-    paddingBottom: 20,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginHorizontal: 16,
-    marginTop: 20,
-    height: 33,
-  },
-  leftArrow: {
-    width: windowWidth * 0.28,
-    top: 20
-  },
-  headerText: {
-    fontSize: 20,
-    fontWeight: "500",
-    marginLeft: 16,
-    fontFamily: "SF Pro Text",
-    lineHeight: 27,
-    color: "#000",
-    top: 20
-  },
   section: {
-    marginBottom: 12,
+    marginBottom: 14,
     padding: 16,
     borderWidth: 1,
     borderColor: "#E2E8F0",
-    borderRadius: 16,
-    backgroundColor: '#FFFFFF',
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.03,
-    shadowRadius: 6,
-    elevation: 1,
+    borderRadius: 18,
+    backgroundColor: "#FFFFFF",
+    shadowColor: "#0F172A",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  sectionSelected: {
+    borderColor: "#223794",
+    borderWidth: 1.5,
+  },
+  emptyDashedSection: {
+    marginBottom: 14,
+    padding: 16,
+    borderWidth: 1.5,
+    borderStyle: "dashed",
+    borderColor: "#CBD5E1",
+    borderRadius: 18,
+    backgroundColor: "#FFFFFF",
   },
   headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     width: "100%",
   },
-  addressContainer: {
-    marginTop: 8,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+  subHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    flex: 1,
+    marginRight: 10,
   },
-  addressText: {
-    fontSize: isTablet ? 16 : 14,
-    color: '#475569',
-    fontFamily: "SF Pro Text",
-    lineHeight: 20,
-    marginVertical: 1,
+  subHeaderIconContainer: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 11,
   },
-  addressNameText: {
-    fontSize: isTablet ? 17 : 14,
-    fontWeight: '700',
-    color: '#1E293B',
+  shippingIconBg: {
+    backgroundColor: "#EEF2FF",
+  },
+  billingIconBg: {
+    backgroundColor: "#ECFDF5",
+  },
+  titleBadgeWrap: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  subHeaderAddressText: {
+    color: "#0F172A",
+    fontSize: isTablet ? 16 : 15,
+    fontWeight: "800",
     fontFamily: "SF Pro Text",
-    marginBottom: 4,
+  },
+  defaultBadge: {
+    backgroundColor: "#EEF2FF",
+    borderWidth: 1,
+    borderColor: "#C7D2FE",
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 8,
+  },
+  defaultBadgeText: {
+    fontSize: 10,
+    fontWeight: "700",
+    color: "#223794",
+    textTransform: "uppercase",
+    letterSpacing: 0.4,
+    fontFamily: "SF Pro Text",
+  },
+  actionHeaderButtons: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  iconButton: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    backgroundColor: "#F8FAFC",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  deleteIconButton: {
+    backgroundColor: "#FEF2F2",
+    borderColor: "#FECACA",
+  },
+  addCircleButton: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: "#EEF2FF",
+    borderWidth: 1,
+    borderColor: "#C7D2FE",
+    alignItems: "center",
+    justifyContent: "center",
   },
   divider: {
     height: 1,
@@ -71,72 +121,87 @@ const styles = StyleSheet.create({
     marginVertical: 12,
     width: "100%",
   },
-  radioButton: {
-    height: isTablet ? 30 : 25,
-    width: isTablet ? 30 : 25,
-    position: "absolute",
-    right: 0,
-    top: isTablet ? 10 : 5,
+  emptyBodyRow: {
+    paddingVertical: 4,
   },
-  radioButtonContainer: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-  },
-  subHeader: { 
-    flexDirection: "row", 
-    alignItems: "center",
-    flex: 1,
-  },
-  headerIconContainer: { 
-    flexDirection: "row",
-    alignItems: "center",
-    flex: 1,
-  },
-  subHeaderIconContainer: {  
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-  },
-  shippingIconBg: {
-    backgroundColor: 'rgba(34, 55, 148, 0.06)',
-  },
-  billingIconBg: {
-    backgroundColor: 'rgba(16, 185, 129, 0.06)',
-  },
-  subHeaderAddressText: {
-    color: '#1E293B',
-    fontSize: isTablet ? 18 : 15,
-    fontWeight: '800',
+  emptyLocationText: {
+    color: "#64748B",
+    fontSize: 13,
+    fontWeight: "500",
     fontFamily: "SF Pro Text",
   },
-  actionHeaderButtons: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  iconButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
+  sameAsPill: {
+    marginTop: 10,
+    alignSelf: "flex-start",
+    backgroundColor: "#EEF2FF",
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    backgroundColor: '#F8FAFC',
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderColor: "#C7D2FE",
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
   },
-  button: {
-    padding: 10,
+  sameAsPillText: {
+    color: "#223794",
+    fontWeight: "700",
+    fontSize: 12,
+    fontFamily: "SF Pro Text",
+  },
+  addressDetailsCard: {
+    marginTop: 12,
+    backgroundColor: "#F8FAFC",
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#F1F5F9",
+    padding: 13,
+  },
+  radioButtonContainer: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+  },
+  radioOuter: {
+    height: 20,
+    width: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: "#94A3B8",
     alignItems: "center",
     justifyContent: "center",
+    marginRight: 12,
+    marginTop: 2,
+  },
+  radioOuterSelected: {
+    borderColor: "#223794",
+  },
+  radioInner: {
+    height: 10,
+    width: 10,
+    borderRadius: 5,
+    backgroundColor: "#223794",
+  },
+  addressNameText: {
+    fontSize: isTablet ? 16 : 14,
+    fontWeight: "800",
+    color: "#0F172A",
+    fontFamily: "SF Pro Text",
+    marginBottom: 3,
+  },
+  addressCompanyText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#334155",
+    fontFamily: "SF Pro Text",
+    marginBottom: 2,
+  },
+  addressText: {
+    fontSize: isTablet ? 15 : 13,
+    color: "#475569",
+    fontFamily: "SF Pro Text",
+    lineHeight: 20,
   },
   pressedStyle: {
     backgroundColor: COLOURS.touchEffect,
     borderRadius: 100,
   },
-  
 });
 
-export default styles
+export default styles;

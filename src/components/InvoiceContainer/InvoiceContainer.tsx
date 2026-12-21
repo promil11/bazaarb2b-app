@@ -3,6 +3,8 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import RNPrint from "react-native-print";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Svg, { Path } from "react-native-svg";
 import { windowWidth } from "../../constants/common.constants";
 import { generateCode128SvgDataUri } from "../../Util/barcode";
 import { formatEuropeNumbers, formatId } from "../../Util/Utilities";
@@ -12,8 +14,28 @@ import { getInvoiceSummary } from "../../services/invoiceCalculations";
 
 const isTablet = windowWidth >= 600
 
+const PrintSvg = () => (
+  <Svg width={16} height={16} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"
+      stroke="#FFFFFF"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <Path
+      d="M6 14h12v8H6v-8z"
+      stroke="#FFFFFF"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
 const InvoiceContainer = ({ invoice, orderId, lang, invoiceTitle, sellingAmountType, sellingAmount, productTotalAmount, invoiceTotal, }: any) => {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const [loading, setLoading] = React.useState(false);
   const invoiceSummary = getInvoiceSummary(invoice);
 
@@ -392,24 +414,34 @@ const InvoiceContainer = ({ invoice, orderId, lang, invoiceTitle, sellingAmountT
         invoiceTotal={invoiceTotal}
       />
 
-      <View style={{ backgroundColor: "#fff" }}>
-        <PrimaryButton
-          onPress={handlePrint}
-          loadingText="Wait..."
-          style={styles.button}
-          width={windowWidth * 0.92}
-        >
-          <Text style={{ fontSize: isTablet ? 18 : 14, margin: "auto", color: "#fff" }}>{t("common.print")}</Text>
-        </PrimaryButton>
+      <View
+        style={[
+          styles.bottomPrintBar,
+          { paddingBottom: Math.max(insets.bottom, 14) },
+        ]}
+      >
+        <View style={styles.bottomPrintInner}>
+          <PrimaryButton
+            onPress={handlePrint}
+            loadingText="Wait..."
+            style={styles.button}
+            width="100%"
+            disabled={loading}
+          >
+            {loading ? (
+              <View style={styles.buttonInnerRow}>
+                <ActivityIndicator size="small" color="#FFFFFF" />
+                <Text style={styles.buttonText}>{t("common.print")}</Text>
+              </View>
+            ) : (
+              <View style={styles.buttonInnerRow}>
+                <PrintSvg />
+                <Text style={styles.buttonText}>{t("common.print")}</Text>
+              </View>
+            )}
+          </PrimaryButton>
+        </View>
       </View>
-
-      {loading && (
-        <ActivityIndicator
-          style={styles.loader}
-          size="large"
-          color="#0000ff"
-        />
-      )}
     </View>
   );
 };
@@ -425,16 +457,47 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 20,
   },
-  loader: {
-    marginTop: 20,
+  bottomPrintBar: {
+    backgroundColor: "#FFFFFF",
+    borderTopWidth: 1,
+    borderTopColor: "#E2E8F0",
+    paddingHorizontal: 16,
+    paddingTop: 10,
+    shadowColor: "#0F172A",
+    shadowOffset: { width: 0, height: -4 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 6,
+  },
+  bottomPrintInner: {
+    width: "100%",
+    maxWidth: 920,
+    alignSelf: "center",
   },
   button: {
     backgroundColor: "#223794",
-    borderRadius: 7,
+    borderRadius: 13,
+    height: 48,
     justifyContent: "center",
     alignItems: "center",
-    marginHorizontal: "auto",
-    marginVertical: 15,
+    width: "100%",
+    shadowColor: "#223794",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  buttonInnerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+  buttonText: {
+    fontSize: isTablet ? 16 : 14.5,
+    fontWeight: "700",
+    color: "#FFFFFF",
+    fontFamily: "SF Pro Text",
   },
 });
 

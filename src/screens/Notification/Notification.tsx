@@ -1,18 +1,53 @@
-import notifee, { AndroidImportance, EventType } from '@notifee/react-native';
+import notifee, { AndroidImportance, EventType } from "@notifee/react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Animated, Easing, FlatList, Image, Linking, Modal, Platform, Text, TouchableOpacity, View } from "react-native";
+import {
+  Animated,
+  Easing,
+  FlatList,
+  Image,
+  Linking,
+  Modal,
+  Pressable,
+  Text,
+  TouchableOpacity,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { Badge } from "react-native-paper";
+import Svg, { Path } from "react-native-svg";
 import { useToast } from "react-native-toast-notifications";
 import { useDispatch, useSelector } from "react-redux";
-import io, { Socket } from 'socket.io-client';
-import { baseURL } from '@envModule';
-import styles from ".";
+import io, { Socket } from "socket.io-client";
+import { baseURL } from "@envModule";
+import CrossIcon from "../../components/Icons/Cross/CrossIcon";
 import NotificationIcon from "../../components/Icons/Notification/Notification";
-import { getNotificationList, notificationStatus } from "../../redux/slices/notification/notificationSlice";
+import {
+  getNotificationList,
+  notificationStatus,
+} from "../../redux/slices/notification/notificationSlice";
 import { AppDispatch, RootState } from "../../redux/store";
-import { getRelativeTime, isAdmin, isValidJSON, messageToDisplay, shareLoginLink, getImpersonationLoginLink } from "../../Util/Utilities";
+import {
+  getImpersonationLoginLink,
+  getRelativeTime,
+  isAdmin,
+  isValidJSON,
+  messageToDisplay,
+} from "../../Util/Utilities";
+import styles from ".";
+
+const ArrowRightIcon = () => (
+  <Svg width={15} height={15} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M5 12H19M13 6L19 12L13 18"
+      stroke="#FFFFFF"
+      strokeWidth={2.2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
 
 const Notification = () => {
   const route = useRoute();
@@ -20,23 +55,33 @@ const Notification = () => {
   const dispatch: AppDispatch = useDispatch();
   const { t } = useTranslation();
   const navigation = useNavigation();
+  const { width: liveWidth } = useWindowDimensions();
   const [isOpen, setIsOpen] = useState(false);
   const [newNotifications, setNewNotifications] = useState<any[]>([]);
   const session = useSelector((state: RootState) => state.auth.session);
-  const userNotifications = useSelector((state: RootState) => state.notification.userNotifications);
+  const userNotifications = useSelector(
+    (state: RootState) => state.notification.userNotifications,
+  );
   const [filteredList, setFilteredList] = useState(userNotifications);
 
   // Socket is stored in a ref so it is scoped to the component and does not leak
   const socketRef = useRef<Socket | null>(null);
 
   const userId = session?.userDetails?.userId;
-  const closeDropdown = useCallback(() => { setIsOpen(false); }, []);
-  const toggleDropdown = useCallback(() => { setIsOpen((prev) => !prev); }, []);
+  const closeDropdown = useCallback(() => {
+    setIsOpen(false);
+  }, []);
+  const toggleDropdown = useCallback(() => {
+    setIsOpen((prev) => !prev);
+  }, []);
   const scaleAnim = useRef(new Animated.Value(1)).current;
-  const notificationsCount = userNotifications?.filter((cou: any) => cou?.readStatus === 0) || [];
+  const notificationsCount =
+    userNotifications?.filter((cou: any) => cou?.readStatus === 0) || [];
 
   useEffect(() => {
-    const temp = userNotifications.filter((userInfo: any) => userInfo.readStatus !== 1);
+    const temp = userNotifications.filter(
+      (userInfo: any) => userInfo.readStatus !== 1,
+    );
     setFilteredList(temp);
   }, [userNotifications]);
 
@@ -46,7 +91,7 @@ const Notification = () => {
       .unwrap()
       .catch(() => {
         toast.show(t("toast.SomethingWentWrongWithTheNotifications"), {
-          type: 'danger',
+          type: "danger",
           placement: "bottom",
           duration: 2000,
           animationType: "zoom-in",
@@ -58,7 +103,6 @@ const Notification = () => {
   useEffect(() => {
     if (!userId) return;
 
-    // Create a fresh socket instance per mount
     const socket: Socket = io(`${baseURL}/backend`, {
       transports: ["websocket", "polling"],
     });
@@ -76,7 +120,6 @@ const Notification = () => {
     });
 
     return () => {
-      // Remove all listeners before disconnecting to prevent stacking
       socket.off("newNotification");
       socket.off("connect_error");
       socket.disconnect();
@@ -86,11 +129,10 @@ const Notification = () => {
 
   async function onDisplayNotification(data: any[]) {
     try {
-
       const channelId = await notifee.createChannel({
-        id: 'default',
-        name: 'Default Channel',
-        sound: 'default',
+        id: "default",
+        name: "Default Channel",
+        sound: "default",
         importance: AndroidImportance.HIGH,
       });
 
@@ -99,14 +141,17 @@ const Notification = () => {
           notification.messageType,
           notification.productInfo?.name,
           notification.productInfo?.id,
-          '',
+          "",
           notification.userInfo,
           notification.additionalInfo,
-          t
+          t,
         );
         await notifee.displayNotification({
           title: notificationMsg.heading,
-          body: typeof notificationMsg.message === 'string' ? notificationMsg.message : notificationMsg.heading,
+          body:
+            typeof notificationMsg.message === "string"
+              ? notificationMsg.message
+              : notificationMsg.heading,
           data: {
             screen: notificationMsg.path,
             notificationId: notification.id,
@@ -114,7 +159,7 @@ const Notification = () => {
           android: {
             channelId,
             smallIcon: "ic_launcher",
-            pressAction: { id: 'default' },
+            pressAction: { id: "default" },
           },
         });
       }
@@ -141,7 +186,7 @@ const Notification = () => {
       Animated.loop(
         Animated.sequence([
           Animated.timing(scaleAnim, {
-            toValue: 1.2,
+            toValue: 1.15,
             duration: 1000,
             easing: Easing.bounce,
             useNativeDriver: true,
@@ -152,175 +197,240 @@ const Notification = () => {
             easing: Easing.bounce,
             useNativeDriver: true,
           }),
-        ])
+        ]),
       ).start();
     } else {
       scaleAnim.setValue(1);
     }
   }, [notificationsCount.length]);
 
-  const handleMarkAsRead = useCallback((notifyId: any) => {
-    const status = { readStatus: 1 };
-    (dispatch(notificationStatus({ notifyId, status })) as any)
-      .unwrap()
-      .catch(() => {
-        toast.show(t("toast.SomethingWentWrongWithTheNotifications"), {
-          type: "danger",
-          placement: "bottom",
-          duration: 2000,
-          animationType: "zoom-in",
+  const handleMarkAsRead = useCallback(
+    (notifyId: any) => {
+      const status = { readStatus: 1 };
+      (dispatch(notificationStatus({ notifyId, status })) as any)
+        .unwrap()
+        .catch(() => {
+          toast.show(t("toast.SomethingWentWrongWithTheNotifications"), {
+            type: "danger",
+            placement: "bottom",
+            duration: 2000,
+            animationType: "zoom-in",
+          });
         });
-      });
-  }, [dispatch, toast, t]);
+    },
+    [dispatch, toast, t],
+  );
 
   const images: Record<string, any> = {
-    'registration': require('../../assets/images/registration.png'),
-    'documentation': require('../../assets/images/documentation.png'),
-    'snack': require('../../assets/images/snack.png'),
-    'grocery-store': require('../../assets/images/grocery-store.png'),
-    'bell': require('../../assets/images/bell.png'),
+    registration: require("../../assets/images/registration.png"),
+    documentation: require("../../assets/images/documentation.png"),
+    snack: require("../../assets/images/snack.png"),
+    "grocery-store": require("../../assets/images/grocery-store.png"),
+    bell: require("../../assets/images/bell.png"),
   };
 
-  const renderNotificationItem = useCallback(({ item }: any) => {
-    const imageName = messageToDisplay(item.messageType, "", "", "", "", "", t).image;
-    const imageSource = images[imageName];
-    const { path: screen } = messageToDisplay(
-      item.messageType,
-      item.productInfo?.name,
-      item.productInfo,
-      route.name,
-      item.userInfo,
-      isValidJSON(item.additionalInfo) ? JSON.parse(item.additionalInfo) : item.additionalInfo,
-      t
-    );
+  const renderNotificationItem = useCallback(
+    ({ item }: any) => {
+      const imageName = messageToDisplay(item.messageType, "", "", "", "", "", t)
+        .image;
+      const imageSource = images[imageName];
+      const { path: screen } = messageToDisplay(
+        item.messageType,
+        item.productInfo?.name,
+        item.productInfo,
+        route.name,
+        item.userInfo,
+        isValidJSON(item.additionalInfo)
+          ? JSON.parse(item.additionalInfo)
+          : item.additionalInfo,
+        t,
+      );
 
-    return (
-      <TouchableOpacity
-        style={styles.notificationItem}
-        onPress={() => {
-          handleMarkAsRead(item.id);
-          closeDropdown();
-          if (screen?.includes("manage")) {
-            getImpersonationLoginLink(userId, "notifications/inventory").then((url) => {
-              Linking.openURL(url).catch(() => {});
-            });
-          } else if (screen?.startsWith("ProductDetails/")) {
-            const encodedObjectString = screen.split("ProductDetails/")[1];
-            try {
-              const parsedObject = JSON.parse(decodeURIComponent(encodedObjectString));
-              (navigation as any).navigate("ProductDetails", { item: parsedObject });
-            } catch {
-              // Navigation target could not be parsed — skip
+      const isUnread = item.readStatus === 0;
+
+      return (
+        <TouchableOpacity
+          activeOpacity={0.8}
+          style={[styles.notificationItem, isUnread && styles.notificationItemUnread]}
+          onPress={() => {
+            handleMarkAsRead(item.id);
+            closeDropdown();
+            if (screen?.includes("manage")) {
+              getImpersonationLoginLink(userId, "notifications/inventory").then(
+                (url) => {
+                  Linking.openURL(url).catch(() => { });
+                },
+              );
+            } else if (screen?.startsWith("ProductDetails/")) {
+              const encodedObjectString = screen.split("ProductDetails/")[1];
+              try {
+                const parsedObject = JSON.parse(
+                  decodeURIComponent(encodedObjectString),
+                );
+                (navigation as any).navigate("ProductDetails", {
+                  item: parsedObject,
+                });
+              } catch {
+                // Navigation target could not be parsed — skip
+              }
+            } else {
+              (navigation as any).navigate(screen);
             }
-          } else {
-            (navigation as any).navigate(screen);
-          }
-        }}
-      >
-        <View style={styles.notificationRow}>
-          {imageSource ? (
-            <Image source={imageSource} style={styles.notificationImage} />
-          ) : (
-            <Text style={{ marginRight: 12 }}>Loading...</Text>
-          )}
-          <View style={styles.textContainer}>
-            <Text style={styles.notificationHeading}>
-              {messageToDisplay(item.messageType, "", "", "", "", "", t).heading}
-            </Text>
-            <Text style={styles.notificationTime}>
-              {getRelativeTime(item.createdAt, t)}
-            </Text>
-            {item.messageType !== 0 && (
-              <Text style={styles.notificationMessage}>
-                {messageToDisplay(
-                  item.messageType,
-                  item.productInfo?.name,
-                  item.productInfo?.slug,
-                  route.name,
-                  item.userInfo,
-                  isValidJSON(item.additionalInfo) ? JSON.parse(item.additionalInfo) : item.additionalInfo,
-                  t
-                ).message}
+          }}
+        >
+          <View style={styles.notificationRow}>
+            <View style={styles.notificationIconBox}>
+              {imageSource ? (
+                <Image source={imageSource} style={styles.notificationImage} />
+              ) : (
+                <NotificationIcon />
+              )}
+            </View>
+            <View style={styles.textContainer}>
+              <View style={styles.headingMetaRow}>
+                <Text style={styles.notificationHeading} numberOfLines={2}>
+                  {messageToDisplay(item.messageType, "", "", "", "", "", t).heading}
+                </Text>
+                {isUnread && <View style={styles.unreadDot} />}
+              </View>
+              <Text style={styles.notificationTime}>
+                {getRelativeTime(item.createdAt, t)}
               </Text>
-            )}
+              {item.messageType !== 0 && (
+                <Text style={styles.notificationMessage} numberOfLines={3}>
+                  {
+                    messageToDisplay(
+                      item.messageType,
+                      item.productInfo?.name,
+                      item.productInfo?.slug,
+                      route.name,
+                      item.userInfo,
+                      isValidJSON(item.additionalInfo)
+                        ? JSON.parse(item.additionalInfo)
+                        : item.additionalInfo,
+                      t,
+                    ).message
+                  }
+                </Text>
+              )}
+            </View>
           </View>
-        </View>
-      </TouchableOpacity>
-    );
-  }, [handleMarkAsRead, closeDropdown, userId, navigation, route.name, t]);
+        </TouchableOpacity>
+      );
+    },
+    [handleMarkAsRead, closeDropdown, userId, navigation, route.name, t],
+  );
+
+  const dropdownWidth = Math.min(liveWidth - 32, 390);
 
   return (
     <View style={styles.container}>
-      <TouchableOpacity onPress={toggleDropdown}>
+      <TouchableOpacity
+        activeOpacity={0.75}
+        onPress={toggleDropdown}
+        style={styles.bellTrigger}
+      >
         <NotificationIcon />
         {notificationsCount.length > 0 ? (
           <Animated.View
-            style={{
-              position: "absolute",
-              bottom: 25,
-              left: 10,
-              transform: [{ scale: scaleAnim }],
-            }}
+            style={[
+              styles.badgeAnimWrap,
+              { transform: [{ scale: scaleAnim }] },
+            ]}
           >
-            <Badge style={styles.notificationBadge}>
-              {notificationsCount.length >= 50 ? "50+" : notificationsCount.length}
+            <Badge size={18} style={styles.notificationBadge}>
+              {notificationsCount.length >= 50
+                ? "50+"
+                : notificationsCount.length}
             </Badge>
           </Animated.View>
         ) : null}
       </TouchableOpacity>
+
       <Modal
         transparent={true}
         visible={isOpen}
         animationType="fade"
         onRequestClose={closeDropdown}
       >
-        <TouchableOpacity
-          style={styles.modalBackdrop}
-          activeOpacity={1}
-          onPress={closeDropdown}
-        >
-          <View style={styles.dropdown}>
+        <Pressable style={styles.modalBackdrop} onPress={closeDropdown}>
+          <Pressable
+            onPress={() => { }}
+            style={[styles.dropdown, { width: dropdownWidth }]}
+          >
+            <View style={styles.modalHeaderBar}>
+              <View style={styles.modalHeaderLeft}>
+                <Text style={styles.modalHeaderTitle}>
+                  {t("adminMenu.subOthers.notifications") || "Notifications"}
+                </Text>
+                {filteredList.length > 0 && (
+                  <View style={styles.modalCountBadge}>
+                    <Text style={styles.modalCountText}>
+                      {filteredList.length}
+                    </Text>
+                  </View>
+                )}
+              </View>
+              <TouchableOpacity
+                activeOpacity={0.75}
+                onPress={closeDropdown}
+                style={styles.modalCloseButton}
+              >
+                <View style={styles.modalCloseScale}>
+                  <CrossIcon />
+                </View>
+              </TouchableOpacity>
+            </View>
+
             {filteredList.length > 0 ? (
               <FlatList
                 data={filteredList}
                 renderItem={renderNotificationItem}
                 keyExtractor={(item: any) => item.id.toString()}
                 contentContainerStyle={styles.notificationList}
-                style={{ maxHeight: 248 }}
+                style={styles.notificationScroll}
+                showsVerticalScrollIndicator={false}
               />
             ) : (
-              <TouchableOpacity style={styles.notificationItem}>
-                <View style={styles.notificationRow}>
-                  <Image source={images["bell"]} style={styles.notificationImage} />
-                  <View style={styles.textContainer}>
-                    <Text style={styles.notificationHeading}>
-                      {messageToDisplay("", "", "", "", "", "", t).heading}
-                    </Text>
-                    <Text style={styles.notificationTime}>
-                      {getRelativeTime(new Date(), t)}
-                    </Text>
-                    <Text style={styles.notificationMessage}>
-                      {messageToDisplay("", "", "", "", "", "", t)?.message}
-                    </Text>
-                  </View>
+              <View style={styles.emptyStateBox}>
+                <View style={styles.emptyBellHalo}>
+                  <Image
+                    source={images["bell"]}
+                    style={styles.emptyBellImage}
+                    resizeMode="contain"
+                  />
                 </View>
-              </TouchableOpacity>
+                <Text style={styles.emptyHeading}>
+                  {messageToDisplay("", "", "", "", "", "", t).heading}
+                </Text>
+                <Text style={styles.emptyMessage}>
+                  {messageToDisplay("", "", "", "", "", "", t)?.message}
+                </Text>
+                <Text style={styles.notificationTime}>
+                  {getRelativeTime(new Date(), t)}
+                </Text>
+              </View>
             )}
+
             <TouchableOpacity
+              activeOpacity={0.85}
               style={styles.viewAllButton}
               onPress={() => {
                 const navUrl = isAdmin(session, session?.user?.accessToken)
                   ? "/manage/notifications"
                   : "/notifications";
                 getImpersonationLoginLink(userId, navUrl).then((url) => {
-                  Linking.openURL(url).catch(() => {});
+                  Linking.openURL(url).catch(() => { });
                 });
               }}
             >
-              <Text style={styles.viewAllText}>{t("popupmessage.VIEWALLNOTIFICATIONS")}</Text>
+              <Text style={styles.viewAllText}>
+                {t("popupmessage.VIEWALLNOTIFICATIONS")}
+              </Text>
+              <ArrowRightIcon />
             </TouchableOpacity>
-          </View>
-        </TouchableOpacity>
+          </Pressable>
+        </Pressable>
       </Modal>
     </View>
   );

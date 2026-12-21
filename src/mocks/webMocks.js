@@ -75,7 +75,7 @@ export class Feedback {
 // --- Combined Mock Object ---
 const mockObject = {
   // DeviceInfo
-  getVersion: () => '1.3.1',
+  getVersion: () => '1.3.3',
   getApplicationName: () => 'BazaarB2B',
   getDeviceId: () => 'web-device',
   getUniqueId: async () => 'web-unique-id',

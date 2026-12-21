@@ -11,4 +11,36 @@
 -keep class com.swmansion.reanimated.** { *; }
 -keep class com.facebook.react.turbomodule.** { *; }
 
+# react-native-vision-camera
+-keep class com.mrousavy.camera.** { *; }
+-dontwarn com.mrousavy.camera.**
+
+# @mgcrea/vision-camera-barcode-scanner
+-keep class com.visioncameracodescanner.** { *; }
+-dontwarn com.visioncameracodescanner.**
+
+# Google MLKit (used by barcode scanner)
+-keep class com.google.mlkit.** { *; }
+-dontwarn com.google.mlkit.**
+-keep class com.google.android.gms.** { *; }
+-dontwarn com.google.android.gms.**
+
+# react-native-worklets-core (JSI worklets)
+-keep class com.worklets.** { *; }
+-dontwarn com.worklets.**
+
+# CameraX (used internally by VisionCamera)
+-keep class androidx.camera.** { *; }
+-dontwarn androidx.camera.**
+
+# Prevent stripping of JNI-loaded native methods
+-keepclasseswithmembernames class * {
+    native <methods>;
+}
+
+# Keep annotations used by React Native / JSI
+-keepattributes *Annotation*
+-keepattributes Signature
+-keepattributes Exceptions
+
 # Add any project specific keep options here:

@@ -5,7 +5,7 @@ import { useNavigation } from "@react-navigation/native";
 import dayjs from "dayjs";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Image, Modal, Platform, Pressable, ScrollView, Switch, Text, TouchableOpacity, useColorScheme, View } from "react-native";
+import { ActivityIndicator, Image, Modal, Platform, Pressable, ScrollView, Switch, Text, TouchableOpacity, useColorScheme, useWindowDimensions, View } from "react-native";
 import * as Animatable from 'react-native-animatable';
 import FastImage from 'react-native-fast-image';
 import Swiper from "react-native-swiper";
@@ -42,7 +42,7 @@ const BellFilled = ({ color }: { color: string }) => (
 );
 
 
-const ProductItem = React.memo(({ item, session, viewType, removeWishlist = false }: any) => {
+const ProductItem = React.memo(({ item, session, viewType, removeWishlist = false, cardWidth, currentRouteName }: any) => {
   const toast = useToast();
   const { t } = useTranslation();
   const colorScheme = useColorScheme(); // Detects 'light' or 'dark'
@@ -128,6 +128,20 @@ const ProductItem = React.memo(({ item, session, viewType, removeWishlist = fals
 
 
   useEffect(() => {
+    if (Platform.OS !== "web" || typeof document === "undefined" || !productDetailVisible) {
+      return;
+    }
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+    };
+  }, [productDetailVisible]);
+
+  useEffect(() => {
     if (session && session?.user?.status === "authenticated" && session?.user?.accessToken) {
       if (!adminsList?.length) {
         dispatch(getAdminsAndAgents({ config }));
@@ -151,10 +165,15 @@ const ProductItem = React.memo(({ item, session, viewType, removeWishlist = fals
   useEffect(() => {
     if (!session?.user?.accessToken) return;
     const newQuantity = {
-      current: cartItem ? cartItem?.quantity : productPrice?.minimum_unit,
-      max: productPrice?.maximum_unit != "" ? productPrice?.maximum_unit : "",
-      min: productPrice?.minimum_unit,
-      steps: productPrice?.step,
+      current: cartItem
+        ? cartItem?.quantity
+        : productPrice?.minimum_unit ?? item?.price?.default?.minimum_unit,
+      max:
+        productPrice?.maximum_unit != ""
+          ? productPrice?.maximum_unit ?? item?.price?.default?.maximum_unit
+          : "",
+      min: productPrice?.minimum_unit ?? item?.price?.default?.minimum_unit,
+      steps: productPrice?.step ?? item?.price?.default?.step,
     };
     //@ts-ignore
     setIsAddedToCart(cartItem);
@@ -264,9 +283,11 @@ const ProductItem = React.memo(({ item, session, viewType, removeWishlist = fals
         });
     }
   };
-  const isTablet = windowWidth >= 600
-  const baseDynamicHeight = windowHeight <= 640 ? windowHeight / 3 - 120 : isTablet ? windowHeight / 4 - 120 : windowHeight / 3 - 160;
-  const dynamicHeight = isTablet ? Math.min(170, baseDynamicHeight) : Math.min(110, baseDynamicHeight);
+  const { width: liveWidth, height: liveHeight } = useWindowDimensions();
+  const isTablet = liveWidth >= 600;
+  const baseDynamicHeight = liveHeight <= 640 ? liveHeight / 3 - 120 : isTablet ? liveHeight / 4 - 120 : liveHeight / 3 - 160;
+  const dynamicHeight = isTablet ? Math.min(155, Math.max(120, baseDynamicHeight)) : Math.min(115, Math.max(96, baseDynamicHeight));
+  const resolvedGridWidth = cardWidth ?? (isTablet ? liveWidth / 3 - 24 : liveWidth / 2 - 24);
 
   const convertDateFormat = (dateString: any) => {
     // Validate the input format using dayjs
@@ -279,6 +300,57 @@ const ProductItem = React.memo(({ item, session, viewType, removeWishlist = fals
     // Convert to 'DD.MM.YYYY' format
     return dayjs(dateString).format('DD.MM.YYYY');
   };
+
+  const showPfandChip =
+    item?.cent !== 1 &&
+    item?.cent !== "1" &&
+    (item?.pfand !== undefined && item?.pfand !== null
+      ? Number(item?.pfand) > 0
+      : item?.cent === 0 ||
+        item?.cent === "0" ||
+        item?.cent === 0.25 ||
+        item?.cent === "0.25" ||
+        Number(item?.cent) > 0);
+  const showKastenpfandChip =
+    (item?.isKastenpfandEnabled === true || item?.isKastenpfandEnabled === 1) &&
+    Number(item?.kastenpfand || 0) > 0;
+
+  const renderMetaPills = () => {
+    if (!showPfandChip && !showKastenpfandChip && !item?.expiryDate) {
+      return <View style={styles.metaPillsSlot} />;
+    }
+    return (
+      <View style={styles.metaPillsSlot}>
+        <View style={styles.metaPillsRow}>
+          {showPfandChip && (
+            <View style={styles.metaChip}>
+              <Text style={styles.metaChipText} numberOfLines={1}>
+                +{formatEuropeNumbers(
+                  Number(
+                    item?.pfand !== undefined && item?.pfand !== null ? item.pfand : 0.25,
+                  ).toFixed(2),
+                )} € {t("common.productDetails.Cent")}
+              </Text>
+            </View>
+          )}
+          {showKastenpfandChip && (
+            <View style={styles.metaChip}>
+              <Text style={styles.metaChipText} numberOfLines={1}>
+                +{formatEuropeNumbers(Number(item.kastenpfand).toFixed(2))} € {t("common.productDetails.Kastenpfand") || "Kastenpfand"}
+              </Text>
+            </View>
+          )}
+          {item?.expiryDate ? (
+            <View style={styles.metaChipMhd}>
+              <Text style={styles.metaChipMhdText} numberOfLines={1}>
+                MHD {formattedExpiryDate}
+              </Text>
+            </View>
+          ) : null}
+        </View>
+      </View>
+    );
+  };
   return (
     <>
       {viewType === "grid" ? (
@@ -286,302 +358,235 @@ const ProductItem = React.memo(({ item, session, viewType, removeWishlist = fals
           key={item.id}
           style={[
             styles.card,
-            isTablet
-              ? { width: windowWidth / 3 - 24, minHeight: comeFromAdminPanel ? 410 : 485 }
-              : { width: windowWidth / 2 - 24, minHeight: comeFromAdminPanel ? 350 : 420 },
+            {
+              width: resolvedGridWidth,
+              minHeight: comeFromAdminPanel ? (isTablet ? 310 : 270) : (isTablet ? 378 : 344),
+            },
           ]}
         >
-          {item?.ExpiryRule && (
-            <View
-              style={{
-                position: 'absolute',
-                top: 8,
-                right: 8,
-                backgroundColor: '#223794',
-                paddingVertical: 4,
-                paddingHorizontal: 8,
-                borderRadius: 8,
-                justifyContent: 'center',
-                alignItems: 'center',
-                zIndex: 1000,
-                shadowColor: '#000',
-                shadowOffset: { width: 0, height: 1 },
-                shadowOpacity: 0.1,
-                shadowRadius: 2,
-                elevation: 2,
-              }}
+          <View style={styles.gridImageWrapper}>
+            <TouchableOpacity
+              activeOpacity={0.9}
+              onPress={() => setProductDetailVisible(true)}
+              style={[styles.gridImageStage, { height: dynamicHeight + 18 }]}
             >
-              <Text
+              <ActivityIndicator size="small" color={COLOURS.blue} style={styles.loader} animating={isLoading} />
+              <FastImage
                 style={{
-                  color: '#fff',
-                  fontWeight: '700',
-                  fontSize: 12,
-                  textAlign: 'center',
-                  fontFamily: 'SF Pro Text',
+                  width: '100%',
+                  height: dynamicHeight,
+                  opacity: isLoading ? 0 : 1,
                 }}
+                source={{
+                  uri: `${IMAGE_BASE_URL}/${item?.images?.find((image: any) => image?.primaryImage)?.imagePath || item?.images?.[0]?.imagePath || "images/default-pro.jpg"}`,
+                  cache: FastImage.cacheControl.immutable,
+                }}
+                onLoadStart={handleLoadStart}
+                onLoad={handleLoad}
+                onError={handleError}
+                resizeMode="contain"
+              />
+
+              {/* Top-left promotional & expiry discount badges */}
+              {(item?.actualPrice > 0 || item?.ExpiryRule) && (
+                <View style={styles.badgeStackTopLeft} pointerEvents="none">
+                  {item?.actualPrice > 0 && (
+                    <View style={styles.saleBadge}>
+                      <Text style={styles.saleBadgeText}>On Sale!</Text>
+                    </View>
+                  )}
+                  {item?.ExpiryRule && (
+                    <View style={styles.discountBadge}>
+                      <Text style={styles.discountBadgeText}>
+                        -{item?.ExpiryRule?.deductionPercentage}%
+                      </Text>
+                    </View>
+                  )}
+                </View>
+              )}
+
+              {/* Bottom-left stock status chip */}
+              <View
+                style={[
+                  styles.stockBadgeOverlay,
+                  item?.availability ? styles.stockBadgeIn : styles.stockBadgeOut,
+                ]}
+                pointerEvents="none"
               >
-                -{item?.ExpiryRule?.deductionPercentage}%
-              </Text>
-            </View>
-          )}
-          {item?.actualPrice > 0 && (
-            <View style={styles.ribbonWrapperList} pointerEvents="none">
-              <Text style={styles.ribbonList}>On Sale!</Text>
-            </View>
-          )}
-          <View style={{ position: "relative", overflow: "hidden", width: "100%" }}>
-            <View style={{ width: "100%", position: "relative" }}>
-              <Animatable.View
-                animation="pulse"
-                duration={2000}
-                iterationCount={1}
-                style={{ width: "100%", alignItems: "center" }}
-              >
-                <TouchableOpacity
-                  onPress={() => {
-                    setProductDetailVisible(true)
-                  }}
-                  style={{
-                    backgroundColor: "#F8FAFC",
-                    borderRadius: 12,
-                    marginTop: 8,
-                    padding: 8,
-                    alignItems: "center",
-                    justifyContent: "center",
-                    height: dynamicHeight + 16,
-                    borderWidth: 1,
-                    borderColor: "#F1F5F9",
-                    width: "90%",
-                  }}
+                <View
+                  style={[
+                    styles.stockDot,
+                    { backgroundColor: item?.availability ? "#16A34A" : "#EF4444" },
+                  ]}
+                />
+                <Text
+                  style={[
+                    styles.stockBadgeText,
+                    { color: item?.availability ? "#15803D" : "#DC2626" },
+                  ]}
                 >
-                  <ActivityIndicator size="small" color={COLOURS.blue} style={styles.loader} animating={isLoading} />
+                  {item?.availability ? t("common.productDetails.InStock") : t("common.productDetails.OutOfStock")}
+                </Text>
+              </View>
+
+              {/* Bottom-right Halal badge */}
+              {item?.halal ? (
+                <View style={[styles.bottomRightIconContainer, { bottom: 6, right: 6 }]}>
                   <FastImage
-                    style={[
-                      {
-                        width: '100%',
-                        height: dynamicHeight,
-                        opacity: isLoading ? 0 : 1,
-                      },
-                    ]}
-                    source={{
-                      uri: `${IMAGE_BASE_URL}/${item?.images?.find((image: any) => image?.primaryImage)?.imagePath || item?.images?.[0]?.imagePath || "images/default-pro.jpg"}`,
-                      cache: FastImage.cacheControl.immutable,
-                    }}
-                    onLoadStart={handleLoadStart}
-                    onLoad={handleLoad}
-                    onError={handleError}
-                    resizeMode="contain"
+                    source={require('../../assets/images/halal.png')}
+                    style={{ width: 26, height: 26 }}
+                    resizeMode={FastImage.resizeMode.contain}
                   />
+                </View>
+              ) : null}
+            </TouchableOpacity>
 
-                  {/* Small PNG at bottom right */}
-                  <View style={[styles.bottomRightIconContainer, { bottom: 4, right: 4, display: item?.halal ? 'flex' : 'none' }]}>
-                    <FastImage
-                      source={require('../../assets/images/halal.png')}
-                      style={styles.bottomRightIcon}
-                      resizeMode={FastImage.resizeMode.contain}
-                    />
-                  </View>
-
-                </TouchableOpacity>
-              </Animatable.View>
-            </View>
+            {/* Floating top-right Wishlist heart pill */}
+            {session &&
+              session?.user?.status === "authenticated" &&
+              session?.user?.accessToken &&
+              (session?.user?.role == 0 || currentRouteName === "WishListScreen") &&
+              !removeWishlist && (
+              <View style={styles.wishlistFloatingPill}>
+                <WishlistAction product={item} currentRouteName={currentRouteName} removeWishlist={removeWishlist} size={18} />
+              </View>
+            )}
           </View>
 
-          <View style={{ width: "100%", paddingBottom: 8, flex: 1, justifyContent: "space-between" }}>
+          <View style={styles.gridBody}>
             {session &&
               session?.user?.status === "authenticated" &&
               session?.user?.accessToken ? (
               <View style={{ flex: 1, justifyContent: 'space-between' }}>
                 <View>
-                  <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", paddingHorizontal: 0, marginTop: 8, minHeight: 40 }}>
-                    <View style={{ flex: 1, paddingRight: 8 }}>
-                      <Text style={styles.subtitle} numberOfLines={2}>
-                        {item?.name}
-                      </Text>
-                    </View>
-                    {session?.user?.role == 0 && (
-                      <View style={{ marginTop: 2 }}>
-                        <WishlistAction product={item} removeWishlist={removeWishlist} />
-                      </View>
-                    )}
+                  <TouchableOpacity
+                    activeOpacity={0.75}
+                    onPress={() => setProductDetailVisible(true)}
+                    style={styles.gridTitleSlot}
+                  >
+                    <Text style={styles.subtitle} numberOfLines={2}>
+                      {item?.name}
+                    </Text>
+                  </TouchableOpacity>
+
+                  <View style={styles.gridPriceBlock}>
+                    <PriceLabel product={item} session={session} grid={true} />
                   </View>
 
-                  <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 6, marginVertical: 4, minHeight: 50 }}>
-                    <View style={{ flex: 1 }}>
-                      <PriceLabel product={item} session={session} grid={true} />
-                    </View>
-                    <View>
-                      {item?.availability ? (
-                        <View style={{ backgroundColor: "#F0FDF4", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 }}>
-                          <Text style={{ color: "#16A34A", fontSize: 12, fontWeight: "700", fontFamily: "SF Pro Text" }}>
-                            {t("common.productDetails.InStock")}
-                          </Text>
-                        </View>
-                      ) : (
-                        <View style={{ backgroundColor: "#FEF2F2", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 }}>
-                          <Text style={{ color: "#EF4444", fontSize: 12, fontWeight: "700", fontFamily: "SF Pro Text" }}>
-                            {t("common.productDetails.OutOfStock")}
-                          </Text>
-                        </View>
-                      )}
-                    </View>
-                  </View>
-
-                  <View style={{ paddingHorizontal: 6, marginVertical: 4, gap: 4, minHeight: 30, justifyContent: 'center' }}>
-                    {(item?.cent !== 1 && item?.cent !== "1" && (
-                      item?.pfand !== undefined && item?.pfand !== null
-                        ? Number(item?.pfand) > 0
-                        : item?.cent === 0 ||
-                        item?.cent === "0" ||
-                        item?.cent === 0.25 ||
-                        item?.cent === "0.25" ||
-                        (Number(item?.cent) > 0)
-                    )) ? (
-                      <Text style={{ color: "#64748B", fontSize: 12, fontWeight: "500", fontFamily: "SF Pro Text" }}>
-                        zzgl. {t("common.productDetails.Cent")} : {formatEuropeNumbers(
-                          Number(
-                            item?.pfand !== undefined &&
-                              item?.pfand !== null
-                              ? item.pfand
-                              : 0.25,
-                          ).toFixed(4),
-                        )} €
-                      </Text>
-                    ) : null}
-
-                    {(item?.isKastenpfandEnabled === true || item?.isKastenpfandEnabled === 1) && Number(item?.kastenpfand || 0) > 0 ? (
-                      <Text style={{ color: "#64748B", fontSize: 12, fontWeight: "500", fontFamily: "SF Pro Text" }}>
-                        zzgl. {t("common.productDetails.Kastenpfand") || "Kastenpfand"} : {formatEuropeNumbers(Number(item.kastenpfand).toFixed(4))} €
-                      </Text>
-                    ) : null}
-
-                    {item?.expiryDate ? (
-                      <View style={{ flexDirection: "row", alignItems: "center" }}>
-                        <Text style={{ color: "#64748B", fontSize: 12, fontWeight: "500", fontFamily: "SF Pro Text" }}>
-                          MHD:{" "}
-                        </Text>
-                        <Text style={{ color: "#059669", fontSize: 12, fontWeight: "700", fontFamily: "SF Pro Text" }}>
-                          {formattedExpiryDate}
-                        </Text>
-                      </View>
-                    ) : null}
-                  </View>
+                  {renderMetaPills()}
                 </View>
 
                 <View
-                  style={{
-                    width: "100%",
-                    paddingHorizontal: 6,
-                    paddingBottom: comeFromAdminPanel ? 0 : 12,
-                    marginTop: comeFromAdminPanel ? 0 : 8,
-                    minHeight: comeFromAdminPanel ? 0 : 96,
-                    justifyContent: item?.availability ? 'flex-end' : 'center',
-                    display: comeFromAdminPanel ? 'none' : 'flex'
-                  }}
+                  style={[
+                    styles.gridFooterSlot,
+                    comeFromAdminPanel && { display: 'none', height: 0, paddingTop: 0, borderTopWidth: 0 },
+                  ]}
                 >
                   {!comeFromAdminPanel && item?.availability ? (
                     <View style={{ width: "100%" }}>
                       {isAddedToCart ? (
-                        <View style={{ minHeight: 48, justifyContent: "center" }}>
+                        <View style={{ minHeight: 75, justifyContent: "center" }}>
                           <Text style={styles.addedToCartText}>
                             {t("common.addedToCardUpdateQty")}
                           </Text>
                         </View>
                       ) : (
-                        <View style={{ width: "100%" }}>
+                        <View style={{ width: "100%", gap: 7 }}>
                           <Quantities
                             quantity={quantity}
                             setQuantity={setQuantity}
-                            size={32}
+                            size={28}
                             setQuantityError={setQuantityError}
                             width="100%"
                           />
                           {quantityError ? (
-                            <View style={[styles.errorContainer, { marginTop: 8 }]}>
+                            <View style={styles.errorContainer}>
                               <Text style={styles.errorText}>
                                 {quantityError}
                               </Text>
                             </View>
                           ) : (
-                            <View style={{ marginTop: 8 }}>
-                              <PrimaryButton
-                                onPress={addToCartHandler}
-                                loadingText="Wait..."
-                                style={styles.button}
-                                disabled={!!quantityError || loadingProductId === item?.id}
-                                width="100%"
-                              >
-                                {loadingProductId === item?.id ? (
-                                  <View style={styles.loadingContainer}>
-                                    <ActivityIndicator size="small" color="#fff" />
-                                    <Text style={styles.addingToCartText}>{t("popupmessage.AddingToCart")}</Text>
-                                  </View>
-                                ) : (
-                                  <Text style={{ fontSize: isTablet ? 15 : 12, fontWeight: "700", color: "#FFFFFF" }}>{t("common.addCard")}</Text>
-                                )}
-                              </PrimaryButton>
-                            </View>
+                            <PrimaryButton
+                              onPress={addToCartHandler}
+                              loadingText="Wait..."
+                              style={styles.button}
+                              disabled={!!quantityError || loadingProductId === item?.id}
+                              width="100%"
+                            >
+                              {loadingProductId === item?.id ? (
+                                <View style={styles.loadingContainer}>
+                                  <ActivityIndicator size="small" color="#fff" />
+                                  <Text style={styles.addingToCartText}>{t("popupmessage.AddingToCart")}</Text>
+                                </View>
+                              ) : (
+                                <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                                  <Svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                                    <Path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                                    <Path d="M3 6h18" />
+                                    <Path d="M16 10a4 4 0 0 1-8 0" />
+                                  </Svg>
+                                  <Text style={{ fontSize: isTablet ? 14 : 12.5, fontWeight: "700", color: "#FFFFFF" }}>{t("common.addCard")}</Text>
+                                </View>
+                              )}
+                            </PrimaryButton>
                           )}
                         </View>
                       )}
                     </View>
                   ) : !comeFromAdminPanel ? (
-                    <TouchableOpacity
-                      onPress={handleCheckboxChange}
-                      style={{
-                        flexDirection: "row",
-                        justifyContent: "center",
-                        alignItems: "center",
-                        height: 38,
-                        borderRadius: 10,
-                        borderWidth: 1,
-                        width: "100%",
-                        // marginTop: 8,
-                        backgroundColor: check ? "rgba(22, 163, 74, 0.08)" : "transparent",
-                        borderColor: check ? "#16A34A" : "#223794",
-                      }}
-                    >
-                      {check ? (
-                        <>
-                          <BellFilled color="#16A34A" />
-                          <Text style={{ fontSize: isTablet ? 15 : 12, fontWeight: "700", color: "#16A34A", marginLeft: 6 }}>
-                            {t("common.Notified")}
-                          </Text>
-                        </>
-                      ) : (
-                        <>
-                          <BellOutline color="#223794" />
-                          <Text style={{ fontSize: isTablet ? 15 : 12, fontWeight: "700", color: "#223794", marginLeft: 6 }}>
-                            {t("common.NotifyMe")}
-                          </Text>
-                        </>
-                      )}
-                    </TouchableOpacity>
+                    <View style={{ width: "100%", gap: 7 }}>
+                      <View style={styles.outOfStockNotePill}>
+                        <Text style={styles.outOfStockNoteText} numberOfLines={1}>
+                          {t("common.productDetails.OutOfStock")}
+                        </Text>
+                      </View>
+                      <TouchableOpacity
+                        onPress={handleCheckboxChange}
+                        style={[
+                          styles.notifyMeButton,
+                          {
+                            backgroundColor: check ? "#ECFDF5" : "#EEF2FF",
+                            borderColor: check ? "#16A34A" : "#C7D2FE",
+                          },
+                        ]}
+                      >
+                        {check ? (
+                          <>
+                            <BellFilled color="#16A34A" />
+                            <Text style={{ fontSize: isTablet ? 14 : 12, fontWeight: "700", color: "#15803D", marginLeft: 6 }}>
+                              {t("common.Notified")}
+                            </Text>
+                          </>
+                        ) : (
+                          <>
+                            <BellOutline color="#223794" />
+                            <Text style={{ fontSize: isTablet ? 14 : 12, fontWeight: "700", color: "#223794", marginLeft: 6 }}>
+                              {t("common.NotifyMe")}
+                            </Text>
+                          </>
+                        )}
+                      </TouchableOpacity>
+                    </View>
                   ) : null}
                 </View>
               </View>
             ) : (
               <View style={{ flex: 1, justifyContent: 'space-between' }}>
-                <View style={{ paddingHorizontal: 12, marginTop: 8 }}>
+                <TouchableOpacity
+                  activeOpacity={0.75}
+                  onPress={() => setProductDetailVisible(true)}
+                  style={styles.gridTitleSlot}
+                >
                   <Text style={styles.subtitle} numberOfLines={2}>
                     {item?.name}
                   </Text>
-                </View>
-                <View style={{ paddingHorizontal: 12, paddingBottom: 12, marginTop: 12 }}>
+                </TouchableOpacity>
+                <View style={{ marginTop: 12 }}>
                   <TouchableOpacity
-                    onPress={() => {
-                      navigation.navigate("Login");
-                    }}
-                    style={{
-                      backgroundColor: "rgba(239, 68, 68, 0.08)",
-                      paddingVertical: 10,
-                      borderRadius: 8,
-                      borderWidth: 1,
-                      borderColor: "rgba(239, 68, 68, 0.15)",
-                      alignItems: "center"
-                    }}
+                    onPress={() => navigation.navigate("Login")}
+                    style={styles.loginPriceBtn}
                   >
-                    <Text style={[styles.loginToSeePriceText, { paddingHorizontal: 0, width: "auto", color: "#EF4444", fontWeight: "700", fontSize: 13 }]}>{t("common.LoginToSeePrice")}</Text>
+                    <Text style={styles.loginPriceBtnText}>{t("common.LoginToSeePrice")}</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -594,313 +599,299 @@ const ProductItem = React.memo(({ item, session, viewType, removeWishlist = fals
           style={[
             styles.card,
             styles.additionalCard,
+            cardWidth ? { width: cardWidth } : null,
           ]}
         >
-          {item?.ExpiryRule && (
-            <View
-              style={{
-                position: 'absolute',
-                top: -5,
-                right: 8,
-                backgroundColor: '#223794',
-                paddingVertical: 4,
-                paddingHorizontal: 8,
-                borderRadius: 8,
-                justifyContent: 'center',
-                alignItems: 'center',
-                zIndex: 1000,
-                shadowColor: '#000',
-                shadowOffset: { width: 0, height: 1 },
-                shadowOpacity: 0.1,
-                shadowRadius: 2,
-                elevation: 2,
-              }}
-            >
-              <Text
-                style={{
-                  color: '#fff',
-                  fontWeight: '700',
-                  fontSize: 12,
-                  textAlign: 'center',
-                  fontFamily: 'SF Pro Text',
-                }}
-              >
-                -{item?.ExpiryRule?.deductionPercentage}%
-              </Text>
-            </View>
-          )}
           <View style={styles.ListOuterContainer}>
-            <View style={{ width: windowWidth * 0.20, margin: 20 }}>
-              <Animatable.View
-                animation="pulse"
-                duration={2000}
-                iterationCount={1} // Add infinite bounce animation
-                style={styles.listInnerContainer}
-              >
-                <TouchableOpacity
-                  onPress={() => {
-                    setProductDetailVisible(true)
-                  }}
-                >
-                  <ActivityIndicator size="small" color={COLOURS.blue} style={styles.loader} animating={isLoading} />
-                  <FastImage
-                    style={[
-                      styles.stretch,
-                      {
-                        width: "100%",
-                        height: "100%",
-                        aspectRatio: 1 / 1.2,
-                        opacity: isLoading ? 0 : 1, // Hide image while loading
-                      },
-                    ]}
-                    source={{
-                      uri: `${IMAGE_BASE_URL}/${item?.images?.find((image: any) => image?.primaryImage)?.imagePath || item?.images?.[0]?.imagePath || "images/default-pro.jpg"}`,
-                      cache: FastImage.cacheControl.immutable, // Cache but don't delay render
-                    }}
-                    onLoadStart={handleLoadStart}
-                    onLoad={handleLoad}
-                    onError={handleError}
-                    resizeMode="contain"
-                  />
+            <TouchableOpacity
+              activeOpacity={0.9}
+              onPress={() => setProductDetailVisible(true)}
+              style={styles.listImageStage}
+            >
+              <ActivityIndicator size="small" color={COLOURS.blue} style={styles.loader} animating={isLoading} />
+              <FastImage
+                style={[
+                  styles.stretch,
+                  {
+                    width: "100%",
+                    height: "100%",
+                    opacity: isLoading ? 0 : 1,
+                  },
+                ]}
+                source={{
+                  uri: `${IMAGE_BASE_URL}/${item?.images?.find((image: any) => image?.primaryImage)?.imagePath || item?.images?.[0]?.imagePath || "images/default-pro.jpg"}`,
+                  cache: FastImage.cacheControl.immutable,
+                }}
+                onLoadStart={handleLoadStart}
+                onLoad={handleLoad}
+                onError={handleError}
+                resizeMode="contain"
+              />
+              {(item?.actualPrice > 0 || item?.ExpiryRule) && (
+                <View style={[styles.badgeStackTopLeft, { top: 5, left: 5 }]} pointerEvents="none">
                   {item?.actualPrice > 0 && (
-                    <View style={[styles.ribbonWrapperList, { top: 0 }]}>
-                      <Text style={styles.ribbonList}>On Sale!</Text>
+                    <View style={styles.saleBadge}>
+                      <Text style={styles.saleBadgeText}>On Sale!</Text>
                     </View>
                   )}
-
-                  <View style={[styles.bottomRightIconContainerList, { display: item?.halal ? "flex" : "none" }]}>
-                    <FastImage
-                      source={require('../../assets/images/halal.png')}
-                      style={styles.bottomRightIconList}
-                      resizeMode={FastImage.resizeMode.contain}
-                    />
-                  </View>
-
-                </TouchableOpacity>
-              </Animatable.View>
-            </View>
-
-            <View
-              style={{
-                width: windowWidth * 0.60,
-              }}
-            >
-              <View
-                style={styles.listTextContainer}
-              >
-                <View
-                  style={{
-                    justifyContent: "space-between",
-                  }}
-                >
-                  <View style={{ display: "flex", flexDirection: "row", justifyContent: "space-between", alignItems: "center", width: windowWidth * 0.55 }}>
-                    <View>
-                      <Text
-                        style={session?.user?.role != 0 ? [styles.listTextInnerContainer, { maxWidth: windowWidth * 0.50 }] : [styles.listTextInnerContainer]}
-                      >
-                        {!isTablet ? item?.name?.length > 45
-                          ? `${item?.name}`.slice(0, 45) + "..."
-                          : `${item?.name}` : item?.name?.length > 60
-                          ? `${item?.name}`.slice(0, 60) + "..."
-                          : `${item?.name}`}
+                  {item?.ExpiryRule && (
+                    <View style={styles.discountBadge}>
+                      <Text style={styles.discountBadgeText}>
+                        -{item?.ExpiryRule?.deductionPercentage}%
                       </Text>
-                    </View>
-                    <View style={{ display: session?.user?.role == 0 ? "flex" : "none" }}>
-                      <WishlistAction product={item} removeWishlist={removeWishlist} />
-                    </View>
-                  </View>
-                  {session &&
-                    session?.user?.status === "authenticated" &&
-                    session?.user?.accessToken ? (
-                    <View
-                      style={styles.stockContainer}
-                    >
-                      <View
-                        style={styles.stockInnerContainer}
-                      >
-                        <View style={{ width: windowWidth * 0.35, marginVertical: 3 }}>
-                          <PriceLabel product={item} session={session} />
-                        </View>
-
-                        <View style={{ width: windowWidth * 0.15 }}>
-                          {item?.availability ? (
-                            <Text
-                              style={{
-                                color: "green",
-                                fontSize: isTablet ? 16 : 14
-                              }}
-                            >
-                              {t("common.productDetails.InStock")}
-                            </Text>
-                          ) : (
-                            <Text
-                              style={{
-                                color: "red",
-                                fontSize: isTablet ? 16 : 14
-                              }}
-                            >
-                              {t("common.productDetails.OutOfStock")}
-                            </Text>
-                          )}
-                        </View>
-                      </View>
-                      <View style={{ marginVertical: 2 }}>
-                        <Text style={{ color: "#424242", fontSize: isTablet ? 16 : 14 }}>
-                          {(item?.cent !== 1 && item?.cent !== "1" && (
-                            item?.pfand !== undefined && item?.pfand !== null
-                              ? Number(item?.pfand) > 0
-                              : item?.cent === 0 ||
-                              item?.cent === "0" ||
-                              item?.cent === 0.25 ||
-                              item?.cent === "0.25" ||
-                              (Number(item?.cent) > 0)
-                          )) ? `zzgl. ${t("common.productDetails.Cent")} : ${formatEuropeNumbers(
-                            Number(
-                              item?.pfand !== undefined &&
-                                item?.pfand !== null
-                                ? item.pfand
-                                : 0.25,
-                            ).toFixed(4),
-                          )} €` : ""}
-                        </Text>
-                      </View>
-                      {(item?.isKastenpfandEnabled === true || item?.isKastenpfandEnabled === 1) && Number(item?.kastenpfand || 0) > 0 ? (
-                        <View style={{ marginVertical: 2 }}>
-                          <Text style={{ color: "#424242", fontSize: isTablet ? 16 : 14 }}>
-                            zzgl. {t("common.productDetails.Kastenpfand") || "Kastenpfand"} : {formatEuropeNumbers(Number(item.kastenpfand).toFixed(4))} €
-                          </Text>
-                        </View>
-                      ) : null}
-                      <View style={{ marginVertical: 2 }}>
-                        {item?.expiryDate ? <View style={{}}>
-                          <Text style={{ color: "green", fontSize: isTablet ? 16 : 14 }}>MHD :  {convertDateFormat(item?.expiryDate)}</Text>
-                        </View> : <></>
-                        }
-                      </View>
-                      {!comeFromAdminPanel && item?.availability ? (
-                        <View style={[styles.Listcontainer, comeFromAdminPanel && { display: 'none', height: 0, marginVertical: 0 }]}>
-                          {isAddedToCart ? (
-                            <Text style={[styles.addedToCartTextList]}>
-                              {t("common.addedToCardUpdateQty")}
-                            </Text>
-                          ) : (
-                            <>
-                              <Quantities
-                                quantity={quantity}
-                                setQuantity={setQuantity}
-                                size={20}
-                                setQuantityError={setQuantityError}
-                                width={windowWidth * 0.28}
-                                btnSize={14}
-                              />
-                              {!!quantityError ? (
-                                <View style={styles.errorContainerList}>
-                                  <Text style={styles.errorTextList}>
-                                    {quantityError}
-                                  </Text>
-                                </View>
-                              ) : (
-                                <PrimaryButton
-                                  onPress={addToCartHandler}
-                                  loadingText="Wait..."
-                                  style={styles.button}
-                                  disabled={!!quantityError || loadingProductId === item?.id}
-                                  width={windowWidth * 0.24}
-                                >
-                                  {loadingProductId === item?.id ? (
-                                    <View style={styles.listLoadingContainer}>
-                                      <ActivityIndicator size="small" color="#fff" />
-                                      <Text style={styles.addingPopup}>{t("popupmessage.Adding")}</Text>
-                                    </View>
-                                  ) : (
-                                    <Text style={{ fontSize: isTablet ? 15 : 12, fontWeight: "700", color: "#FFFFFF" }}>{t("common.addCardShort")}</Text>
-                                  )}
-                                </PrimaryButton>
-                              )}
-                            </>
-                          )}
-                        </View>
-                      ) : !comeFromAdminPanel ? (
-                        <TouchableOpacity
-                          onPress={handleCheckboxChange}
-                          style={{
-                            flexDirection: "row",
-                            justifyContent: "center",
-                            alignItems: "center",
-                            height: 32,
-                            borderRadius: 8,
-                            borderWidth: 1,
-                            width: windowWidth * 0.38,
-                            marginVertical: 4,
-                            backgroundColor: check ? "rgba(22, 163, 74, 0.08)" : "transparent",
-                            borderColor: check ? "#16A34A" : "#223794",
-                          }}
-                        >
-                          {check ? (
-                            <>
-                              <BellFilled color="#16A34A" />
-                              <Text style={{ fontSize: isTablet ? 14 : 11, fontWeight: "700", color: "#16A34A", marginLeft: 4 }}>
-                                {t("common.Notified")}
-                              </Text>
-                            </>
-                          ) : (
-                            <>
-                              <BellOutline color="#223794" />
-                              <Text style={{ fontSize: isTablet ? 14 : 11, fontWeight: "700", color: "#223794", marginLeft: 4 }}>
-                                {t("common.NotifyMe")}
-                              </Text>
-                            </>
-                          )}
-                        </TouchableOpacity>
-                      ) : null
-                      }
-                    </View>
-                  ) : (
-                    <View
-                      style={styles.ListLoginToSee}
-                    >
-                      <TouchableOpacity
-                        onPress={() => {
-                          navigation.navigate("Login");
-                        }}
-                      >
-                        <Text style={{ color: "red", fontSize: isTablet ? 17 : 14 }}>{t("common.LoginToSeePrice")}</Text>
-                      </TouchableOpacity>
                     </View>
                   )}
                 </View>
+              )}
+              {item?.halal ? (
+                <View style={[styles.bottomRightIconContainerList, { bottom: 4, right: 4 }]}>
+                  <FastImage
+                    source={require('../../assets/images/halal.png')}
+                    style={{ width: 22, height: 22 }}
+                    resizeMode={FastImage.resizeMode.contain}
+                  />
+                </View>
+              ) : null}
+            </TouchableOpacity>
+
+            <View style={styles.listRightColumn}>
+              <View style={styles.listTitleRow}>
+                <TouchableOpacity style={{ flex: 1, paddingRight: 8 }} activeOpacity={0.75} onPress={() => setProductDetailVisible(true)}>
+                  <Text style={styles.listTextInnerContainer} numberOfLines={2}>
+                    {item?.name}
+                  </Text>
+                </TouchableOpacity>
+                {(session?.user?.role == 0 || currentRouteName === "WishListScreen") && !removeWishlist && (
+                  <View style={styles.wishlistInlinePill}>
+                    <WishlistAction product={item} currentRouteName={currentRouteName} removeWishlist={removeWishlist} size={18} />
+                  </View>
+                )}
               </View>
+
+              {session &&
+                session?.user?.status === "authenticated" &&
+                session?.user?.accessToken ? (
+                <View style={styles.stockContainer}>
+                  <View style={styles.stockInnerContainer}>
+                    <View style={{ flex: 1 }}>
+                      <PriceLabel product={item} session={session} />
+                    </View>
+                    <View
+                      style={[
+                        styles.stockBadgeInline,
+                        item?.availability ? styles.stockBadgeIn : styles.stockBadgeOut,
+                      ]}
+                    >
+                      <View
+                        style={[
+                          styles.stockDot,
+                          { backgroundColor: item?.availability ? "#16A34A" : "#EF4444" },
+                        ]}
+                      />
+                      <Text
+                        style={[
+                          styles.stockBadgeText,
+                          { color: item?.availability ? "#15803D" : "#DC2626" },
+                        ]}
+                      >
+                        {item?.availability ? t("common.productDetails.InStock") : t("common.productDetails.OutOfStock")}
+                      </Text>
+                    </View>
+                  </View>
+
+                  {renderMetaPills()}
+
+                  {!comeFromAdminPanel && item?.availability ? (
+                    <View style={[styles.Listcontainer, comeFromAdminPanel && { display: 'none', height: 0, marginVertical: 0 }]}>
+                      {isAddedToCart ? (
+                        <Text style={[styles.addedToCartTextList, { flex: 1, marginTop: 0 }]}>
+                          {t("common.addedToCardUpdateQty")}
+                        </Text>
+                      ) : (
+                        <>
+                          <View style={{ flex: 1 }}>
+                            <Quantities
+                              quantity={quantity}
+                              setQuantity={setQuantity}
+                              size={20}
+                              setQuantityError={setQuantityError}
+                              width="100%"
+                              btnSize={14}
+                            />
+                          </View>
+                          {!!quantityError ? (
+                            <View style={styles.errorContainerList}>
+                              <Text style={styles.errorTextList}>
+                                {quantityError}
+                              </Text>
+                            </View>
+                          ) : (
+                            <PrimaryButton
+                              onPress={addToCartHandler}
+                              loadingText="Wait..."
+                              style={[styles.button, { paddingHorizontal: 12, minWidth: 96 }]}
+                              disabled={!!quantityError || loadingProductId === item?.id}
+                              width={isTablet ? 132 : 108}
+                            >
+                              {loadingProductId === item?.id ? (
+                                <View style={styles.listLoadingContainer}>
+                                  <ActivityIndicator size="small" color="#fff" />
+                                  <Text style={styles.addingPopup}>{t("popupmessage.Adding")}</Text>
+                                </View>
+                              ) : (
+                                <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
+                                  <Svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                                    <Path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                                    <Path d="M3 6h18" />
+                                    <Path d="M16 10a4 4 0 0 1-8 0" />
+                                  </Svg>
+                                  <Text style={{ fontSize: isTablet ? 14 : 12, fontWeight: "700", color: "#FFFFFF" }}>{t("common.addCardShort")}</Text>
+                                </View>
+                              )}
+                            </PrimaryButton>
+                          )}
+                        </>
+                      )}
+                    </View>
+                  ) : !comeFromAdminPanel ? (
+                    <TouchableOpacity
+                      onPress={handleCheckboxChange}
+                      style={[
+                        styles.notifyMeButton,
+                        {
+                          marginTop: 8,
+                          height: 34,
+                          width: undefined,
+                          paddingHorizontal: 14,
+                          alignSelf: "flex-start",
+                          backgroundColor: check ? "#ECFDF5" : "#EEF2FF",
+                          borderColor: check ? "#16A34A" : "#C7D2FE",
+                        },
+                      ]}
+                    >
+                      {check ? (
+                        <>
+                          <BellFilled color="#16A34A" />
+                          <Text style={{ fontSize: isTablet ? 14 : 12, fontWeight: "700", color: "#15803D", marginLeft: 5 }}>
+                            {t("common.Notified")}
+                          </Text>
+                        </>
+                      ) : (
+                        <>
+                          <BellOutline color="#223794" />
+                          <Text style={{ fontSize: isTablet ? 14 : 12, fontWeight: "700", color: "#223794", marginLeft: 5 }}>
+                            {t("common.NotifyMe")}
+                          </Text>
+                        </>
+                      )}
+                    </TouchableOpacity>
+                  ) : null}
+                </View>
+              ) : (
+                <View style={styles.ListLoginToSee}>
+                  <TouchableOpacity
+                    onPress={() => navigation.navigate("Login")}
+                    style={[styles.loginPriceBtn, { alignSelf: "flex-start", paddingHorizontal: 14 }]}
+                  >
+                    <Text style={styles.loginPriceBtnText}>{t("common.LoginToSeePrice")}</Text>
+                  </TouchableOpacity>
+                </View>
+              )}
             </View>
           </View>
         </View>
       )}
 
-      <Modal visible={productDetailVisible} transparent={true} animationType="slide">
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContainer}>
-            <Pressable onPress={() => setProductDetailVisible(false)}
-              style={({ pressed }) => [
-                styles.cartIcon,
-                pressed ? styles.pressedStyle : null,
-              ]}><CrossIcon /></Pressable>
-            <ScrollView contentContainerStyle={{ paddingBottom: 40, marginHorizontal: "auto", width: windowWidth - 30 }} showsVerticalScrollIndicator={false}>
+      <Modal visible={productDetailVisible} transparent={true} animationType="slide" onRequestClose={() => setProductDetailVisible(false)}>
+        <View
+          style={[
+            styles.modalOverlay,
+            Platform.OS === "web" ? ({ overscrollBehavior: "contain" } as any) : null,
+          ]}
+        >
+          <View
+            style={[
+              styles.modalContainer,
+              {
+                height: Math.round(liveHeight * 0.88),
+                maxHeight: Math.round(liveHeight * 0.9),
+              },
+            ]}
+          >
+            <View style={styles.modalDragHandle} />
+            <View style={styles.modalHeaderRow}>
+              <View style={styles.modalHeaderLeft}>
+                {(item?.brand?.name || item?.categoryInfo?.name) ? (
+                  <View style={styles.modalCategoryPill}>
+                    <Text style={styles.modalCategoryPillText} numberOfLines={1}>
+                      {item?.brand?.name || item?.categoryInfo?.name}
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
+              <View style={styles.modalHeaderActions}>
+                {session &&
+                  session?.user?.status === "authenticated" &&
+                  !comeFromAdminPanel &&
+                  session?.user?.accessToken &&
+                  (session?.user?.role == 0 || currentRouteName === "WishListScreen") &&
+                  !removeWishlist && (
+                    <View style={styles.modalWishlistPill}>
+                      <WishlistAction product={item} currentRouteName={currentRouteName} removeWishlist={removeWishlist} size={18} />
+                    </View>
+                  )}
+                <Pressable
+                  onPress={() => setProductDetailVisible(false)}
+                  style={({ pressed }) => [
+                    styles.modalCloseButton,
+                    pressed ? styles.pressedStyle : null,
+                  ]}
+                >
+                  <View style={styles.modalCloseScale}>
+                    <CrossIcon />
+                  </View>
+                </Pressable>
+              </View>
+            </View>
+
+            <ScrollView
+              contentContainerStyle={styles.modalScrollContent}
+              style={[
+                styles.modalScrollView,
+                Platform.OS === "web"
+                  ? ({
+                      minHeight: 0,
+                      overflowY: "auto",
+                      overscrollBehavior: "contain",
+                      WebkitOverflowScrolling: "touch",
+                      touchAction: "pan-y",
+                    } as any)
+                  : null,
+              ]}
+              showsVerticalScrollIndicator={Platform.OS === "web"}
+              nestedScrollEnabled={true}
+              keyboardShouldPersistTaps="handled"
+            >
               <View style={styles.imageCard}>
-                <View style={{ height: 200, width: '100%' }}>
+                <View style={styles.modalGalleryStage}>
                   <Swiper
-                    height={200}
+                    height={210}
                     autoplay={false}
+                    showsHorizontalScrollIndicator={false}
+                    showsVerticalScrollIndicator={false}
+                    {...(Platform.OS === "web"
+                      ? ({ scrollViewStyle: { overflowY: "hidden", touchAction: "pan-x pan-y" } } as any)
+                      : {})}
                     dotColor="#CBD5E1"
                     activeDotColor="#223794"
-                    paginationStyle={{ bottom: -10 }}
+                    paginationStyle={{ bottom: -6 }}
                   >
-                    {item?.images.map((slide: any, index: number) => {
+                    {(item?.images?.length ? item.images : [{ imagePath: "images/default-pro.jpg" }]).map((slide: any, index: number) => {
                       const imageUrl = `${IMAGE_BASE_URL}/${slide?.imagePath || "images/default-pro.jpg"}`;
                       return (
-                        <View key={index} style={{ width: '100%', height: '100%' }}>
+                        <View key={index} style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}>
                           <Image
-                            source={{
-                              uri: imageUrl,
-                            }}
+                            source={{ uri: imageUrl }}
                             style={styles.productImage}
                             resizeMode="contain"
                           />
@@ -909,143 +900,92 @@ const ProductItem = React.memo(({ item, session, viewType, removeWishlist = fals
                     })}
                   </Swiper>
                 </View>
-                {item?.actualPrice > 0 && (
-                  <View style={{
-                    position: 'absolute',
-                    top: 12,
-                    left: 12,
-                    backgroundColor: '#EF4444',
-                    paddingVertical: 4,
-                    paddingHorizontal: 8,
-                    borderRadius: 6,
-                    zIndex: 10,
-                  }}>
-                    <Text style={{
-                      color: '#fff',
-                      fontWeight: '700',
-                      fontSize: 11,
-                      fontFamily: 'SF Pro Text',
-                      textTransform: 'uppercase'
-                    }}>
-                      Sale
-                    </Text>
-                  </View>
-                )}
-                {item?.ExpiryRule && (
-                  <View
-                    style={{
-                      position: 'absolute',
-                      top: 12,
-                      right: 12,
-                      backgroundColor: '#223794',
-                      paddingVertical: 4,
-                      paddingHorizontal: 8,
-                      borderRadius: 8,
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      zIndex: 10,
-                    }}
-                  >
-                    <Text
-                      style={{
-                        color: '#fff',
-                        fontWeight: '700',
-                        fontSize: 12,
-                        textAlign: 'center',
-                        fontFamily: 'SF Pro Text',
-                      }}
-                    >
-                      -{item?.ExpiryRule?.deductionPercentage}%
-                    </Text>
-                  </View>
-                )}
-                {item?.halal && (
-                  <View style={{
-                    position: 'absolute',
-                    bottom: 12,
-                    right: 12,
-                    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-                    borderRadius: 8,
-                    padding: 4,
-                    borderWidth: 1,
-                    borderColor: '#E2E8F0',
-                    zIndex: 10,
-                  }}>
-                    <FastImage
-                      source={require('../../assets/images/halal.png')}
-                      style={{ width: 30, height: 30 }}
-                      resizeMode={FastImage.resizeMode.contain}
-                    />
-                  </View>
-                )}
-              </View>
-              <Text style={styles.productName}>{item?.name}</Text>
-              {session &&
-                session?.user?.status === "authenticated" &&
-                session?.user?.accessToken ? (
-                <View style={styles.priceContainerDetail}>
-                  <View>
-                    {item?.availability ? (
-                      <View style={styles.inStockBadge}>
-                        <Text style={styles.inStock}>
-                          {t("common.productDetails.InStock")}
-                        </Text>
+
+                {(item?.actualPrice > 0 || item?.ExpiryRule) && (
+                  <View style={styles.badgeStackTopLeft} pointerEvents="none">
+                    {item?.actualPrice > 0 && (
+                      <View style={styles.saleBadge}>
+                        <Text style={styles.saleBadgeText}>Sale</Text>
                       </View>
-                    ) : (
-                      <View style={styles.outOfStockBadge}>
-                        <Text style={styles.outOfStock}>
-                          {t("common.productDetails.OutOfStock")}
+                    )}
+                    {item?.ExpiryRule && (
+                      <View style={styles.discountBadge}>
+                        <Text style={styles.discountBadgeText}>
+                          -{item?.ExpiryRule?.deductionPercentage}%
                         </Text>
                       </View>
                     )}
                   </View>
-                  <View>
-                    <Text style={[styles.price]}>
-                      <PriceLabel product={item} session={session} label={true} />
-                    </Text>
+                )}
+
+                {item?.halal ? (
+                  <View style={styles.modalHalalBadge}>
+                    <FastImage
+                      source={require('../../assets/images/halal.png')}
+                      style={{ width: 28, height: 28 }}
+                      resizeMode={FastImage.resizeMode.contain}
+                    />
                   </View>
-                </View>
-              ) : (
-                <View style={styles.loginContainer}>
-                  <TouchableOpacity
-                    onPress={() => {
-                      navigation.navigate("Login");
-                      setProductDetailVisible(false)
-                    }}
-                    style={{
-                      backgroundColor: "rgba(239, 68, 68, 0.08)",
-                      paddingVertical: 12,
-                      borderRadius: 10,
-                      borderWidth: 1,
-                      borderColor: "rgba(239, 68, 68, 0.15)",
-                      alignItems: "center",
-                      width: "100%"
-                    }}
-                  >
-                    <Text style={{ color: "#EF4444", fontSize: 14, fontWeight: "700", fontFamily: "SF Pro Text" }}>{t("common.LoginToSeePrice")}</Text>
-                  </TouchableOpacity>
-                </View>
-              )}
+                ) : null}
+              </View>
+
+              <View style={styles.detailSummaryCard}>
+                <Text style={styles.productName}>{item?.name}</Text>
+
+                {session &&
+                  session?.user?.status === "authenticated" &&
+                  session?.user?.accessToken ? (
+                  <View style={styles.priceContainerDetail}>
+                    <View style={{ flex: 1, marginRight: 12 }}>
+                      <PriceLabel product={item} session={session} label={true} />
+                    </View>
+                    <View
+                      style={[
+                        styles.modalStockBadge,
+                        item?.availability ? styles.inStockBadge : styles.outOfStockBadge,
+                      ]}
+                    >
+                      <View
+                        style={[
+                          styles.stockDot,
+                          { backgroundColor: item?.availability ? "#16A34A" : "#EF4444" },
+                        ]}
+                      />
+                      <Text style={item?.availability ? styles.inStock : styles.outOfStock}>
+                        {item?.availability
+                          ? t("common.productDetails.InStock")
+                          : t("common.productDetails.OutOfStock")}
+                      </Text>
+                    </View>
+                  </View>
+                ) : (
+                  <View style={styles.loginContainer}>
+                    <TouchableOpacity
+                      activeOpacity={0.8}
+                      onPress={() => {
+                        navigation.navigate("Login");
+                        setProductDetailVisible(false);
+                      }}
+                      style={styles.modalLoginPriceButton}
+                    >
+                      <Text style={styles.modalLoginPriceText}>
+                        {t("common.LoginToSeePrice")}
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
+              </View>
 
               <View style={styles.detailsCard}>
-                {(item?.cent !== 1 && item?.cent !== "1" && (
-                  item?.pfand !== undefined && item?.pfand !== null
-                    ? Number(item?.pfand) > 0
-                    : item?.cent === 0 ||
-                    item?.cent === "0" ||
-                    item?.cent === 0.25 ||
-                    item?.cent === "0.25" ||
-                    (Number(item?.cent) > 0)
-                )) ? (
+                {showPfandChip ? (
                   <View style={styles.detailRow}>
                     <Text style={styles.detailLabel}>
-                      zzgl. {t("common.productDetails.Cent")} :
+                      zzgl. {t("common.productDetails.Cent")}
                     </Text>
                     <Text style={styles.detailValue}>
                       {formatEuropeNumbers(
                         Number(
-                          item?.pfand !== undefined &&
-                            item?.pfand !== null
+                          item?.pfand !== undefined && item?.pfand !== null
                             ? item.pfand
                             : 0.25,
                         ).toFixed(4),
@@ -1053,10 +993,10 @@ const ProductItem = React.memo(({ item, session, viewType, removeWishlist = fals
                     </Text>
                   </View>
                 ) : null}
-                {(item?.isKastenpfandEnabled === true || item?.isKastenpfandEnabled === 1) && Number(item?.kastenpfand || 0) > 0 ? (
+                {showKastenpfandChip ? (
                   <View style={styles.detailRow}>
                     <Text style={styles.detailLabel}>
-                      zzgl. {t("common.productDetails.Kastenpfand") || "Kastenpfand"} :
+                      zzgl. {t("common.productDetails.Kastenpfand") || "Kastenpfand"}
                     </Text>
                     <Text style={styles.detailValue}>
                       {formatEuropeNumbers(Number(item.kastenpfand).toFixed(4))} €
@@ -1067,13 +1007,17 @@ const ProductItem = React.memo(({ item, session, viewType, removeWishlist = fals
                   <Text style={styles.detailLabel}>
                     {t("common.productDetails.Category")}
                   </Text>
-                  <Text style={styles.detailValue}>{item?.categoryInfo?.name ? item?.categoryInfo?.name : "Other category"}</Text>
+                  <Text style={styles.detailValue}>
+                    {item?.categoryInfo?.name ? item.categoryInfo.name : "Other category"}
+                  </Text>
                 </View>
                 <View style={styles.detailRow}>
                   <Text style={styles.detailLabel}>
                     {t("common.productDetails.Brand")}
                   </Text>
-                  <Text style={styles.detailValue}>{item?.brand?.name ? item?.brand?.name : "Other brand"}</Text>
+                  <Text style={styles.detailValue}>
+                    {item?.brand?.name ? item.brand.name : "Other brand"}
+                  </Text>
                 </View>
                 <View style={styles.detailRow}>
                   <Text style={styles.detailLabel}>
@@ -1082,23 +1026,31 @@ const ProductItem = React.memo(({ item, session, viewType, removeWishlist = fals
                   <Text style={styles.detailValue}>{item?.EANNumber}</Text>
                 </View>
 
-                <View style={styles.detailRow}>
-                  <BarcodeComponent
-                    value={item?.EANNumber}
-                    height={60}
-                    displayValue={true}
-                  />
-                </View>
+                {item?.expiryDate ? (
+                  <View style={styles.detailRow}>
+                    <Text style={styles.detailLabel}>
+                      {t("common.productDetails.expiryDate")}
+                    </Text>
+                    <Text style={styles.detailValue}>
+                      {dayjs(item.expiryDate).isValid()
+                        ? dayjs(item.expiryDate).format("DD.MM.YYYY")
+                        : formattedExpiryDate}
+                    </Text>
+                  </View>
+                ) : null}
 
-                <View style={[styles.detailRow, { borderBottomWidth: 0 }]}>
-                  <Text style={styles.detailLabel}>
-                    {t("common.productDetails.expiryDate")}
-                  </Text>
-                  <Text style={styles.detailValue}>{convertDateFormat(item?.expiryDate)}</Text>
-                </View>
+                {item?.EANNumber ? (
+                  <View style={styles.modalBarcodeBox}>
+                    <BarcodeComponent
+                      value={item?.EANNumber}
+                      height={56}
+                      displayValue={true}
+                    />
+                  </View>
+                ) : null}
               </View>
 
-              {(!!item?.shortDescription?.trim() || !!item?.longDescription?.trim()) && (
+              {(Boolean(item?.shortDescription?.trim()) || Boolean(item?.longDescription?.trim())) && (
                 <View style={styles.headingContainer}>
                   <Text style={styles.headingText}>
                     {t("common.productDetails.AboutThisItem")}
@@ -1106,115 +1058,100 @@ const ProductItem = React.memo(({ item, session, viewType, removeWishlist = fals
                 </View>
               )}
 
-              {/* Short Description Row */}
-              {item?.shortDescription?.trim() && (
+              {Boolean(item?.shortDescription?.trim()) && (
                 <View style={styles.shortDescriptionContainer}>
-                  <Text style={styles.shortDescriptionText}>{language == "en"
-                    ? item?.shortDescription
-                    : item?.shortDescriptionDe}</Text>
+                  <Text style={styles.shortDescriptionText}>
+                    {language == "en" ? item?.shortDescription : item?.shortDescriptionDe}
+                  </Text>
                 </View>
               )}
 
-              {/* Long Description Row */}
-              {item?.longDescription?.trim() && (
+              {Boolean(item?.longDescription?.trim()) && (
                 <View style={styles.longDescriptionContainer}>
-                  <Text style={styles.longDescriptionText}>{language == "en"
-                    ? item?.longDescription
-                    : item?.longDescriptionDe}</Text>
+                  <Text style={styles.longDescriptionText}>
+                    {language == "en" ? item?.longDescription : item?.longDescriptionDe}
+                  </Text>
                 </View>
               )}
-
-              {session &&
-                session?.user?.status === "authenticated" && !comeFromAdminPanel &&
-                session?.user?.accessToken ? (
-                <View>
-                  {item?.availability ? (
-                    <View>
-                      {isAddedToCart ? (
-                        <View style={{ width: "100%", paddingHorizontal: 16, marginTop: 12 }}>
-                          <Text style={styles.addedToCartTextModal}>
-                            {t("common.addedToCardUpdateQty")}
-                          </Text>
-                        </View>
-                      ) : (
-                        <>
-                          <View style={styles.actionRow}>
-                            <View style={styles.quantityWrapper}>
-                              <Quantities
-                                quantity={quantity}
-                                setQuantity={setQuantity}
-                                size={32}
-                                setQuantityError={setQuantityError}
-                                width="100%"
-                              />
-                            </View>
-                            <View style={styles.buttonWrapper}>
-                              {!!quantityError ? (
-                                <View style={styles.errorContainerDetail}>
-                                  <Text style={styles.errorTextDetail}>{quantityError}</Text>
-                                </View>
-                              ) : (
-                                <PrimaryButton
-                                  onPress={addToCartHandler}
-                                  loadingText="Wait..."
-                                  style={styles.addToCartButton}
-                                  disabled={!!quantityError || loadingProductId === item?.id}
-                                  width="100%"
-                                  height={48}
-                                  justifyContent={"center"}
-                                >
-                                  {loadingProductId === item?.id ? (
-                                    <View style={styles.addToCartContainer}>
-                                      <ActivityIndicator size="small" color="#fff" />
-                                      <Text style={styles.addToCartText}>{t("popupmessage.AddingToCart")}</Text>
-                                    </View>
-                                  ) : (
-                                    <Text style={{ fontSize: isTablet ? 16 : 14, fontWeight: "700", color: "#FFFFFF" }}>{t("common.addCard")}</Text>
-                                  )}
-                                </PrimaryButton>
-                              )}
-                            </View>
-                          </View>
-                        </>
-                      )}
-                    </View>
-                  ) : (
-                    <View style={{ marginHorizontal: 16, marginTop: 20 }}>
-                      <TouchableOpacity
-                        onPress={handleCheckboxChange}
-                        style={{
-                          flexDirection: "row",
-                          justifyContent: "center",
-                          alignItems: "center",
-                          height: 48,
-                          borderRadius: 10,
-                          borderWidth: 1,
-                          width: windowWidth - 62,
-                          backgroundColor: check ? "rgba(22, 163, 74, 0.08)" : "transparent",
-                          borderColor: check ? "#16A34A" : "#223794",
-                        }}
-                      >
-                        {check ? (
-                          <>
-                            <BellFilled color="#16A34A" />
-                            <Text style={{ fontSize: isTablet ? 16 : 14, fontWeight: "700", color: "#16A34A", marginLeft: 6 }}>
-                              {t("common.Notified")}
-                            </Text>
-                          </>
-                        ) : (
-                          <>
-                            <BellOutline color="#223794" />
-                            <Text style={{ fontSize: isTablet ? 16 : 14, fontWeight: "700", color: "#223794", marginLeft: 6 }}>
-                              {t("common.NotifyMe")}
-                            </Text>
-                          </>
-                        )}
-                      </TouchableOpacity>
-                    </View>
-                  )}
-                </View>
-              ) : null}
             </ScrollView>
+
+            {session &&
+              session?.user?.status === "authenticated" &&
+              !comeFromAdminPanel &&
+              session?.user?.accessToken ? (
+              <View style={styles.modalFooterBar}>
+                {item?.availability ? (
+                  isAddedToCart ? (
+                    <Text style={styles.addedToCartTextModal}>
+                      {t("common.addedToCardUpdateQty")}
+                    </Text>
+                  ) : (
+                    <View style={styles.actionRow}>
+                      <View style={styles.quantityWrapper}>
+                        <Quantities
+                          quantity={quantity}
+                          setQuantity={setQuantity}
+                          size={34}
+                          setQuantityError={setQuantityError}
+                          width="100%"
+                        />
+                      </View>
+                      <View style={styles.buttonWrapper}>
+                        {quantityError ? (
+                          <View style={styles.errorContainerDetail}>
+                            <Text style={styles.errorTextDetail}>{quantityError}</Text>
+                          </View>
+                        ) : (
+                          <PrimaryButton
+                            onPress={addToCartHandler}
+                            loadingText="Wait..."
+                            style={styles.addToCartButton}
+                            disabled={!!quantityError || loadingProductId === item?.id}
+                            width="100%"
+                            height={48}
+                            justifyContent={"center"}
+                          >
+                            {loadingProductId === item?.id ? (
+                              <View style={styles.addToCartContainer}>
+                                <ActivityIndicator size="small" color="#fff" />
+                                <Text style={styles.addToCartText}>{t("popupmessage.AddingToCart")}</Text>
+                              </View>
+                            ) : (
+                              <Text style={styles.modalAddToCartText}>{t("common.addCard")}</Text>
+                            )}
+                          </PrimaryButton>
+                        )}
+                      </View>
+                    </View>
+                  )
+                ) : (
+                  <TouchableOpacity
+                    activeOpacity={0.8}
+                    onPress={handleCheckboxChange}
+                    style={[
+                      styles.modalNotifyButton,
+                      check && styles.modalNotifyButtonActive,
+                    ]}
+                  >
+                    {check ? (
+                      <>
+                        <BellFilled color="#16A34A" />
+                        <Text style={[styles.modalNotifyButtonText, { color: "#16A34A" }]}>
+                          {t("common.Notified")}
+                        </Text>
+                      </>
+                    ) : (
+                      <>
+                        <BellOutline color="#223794" />
+                        <Text style={[styles.modalNotifyButtonText, { color: "#223794" }]}>
+                          {t("common.NotifyMe")}
+                        </Text>
+                      </>
+                    )}
+                  </TouchableOpacity>
+                )}
+              </View>
+            ) : null}
           </View>
         </View>
       </Modal>

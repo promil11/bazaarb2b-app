@@ -1,48 +1,53 @@
 import { StyleSheet } from "react-native";
 import { windowWidth } from "../../../constants/common.constants";
 
+const isTablet = windowWidth >= 600;
+
 const styles = StyleSheet.create({
+  tileWrapper: {
+    width: "100%",
+    alignItems: "center",
+  },
   iconContainer: {
-    width: windowWidth >= 600 ? 60 : 50,
-    height: windowWidth >= 600 ? 60 : 50,
-    borderRadius: windowWidth >= 600 ? 30 : 25,
-    backgroundColor: '#ffffff',
+    width: "100%",
+    height: isTablet ? 88 : 74,
+    borderRadius: 18,
     justifyContent: "center",
     alignItems: "center",
-    marginBottom: 6,
+    marginBottom: 7,
+    padding: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    shadowColor: '#0F172A',
+    borderColor: "rgba(34, 55, 148, 0.06)",
+    shadowColor: "#0F172A",
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 4,
-    elevation: 2,
+    shadowOpacity: 0.04,
+    shadowRadius: 5,
+    elevation: 1,
   },
   selectedIconContainer: {
-    backgroundColor: '#223794',
-    borderColor: '#223794',
-    shadowColor: '#223794',
+    borderColor: "#223794",
+    borderWidth: 2,
+    shadowColor: "#223794",
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
+    shadowOpacity: 0.18,
+    shadowRadius: 8,
   },
-  icon: {
-    justifyContent: "center",
-    alignItems: "center",
+  iconImage: {
+    width: isTablet ? 48 : 38,
+    height: isTablet ? 48 : 38,
   },
   text: {
-    fontSize: windowWidth >= 600 ? 13 : 11,
+    fontSize: isTablet ? 13 : 11,
     fontWeight: "600",
-    lineHeight: windowWidth >= 600 ? 15 : 12,
+    lineHeight: isTablet ? 16 : 14,
     fontFamily: "SF Pro Text",
-    color: "#475569",
+    color: "#334155",
     textAlign: "center",
-    marginTop: 2,
     paddingHorizontal: 2,
   },
   selectedText: {
     color: "#223794",
-    fontWeight: "700",
+    fontWeight: "800",
   },
 });
 

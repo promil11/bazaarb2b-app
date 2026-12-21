@@ -282,71 +282,56 @@ const AddressForm = ({ t, COLOURS, formAddress, setModalVisible, handleNextStep,
     false: isDarkMode ? "#555555" : "#555555" // Unchecked state (white in dark mode, black in light mode)
   };
 
-  return (
+  const isShippingType = formAddress?.addressType === 1;
 
+  return (
     <SafeAreaView style={styles.modalContainer}>
       <View style={styles.modalView}>
-        <Pressable style={({ pressed }) => [
-          styles.button, { position: "absolute", right: 10, padding: 10, marginBottom: 10, zIndex: 1000, marginTop: 10 },
-          pressed ? styles.pressedStyle : null,
-        ]} onPress={() => { setModalVisible(false); typeof setShowAddressListModal === 'function' && setShowAddressListModal(true) }}><CrossIcon />
-        </Pressable>
-
-        <ScrollView showsVerticalScrollIndicator={false} ref={scrollViewRefForScrolling}>
-          {/* <ScrollView showsVerticalScrollIndicator={false} ref={scrollViewRef}> */}
-          <View style={{
-            backgroundColor: "rgba(34, 55, 148, 0.05)",
-            borderRadius: 12,
-            paddingHorizontal: 16,
-            paddingVertical: 14,
-            marginTop: 20,
-            marginBottom: 16,
-            flexDirection: "row",
-            alignItems: "center"
-          }}>
-            <View style={{
-              width: 40,
-              height: 40,
-              borderRadius: 20,
-              backgroundColor: "rgba(34, 55, 148, 0.1)",
-              justifyContent: "center",
-              alignItems: "center",
-              marginRight: 12
-            }}>
-              {formAddress.addressType === 1 ? <ShippingIcon /> : <BillingIcon />}
+        <View style={styles.modalHeaderBar}>
+          <View style={styles.modalHeaderLeft}>
+            <View
+              style={[
+                styles.modalHeaderIcon,
+                { backgroundColor: isShippingType ? "#EEF2FF" : "#ECFDF5" },
+              ]}
+            >
+              {isShippingType ? <ShippingIcon /> : <BillingIcon />}
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={{
-                color: "#1E293B",
-                fontWeight: "800",
-                fontSize: 16,
-                fontFamily: "SF Pro Text"
-              }}>
-                {formAddress.addressType === 1 
+              <Text style={styles.modalHeaderTitle} numberOfLines={1}>
+                {isShippingType
                   ? t("adminMenu.userSection.createUserForm.ShippingAddress")
                   : t("adminMenu.userSection.createUserForm.BillingAddress")}
               </Text>
-              <Text style={{
-                color: "#64748B",
-                fontSize: 12,
-                marginTop: 2,
-                fontFamily: "SF Pro Text"
-              }}>
+              <Text style={styles.modalHeaderSubtitle} numberOfLines={2}>
                 {t("common.addressSavedMsg")}
               </Text>
             </View>
           </View>
+
+          <Pressable
+            style={({ pressed }) => [
+              styles.closeCircleBtn,
+              pressed ? styles.pressedStyle : null,
+            ]}
+            onPress={() => {
+              setModalVisible(false);
+              typeof setShowAddressListModal === "function" &&
+                setShowAddressListModal(true);
+            }}
+          >
+            <CrossIcon />
+          </Pressable>
+        </View>
+
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          ref={scrollViewRefForScrolling}
+          contentContainerStyle={styles.formScrollContent}
+          keyboardShouldPersistTaps="handled"
+        >
           {((formAddress.addressType === 1 && isSameAsShipping?.length == 0 && isSameAsBilling?.length > 0) || (formAddress.addressType === 2 && isSameAsBilling?.length == 0 && isSameAsShipping?.length > 0)) &&
-            <View style={{
-              flexDirection: "row",
-              alignItems: "center",
-              backgroundColor: "#FFFFFF",
-              borderWidth: 1,
-              borderColor: "#E2E8F0",
-              borderRadius: 12,
-              padding: 12,
-              marginBottom: 16,
-            }}>
+            <View style={styles.sameAsCard}>
               <CheckBox
                 value={sameAsShipping}
                 onValueChange={() => {
@@ -386,7 +371,7 @@ const AddressForm = ({ t, COLOURS, formAddress, setModalVisible, handleNextStep,
                   })
                 }}
               />
-              <Text style={{ fontWeight: "600", fontSize: 14, marginLeft: 8, color: "#1E293B", fontFamily: "SF Pro Text" }}>
+              <Text style={styles.sameAsLabel}>
                 {formAddress.addressType === 1 ? `${t("adminMenu.userSection.createUserForm.SameAsBillingAddress")} ?` : `${t("adminMenu.userSection.createUserForm.SameAsShippingAddress")} ?`}
               </Text>
             </View>}
@@ -651,7 +636,7 @@ const AddressForm = ({ t, COLOURS, formAddress, setModalVisible, handleNextStep,
                   )}
                 </View>
 
-                <View style={[styles.inputContainer, { marginBottom: 10 }]}>
+                <View style={styles.toggleCard}>
                   <ToggleSwitch
                     label={`${t("adminMenu.userSection.createUserForm.MarkAsDefault")}`}
                     value={values.isDefault}
@@ -671,19 +656,15 @@ const AddressForm = ({ t, COLOURS, formAddress, setModalVisible, handleNextStep,
 
                     <Button
                       mode="contained"
-                      style={{
-                        backgroundColor: COLOURS.blue,
-                        borderRadius: 10,
-                        height: 48,
-                        justifyContent: "center",
-                      }}
+                      style={styles.saveButton}
+                      contentStyle={{ height: 48 }}
                       //@ts-ignore
                       onPress={handleSubmit}
                       loading={isSubmitting}
                       disabled={isSubmitting || loading}
                       textColor='#fff'
                     >
-                      <Text style={{ fontSize: isTablet ? 18 : 15, fontWeight: "700", color: "#fff" }}>{t("addressPage.form.SaveAddress")}</Text>
+                      <Text style={{ fontSize: isTablet ? 16 : 15, fontWeight: "700", color: "#fff" }}>{t("addressPage.form.SaveAddress")}</Text>
                     </Button>
                   </View> :
                   <View style={[styles.buttonContainer, isKeyboardVisible ? {
@@ -695,17 +676,12 @@ const AddressForm = ({ t, COLOURS, formAddress, setModalVisible, handleNextStep,
                   } : {}]}>
 
                     <TouchableOpacity
-                      style={{
-                        backgroundColor: COLOURS.blue,
-                        borderRadius: 10,
-                        height: 48,
-                        justifyContent: "center",
-                        alignItems: "center"
-                      }}
+                      activeOpacity={0.85}
+                      style={styles.saveButton}
                       //@ts-ignore
                       onPress={handleSubmit}
                     >
-                      <Text style={{ color: "#fff", fontSize: isTablet ? 18 : 15, fontWeight: "700" }}>{formAddress.addressType === 1 ? `${t("addressPage.form.SaveShippingAddress")}` : `${t("addressPage.form.SaveBillingAddress")}`}</Text>
+                      <Text style={{ color: "#fff", fontSize: isTablet ? 16 : 15, fontWeight: "700" }}>{formAddress.addressType === 1 ? `${t("addressPage.form.SaveShippingAddress")}` : `${t("addressPage.form.SaveBillingAddress")}`}</Text>
                     </TouchableOpacity>
                   </View>
                 }

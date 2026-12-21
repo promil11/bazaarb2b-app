@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { DrawerActions, NavigationProp, ParamListBase, RouteProp, useIsFocused, useNavigation, useNavigationState, useRoute } from "@react-navigation/native";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Animated, Easing, Pressable, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Animated, Easing, Image, Pressable, Text, TextInput, TouchableOpacity, View } from "react-native";
 import * as Animatable from 'react-native-animatable';
 import FastImage from "react-native-fast-image";
 import { Badge } from "react-native-paper";
@@ -27,12 +27,13 @@ interface SearchScreenParams {
   autoFocus?: boolean;
 }
 
-const Search = ({ showArrow, showMenu, searchShow = true, onScreenChange, searchNone = false, showTitle = false, isWishlistScreen = false }: any) => {
+const Search = ({ showArrow, showMenu, searchShow = true, onScreenChange, searchNone = false, showTitle = false, isWishlistScreen = false, homeVariant = false, shopVariant = false }: any) => {
   const dispatch: AppDispatch = useDispatch();
   const navigation: NavigationProp<ParamListBase> = useNavigation();
   const [numberItemsCart, setNumberItemsCart] = useState(0);
   const [searchText, setSearchText] = useState("");
   const [modalVisible, setModalVisible] = useState(false);
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [languageModalVisible, setLanguageModalVisible] = useState(false);
   const cartItems = useSelector((state: RootState) => state.cart.cartItems);
   const session = useSelector((state: RootState) => state?.auth?.session);
@@ -250,6 +251,213 @@ const Search = ({ showArrow, showMenu, searchShow = true, onScreenChange, search
     }
   }, [numberItemsCart]);
 
+
+  if (homeVariant) {
+    return (
+      <View style={styles.homeWrapper}>
+        <View style={styles.homeTopRow}>
+          <View style={styles.homeBrandGroup}>
+            {showMenu && (
+              <Pressable
+                onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
+                style={({ pressed }) => [
+                  styles.homeMenuBtn,
+                  pressed ? styles.pressedStyle : null,
+                ]}
+              >
+                <MenuBarIcon />
+              </Pressable>
+            )}
+            <View style={styles.homeLogoFrame}>
+              <Image
+                source={require("../../assets/images/BazaarAppLogo.png")}
+                style={styles.homeLogo}
+                resizeMode="contain"
+              />
+            </View>
+          </View>
+
+          <View style={styles.homeActionsGroup}>
+            {!isAdmin(session, session?.user?.accessToken) && (
+              <Pressable
+                onPress={handleCartPress}
+                style={({ pressed }) => [
+                  styles.homeActionPill,
+                  pressed ? styles.pressedStyle : null,
+                ]}
+              >
+                <CartIcon />
+                {numberItemsCart > 0 ? (
+                  <Animated.View
+                    style={{
+                      position: "absolute",
+                      top: -5,
+                      right: -5,
+                      transform: [{ scale: scaleAnim }],
+                    }}
+                  >
+                    <Badge style={{ backgroundColor: COLOURS.blue, color: "white", fontSize: 10 }}>
+                      {numberItemsCart}
+                    </Badge>
+                  </Animated.View>
+                ) : null}
+              </Pressable>
+            )}
+
+            {session &&
+              session?.user?.status == "authenticated" &&
+              session?.user?.accessToken ? (
+              <TouchableOpacity
+                style={styles.homeActionPill}
+                onPress={handlePressNotification}
+              >
+                <Notification />
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity
+                style={styles.homeActionPill}
+                onPress={() => setLanguageModalVisible(true)}
+              >
+                <TranslateIcon />
+              </TouchableOpacity>
+            )}
+          </View>
+        </View>
+
+        <TouchableOpacity
+          activeOpacity={0.85}
+          onPress={handleSearchPress}
+          style={styles.homeSearchBar}
+        >
+          <FastImage
+            source={require("../../assets/images/search.png")}
+            style={styles.homeSearchIcon}
+          />
+          <Text style={styles.homeSearchText} numberOfLines={1}>
+            {`${t("common.search")}`}
+          </Text>
+        </TouchableOpacity>
+
+        {modalVisible && (
+          <LoginCartModal
+            visible={modalVisible}
+            onClose={() => setModalVisible(false)}
+            onLogin={handleLogin}
+            AccessFeature="Cart"
+          />
+        )}
+        <LanguagePickerModal
+          visible={languageModalVisible}
+          onClose={() => setLanguageModalVisible(false)}
+        />
+      </View>
+    );
+  }
+
+  if (shopVariant) {
+    return (
+      <View style={styles.shopWrapper}>
+        <View style={styles.shopRow}>
+          {showArrow && (
+            <View style={styles.shopBackBtn}>
+              <BackArrow onScreenChange={onScreenChange} />
+            </View>
+          )}
+          <View
+            style={[
+              styles.shopSearchContainer,
+              isSearchFocused && styles.shopSearchContainerFocused,
+            ]}
+          >
+            <Pressable onPress={() => searchInputRef.current?.focus()}>
+              <FastImage
+                source={require("../../assets/images/search.png")}
+                style={styles.homeSearchIcon}
+              />
+            </Pressable>
+            <TextInput
+              ref={searchInputRef}
+              style={styles.shopSearchInput}
+              placeholder={`${t("common.search")}`}
+              placeholderTextColor="#94A3B8"
+              onChangeText={handleChangeText}
+              value={searchText}
+              autoFocus={false}
+              onFocus={() => {
+                setIsSearchFocused(true);
+                handleSearchPress();
+              }}
+              onBlur={() => setIsSearchFocused(false)}
+            />
+            {searchText?.length > 0 && (
+              <TouchableOpacity onPress={clearSearch} style={styles.clearButton}>
+                <SearchCrossIcon />
+              </TouchableOpacity>
+            )}
+          </View>
+
+          <View style={styles.homeActionsGroup}>
+            {!isAdmin(session, session?.user?.accessToken) && (
+              <Pressable
+                onPress={handleCartPress}
+                style={({ pressed }) => [
+                  styles.homeActionPill,
+                  pressed ? styles.pressedStyle : null,
+                ]}
+              >
+                <CartIcon />
+                {numberItemsCart > 0 ? (
+                  <Animated.View
+                    style={{
+                      position: "absolute",
+                      top: -5,
+                      right: -5,
+                      transform: [{ scale: scaleAnim }],
+                    }}
+                  >
+                    <Badge style={{ backgroundColor: COLOURS.blue, color: "white", fontSize: 10 }}>
+                      {numberItemsCart}
+                    </Badge>
+                  </Animated.View>
+                ) : null}
+              </Pressable>
+            )}
+
+            {session &&
+              session?.user?.status == "authenticated" &&
+              session?.user?.accessToken ? (
+              <TouchableOpacity
+                style={styles.homeActionPill}
+                onPress={handlePressNotification}
+              >
+                <Notification />
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity
+                style={styles.homeActionPill}
+                onPress={() => setLanguageModalVisible(true)}
+              >
+                <TranslateIcon />
+              </TouchableOpacity>
+            )}
+          </View>
+        </View>
+
+        {modalVisible && (
+          <LoginCartModal
+            visible={modalVisible}
+            onClose={() => setModalVisible(false)}
+            onLogin={handleLogin}
+            AccessFeature="Cart"
+          />
+        )}
+        <LanguagePickerModal
+          visible={languageModalVisible}
+          onClose={() => setLanguageModalVisible(false)}
+        />
+      </View>
+    );
+  }
 
   return (
     <View>

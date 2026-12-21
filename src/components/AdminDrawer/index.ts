@@ -1,170 +1,272 @@
 import { Platform, StyleSheet } from "react-native";
 import { windowWidth } from "../../constants/common.constants";
-import { COLOURS } from "../../Util/Color";
-const isTablet = windowWidth >= 600
+
+const isTablet = windowWidth >= 600;
 
 const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    backgroundColor: "#F8FAFC",
+  },
   container: {
     flexGrow: 1,
+    paddingBottom: 28,
+  },
+  headerGradient: {
+    paddingTop: Platform.OS === "ios" ? 10 : 12,
     paddingHorizontal: 16,
-    paddingBottom: 40,
-    // backgroundColor: '#FFFFFF',
-    // ...Platform.select({
-    //   ios: {
-    //     marginTop: -30
-    //   },
-    // }),
+    paddingBottom: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: "#E2E8F0",
   },
-  closeIconContainer: {
-    alignItems: 'flex-end',
-    marginRight: 8,
-    // marginTop: 10,
+  topBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 14,
   },
-  drawerItemLabel: {
-    fontSize: isTablet ? 20 : 14,
-    fontWeight: '600',
-    color: '#475569', // Slate-600
-    marginLeft: 12,
-    fontFamily: 'SF Pro Text',
+  logoWrap: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
   },
-  icon: {
-    marginRight: 15,
-  },
-  arrowIcon: {
-    marginLeft: 'auto',
-  },
-  labelContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-  },
-  selectedItem: {
-    backgroundColor: "#EFF6FF", // Brand Light Blue
-    borderRadius: 10,
-  },
-  selectedLabel: {
-    color: "#2563EB", // Brand Blue
-    fontWeight: '700',
-  },
-  nestedItemsContainer: {
-    paddingLeft: 32,
-    borderLeftWidth: 1.5,
-    borderLeftColor: '#E2E8F0',
-    marginLeft: 28,
-    marginVertical: 4,
-  },
-  nestedItem: {
-    marginVertical: 1,
-    borderRadius: 8,
-  },
-  nestedItemText: {
-    fontSize: isTablet ? 16 : 13,
-    color: '#475569',
-    fontFamily: 'SF Pro Text',
-    fontWeight: '500',
-  },
-  logoContainer: {
-    alignItems: 'center',
-    marginVertical: 16,
+  logoFrame: {
+    width: isTablet ? 132 : 114,
+    height: isTablet ? 44 : 38,
+    overflow: "hidden",
+    justifyContent: "center",
+    alignItems: "flex-start",
   },
   logo: {
-    width: isTablet ? 150 : 120,
-    height: isTablet ? 60 : 50,
+    width: isTablet ? 132 : 114,
+    height: isTablet ? 132 : 114,
   },
-  updateSection: {
-    marginTop: 20,
-    marginBottom: 30,
-    padding: 12,
-    backgroundColor: '#FFFBEB', // Amber background
-    borderRadius: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-start',
+  adminPill: {
+    backgroundColor: "#EEF2FF",
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: "#C7D2FE",
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 999,
   },
-  updateButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  badgeContainer: {
-    position: 'absolute',
-    top: -5,
-    right: -10,
-  },
-  updateText: {
-    fontSize: 14,
-    fontWeight: '600',
-    marginLeft: 10,
-    color: '#B45309', // Amber text
-    fontFamily: 'SF Pro Text',
+  adminPillText: {
+    fontSize: 10,
+    fontWeight: "800",
+    color: "#223794",
+    letterSpacing: 0.5,
+    textTransform: "uppercase",
   },
   buttonCross: {
-    padding: 10,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 100,
-  },
-  pressedStyleItem: {
-    backgroundColor: '#F1F5F9',
-    borderRadius: 8,
   },
   pressedStyleCross: {
-    backgroundColor: '#F1F5F9',
-    borderRadius: 100,
+    backgroundColor: "#F1F5F9",
   },
-  iconWrapper: {
-    padding: 4,
-    borderRadius: 100,
-    overflow: "hidden",
-  },
-  wrapper: {
-    borderRadius: 50,
-  },
-  pressedStyle: {
-    backgroundColor: '#F1F5F9',
-    borderRadius: 8,
-  },
-  // Profile Section Styles
   profileContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 14,
-    backgroundColor: '#F8FAFC',
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 12,
+    backgroundColor: "#FFFFFF",
     borderRadius: 16,
-    marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#F1F5F9',
+    borderColor: "#E2E8F0",
+    ...Platform.select({
+      ios: {
+        shadowColor: "#0F172A",
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.05,
+        shadowRadius: 10,
+      },
+      android: {
+        elevation: 2,
+      },
+      web: {
+        boxShadow: "0 4px 12px rgba(15, 23, 42, 0.05)",
+      } as any,
+    }),
   },
   profileAvatar: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: '#DBEAFE',
-    justifyContent: 'center',
-    alignItems: 'center',
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: "#223794",
+    justifyContent: "center",
+    alignItems: "center",
   },
   profileAvatarText: {
-    color: '#2563EB',
-    fontWeight: '700',
+    color: "#FFFFFF",
+    fontWeight: "800",
     fontSize: 15,
-    fontFamily: 'SF Pro Text',
   },
   profileInfo: {
     marginLeft: 12,
     flex: 1,
+    minWidth: 0,
   },
   profileName: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#0F172A',
-    fontFamily: 'SF Pro Text',
+    fontSize: 14.5,
+    fontWeight: "700",
+    color: "#0F172A",
   },
   profileEmail: {
-    fontSize: 11,
-    color: '#64748B',
-    fontFamily: 'SF Pro Text',
-    marginTop: 1,
+    fontSize: 11.5,
+    color: "#64748B",
+    marginTop: 2,
+  },
+  menuBody: {
+    paddingHorizontal: 14,
+    paddingTop: 12,
+    gap: 2,
+  },
+  sectionLabel: {
+    fontSize: 10.5,
+    fontWeight: "800",
+    color: "#94A3B8",
+    letterSpacing: 0.9,
+    textTransform: "uppercase",
+    paddingHorizontal: 10,
+    marginTop: 12,
+    marginBottom: 6,
+  },
+  menuRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 10,
+    paddingHorizontal: 10,
+    borderRadius: 14,
+    marginBottom: 2,
+    borderWidth: 1,
+    borderColor: "transparent",
+  },
+  menuRowActive: {
+    backgroundColor: "#EEF2FF",
+    borderColor: "#C7D2FE",
+  },
+  iconBadge: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  iconBadgeActive: {
+    backgroundColor: "#FFFFFF",
+    borderColor: "#C7D2FE",
+  },
+  drawerItemLabel: {
+    flex: 1,
+    fontSize: isTablet ? 15 : 14,
+    fontWeight: "600",
+    color: "#334155",
+    marginLeft: 11,
+  },
+  selectedLabel: {
+    color: "#223794",
+    fontWeight: "700",
+  },
+  nestedItemsContainer: {
+    paddingLeft: 14,
+    borderLeftWidth: 2,
+    borderLeftColor: "#CBD5E1",
+    marginLeft: 26,
+    marginTop: 2,
+    marginBottom: 8,
+    gap: 4,
+  },
+  nestedItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 9,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    gap: 9,
+  },
+  nestedItemActive: {
+    backgroundColor: "#EEF2FF",
+  },
+  nestedDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: "#94A3B8",
+  },
+  nestedDotActive: {
+    backgroundColor: "#223794",
+  },
+  nestedItemText: {
+    fontSize: isTablet ? 14 : 13,
+    color: "#475569",
+    fontWeight: "600",
+    flex: 1,
+  },
+  nestedItemTextActive: {
+    color: "#223794",
+    fontWeight: "700",
+  },
+  footerWrap: {
+    paddingHorizontal: 14,
+    marginTop: 14,
+    gap: 10,
+  },
+  logoutButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 11,
+    paddingHorizontal: 12,
+    borderRadius: 14,
+    backgroundColor: "#FEF2F2",
+    borderWidth: 1,
+    borderColor: "#FECACA",
+  },
+  logoutIconBadge: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#FECACA",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  logoutText: {
+    marginLeft: 11,
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#DC2626",
+    flex: 1,
+  },
+  updateSection: {
+    padding: 12,
+    backgroundColor: "#FFFBEB",
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "#FDE68A",
+  },
+  updateButton: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  badgeContainer: {
+    position: "absolute",
+    top: -4,
+    right: -6,
+  },
+  updateText: {
+    fontSize: 13.5,
+    fontWeight: "700",
+    marginLeft: 12,
+    color: "#B45309",
+    flex: 1,
   },
 });
 

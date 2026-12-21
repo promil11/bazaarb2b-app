@@ -6,7 +6,9 @@ import { ScrollView } from 'react-native-gesture-handler';
 import { useToast } from 'react-native-toast-notifications';
 import { useDispatch, useSelector } from 'react-redux';
 import AddressForm from '../../../components/AddressForm/AddressForm';
+import BillingIcon from '../../../components/Icons/Billing/BillingIcon';
 import CrossIcon from '../../../components/Icons/Cross/CrossIcon';
+import ShippingIcon from '../../../components/Icons/Shipping/Shipping';
 import { addAddress, getAddressListing, updateAddress } from '../../../redux/slices/address/addressSlice';
 import { AppDispatch, RootState } from "../../../redux/store";
 import ApiService from '../../../services/ApiService';
@@ -257,43 +259,94 @@ const AddressBoxs = () => {
 
       <Modal
         animationType="slide"
-        transparent={false}
+        transparent={true}
         visible={showAddressListModal}
-        onRequestClose={() => setShowAddressListModal(false)}
+        onRequestClose={() => {
+          setActiveAddress({ id: null, addressId: null });
+          setShowAddressListModal(false);
+        }}
       >
         <View style={styles.modalContainer}>
           <View style={styles.modalView}>
-            <View style={{ justifyContent: "space-between", display: "flex", flexDirection: "row", top: 0, right: 0 }} >
-              <View>
-
+            <View style={styles.modalHeaderBar}>
+              <View style={styles.modalHeaderLeft}>
+                <View
+                  style={[
+                    styles.modalHeaderIcon,
+                    {
+                      backgroundColor:
+                        activeAddress?.id === "ShippingAddress"
+                          ? "#EEF2FF"
+                          : "#ECFDF5",
+                    },
+                  ]}
+                >
+                  {activeAddress?.id === "ShippingAddress" ? (
+                    <ShippingIcon />
+                  ) : (
+                    <BillingIcon />
+                  )}
+                </View>
+                <View style={{ flex: 1 }}>
+                  <View style={styles.modalHeaderTitleRow}>
+                    <Text style={styles.modalHeaderTitle} numberOfLines={1}>
+                      {activeAddress?.id === "ShippingAddress"
+                        ? t("adminMenu.userSection.createUserForm.ShippingAddress")
+                        : t("adminMenu.userSection.createUserForm.BillingAddress")}
+                    </Text>
+                    <View style={styles.modalCountPill}>
+                      <Text style={styles.modalCountText}>
+                        {activeAddress?.id === "ShippingAddress"
+                          ? shippingAddresses?.length || 0
+                          : billingAddresses?.length || 0}
+                      </Text>
+                    </View>
+                  </View>
+                  <Text style={styles.modalHeaderSubtitle} numberOfLines={1}>
+                    Select, edit, or add an address
+                  </Text>
+                </View>
               </View>
-              <Pressable style={({ pressed }) => [
-                styles.button,
-                pressed ? styles.pressedStyle : null,
-              ]} onPress={() => {
-                //@ts-ignore
-                const makeDefaultAddress = address.find(
-                  (item) => item?.id == activeAddress?.addressId)
-                //@ts-ignore
 
-                handleSameASSubmit({
-                  ...makeDefaultAddress,
-                  isDefault: 1,
-                });
-                setActiveAddress({ id: null, addressId: null });
-                setShowAddressListModal(false)
-              }}><CrossIcon /></Pressable>
+              <Pressable
+                style={({ pressed }) => [
+                  styles.closeCircleBtn,
+                  pressed ? styles.pressedStyle : null,
+                ]}
+                onPress={() => {
+                  if (activeAddress?.addressId) {
+                    //@ts-ignore
+                    const makeDefaultAddress = address?.find(
+                      (item: any) => item?.id == activeAddress?.addressId
+                    );
+                    if (makeDefaultAddress) {
+                      //@ts-ignore
+                      handleSameASSubmit({
+                        ...makeDefaultAddress,
+                        isDefault: 1,
+                      });
+                    }
+                  }
+                  setActiveAddress({ id: null, addressId: null });
+                  setShowAddressListModal(false);
+                }}
+              >
+                <CrossIcon />
+              </Pressable>
             </View>
-            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{}}>
+
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={styles.modalScrollContent}
+            >
               {//@ts-ignore
                 shippingAddresses?.length > 0 ? (
                   shippingAddresses
                     ?.sort((a, b) => b.isDefault - a.isDefault)
                     ?.map((key, index) => (
-                      <>
-                        {activeAddress?.id == "ShippingAddress" &&
+                      <React.Fragment key={String(key?.id ?? `shipping-${index}`)}>
+                        {activeAddress?.id == "ShippingAddress" && (
                           <AddressBox
-                            key={key?.id ?? `shipping-${index}`}
                             index={index + 1}
                             address={key}
                             activeAddress={activeAddress}
@@ -305,8 +358,9 @@ const AddressBoxs = () => {
                             isOtherAddressAvailable={!!defaultBilling?.id}
                             handleDeleteAddress={handleDeleteAddress}
                             handleAddOREditIcon={handleAddOREditIcon}
-                          />}
-                      </>
+                          />
+                        )}
+                      </React.Fragment>
                     ))
                 ) : (
                   activeAddress?.id == "ShippingAddress" && (
@@ -331,10 +385,9 @@ const AddressBoxs = () => {
                   billingAddresses
                     ?.sort((a, b) => b.isDefault - a.isDefault)
                     ?.map((key, index) => (
-                      <>
-                        {activeAddress?.id == "BillingAddress" &&
+                      <React.Fragment key={String(key?.id ?? `billing-${index}`)}>
+                        {activeAddress?.id == "BillingAddress" && (
                           <AddressBox
-                            key={key?.id ?? `billing-${index}`}
                             index={index + 1}
                             address={key}
                             activeAddress={activeAddress}
@@ -346,8 +399,9 @@ const AddressBoxs = () => {
                             isOtherAddressAvailable={!!defaultShipping?.id}
                             handleDeleteAddress={handleDeleteAddress}
                             handleAddOREditIcon={handleAddOREditIcon}
-                          />}
-                      </>
+                          />
+                        )}
+                      </React.Fragment>
                     ))
                 ) : (
                   activeAddress?.id == "BillingAddress" && (
@@ -366,54 +420,50 @@ const AddressBoxs = () => {
                     />
                   )
                 )}
-              {activeAddress?.id && (
-                <View style={styles.footerContainer}>
-                  {/* Save and Next Button */}
-                  <TouchableOpacity
-                    style={styles.saveButton}
-                    onPress={() => {
-                      //@ts-ignore
-                      const makeDefaultAddress = address.find(
-                        (item) => item?.id == activeAddress?.addressId)
-                      //@ts-ignore
+            </ScrollView>
 
+            {activeAddress?.id && (
+              <View style={styles.footerContainer}>
+                <TouchableOpacity
+                  activeOpacity={0.85}
+                  style={styles.saveButton}
+                  onPress={() => {
+                    //@ts-ignore
+                    const makeDefaultAddress = address.find(
+                      (item) => item?.id == activeAddress?.addressId,
+                    );
+                    if (makeDefaultAddress) {
                       handleSameASSubmit({
                         ...makeDefaultAddress,
                         isDefault: 1,
                       });
-                      setActiveAddress({ id: null, addressId: null });
-                      setShowAddressListModal(false)
-                    }}
-                  >
-                    <Text style={styles.buttonText}>
-                      {t("thankyouModal.SaveAndNext")}
-                    </Text>
-                  </TouchableOpacity>
+                    }
+                    setActiveAddress({ id: null, addressId: null });
+                    setShowAddressListModal(false);
+                  }}
+                >
+                  <Text style={styles.buttonText}>
+                    {t("thankyouModal.SaveAndNext")}
+                  </Text>
+                </TouchableOpacity>
 
-                  {/* Add New Link */}
-                  {activeAddress?.id && (
-                    <Pressable
-                      style={({ pressed }) => [
-                        styles.button, styles.addNewContainer,
-                        pressed ? styles.pressedStyle : null,
-                      ]}
-                      onPress={() =>
-                        handleAddOREditIcon({
-                          addressType: activeAddress?.id === "ShippingAddress" ? 1 : 2,
-                          //isDefault: 1,
-                        })
-                      }
-                    >
-                      <Text style={styles.addNewText}>
-                        + {t("thankyouModal.AddNew")}
-                      </Text>
-                    </Pressable>
-                  )
-
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.addNewContainer,
+                    pressed ? styles.pressedStyle : null,
+                  ]}
+                  onPress={() =>
+                    handleAddOREditIcon({
+                      addressType: activeAddress?.id === "ShippingAddress" ? 1 : 2,
+                    })
                   }
-                </View>
-              )}
-            </ScrollView>
+                >
+                  <Text style={styles.addNewText}>
+                    + {t("thankyouModal.AddNew")}
+                  </Text>
+                </Pressable>
+              </View>
+            )}
           </View>
         </View>
       </Modal>

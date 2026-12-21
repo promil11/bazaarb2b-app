@@ -1,13 +1,14 @@
 import { createDrawerNavigator } from "@react-navigation/drawer";
 import React from "react";
-import { Keyboard } from "react-native";
-import { windowWidth } from "../../constants/common.constants.ts";
+import { Keyboard, useWindowDimensions } from "react-native";
 import Shop from "../../screens/Shop/Shop.tsx";
 import FilterDrawer from "../FilterDrawer/FilterDrawer.tsx";
 
 const Drawer = createDrawerNavigator();
 
 const ShoppingWithFilterDrawer = () => {
+  const { width } = useWindowDimensions();
+
   return (
     <Drawer.Navigator
       useLegacyImplementation={false}
@@ -16,8 +17,18 @@ const ShoppingWithFilterDrawer = () => {
         swipeEnabled: false,
         headerShown: false,
         drawerStyle: {
-          width: windowWidth,
+          width: Math.min(width * 0.9, 430),
+          backgroundColor: "#FFFFFF",
+          borderTopRightRadius: 24,
+          borderBottomRightRadius: 24,
+          overflow: "hidden",
+          shadowColor: "#0F172A",
+          shadowOffset: { width: 6, height: 0 },
+          shadowOpacity: 0.14,
+          shadowRadius: 18,
+          elevation: 16,
         },
+        overlayColor: "rgba(15, 23, 42, 0.45)",
       }}
       screenListeners={{
         state: (e) => {

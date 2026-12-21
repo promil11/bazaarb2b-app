@@ -224,6 +224,7 @@
     "products": "Products",
     "subProducts": {
       "productList": "Product List",
+      "ExpiryRules": "Expiry Rules",
       "createProduct": "Create Product"
     },
     "basket": "Basket",
@@ -349,6 +350,12 @@
     }
   },
   "common": {
+    "FillInTheForm": "Fill in the form and our team will reply shortly",
+    "SelectAttachmentSource": "Select Attachment Source",
+    "SelectAttachmentDesc": "Select where you want to upload the attachment from",
+    "PhotoGallery": "Photo Gallery",
+    "FilesDocuments": "Files Documents",
+    "PhotoFile": "Photo File",
     "PrivacyRequired": "You must accept the Privacy Policy",
     "ProductNameRequired": "Product Name Is Required",
     "CompanyNameRequired": "Company Name Is Required",
@@ -366,6 +373,8 @@
     "PleaseSelectUserForCheckWishListItem": "Please Select User For Check WishList Item",
     "PleaseSelectUserForCheckBasketItem": "Please Select User For Check Basket Item",
     "NoWishListProductFound": "No WishList Product Found",
+    "NoWishListProductDesc": "Save your favorite products here to easily find and purchase them later.",
+    "ExploreProducts": "Explore Products",
     "HightlightsProducts": "Hightlights Products",
     "PleaseWaitAddingCart": "Please wait, item is adding in cart",
     "THEWORLDWIDEFOODSALE": "THE WORLD WIDE FOOD SALE",
@@ -430,7 +439,7 @@
     "brands": "Brands",
     "404Title": "Sorry we couldn't find this page.",
     "404SubTitle": "But dont worry, you can find plenty of other things on our homepage.",
-    "backToHome": "Back to homepage",
+    "backToHome": "Back to HomePage",
     "topHeader": {
       "heading1": "Need help? Call or email us at:",
       "logIn": "Login",

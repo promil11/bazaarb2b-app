@@ -13,7 +13,7 @@ androidBuildGradle = androidBuildGradle.replace(/versionName\s+"[^"]+"/, `versio
 fs.writeFileSync(androidBuildGradlePath, androidBuildGradle);
 
 // Update iOS Info.plist
-const iosInfoPlistPath = path.join(__dirname, 'ios/native_app/Info.plist');
+const iosInfoPlistPath = path.join(__dirname, 'ios/BazaarB2B/Info.plist');
 let iosInfoPlist = fs.readFileSync(iosInfoPlistPath, 'utf-8');
 iosInfoPlist = iosInfoPlist.replace(/<key>CFBundleShortVersionString<\/key>\s+<string>[^<]+<\/string>/, `<key>CFBundleShortVersionString</key><string>${newVersion}</string>`);
 iosInfoPlist = iosInfoPlist.replace(/<key>CFBundleVersion<\/key>\s+<string>\d+<\/string>/, `<key>CFBundleVersion</key><string>1</string>`); // Increment CFBundleVersion as per your strategy
@@ -27,8 +27,8 @@ const updateVersionInDB = async () => {
             "Content-Type": "application/json",
         };
         const data = await fetch(
-            // `https://phpstack-875002-4745756.cloudwaysapps.com/en/stg-backend/api/update-bazaar-settings/${slug}`,
-            `https://bazaarb2b.de/en/backend/api/update-bazaar-settings/${slug}`,
+            // `https://bazaarb2b.de/en/backend/api/update-bazaar-settings/${slug}`,
+            `https://phpstack-1529799-5896323.cloudwaysapps.com/en/stg-backend/api/update-bazaar-settings/${slug}`,
             {
                 method: "PUT",
                 body: JSON.stringify({ status: 0, value: "1.3.1" }),

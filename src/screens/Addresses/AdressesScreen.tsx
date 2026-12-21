@@ -1,18 +1,34 @@
 import { DrawerNavigationProp } from "@react-navigation/drawer";
-import { useNavigation } from "@react-navigation/native";
-import React, { useEffect } from "react";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import React, { useCallback, useEffect } from "react";
 import { View, } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import AddressBoxs from "../../components/AddressBox/AddressBoxs.tsx";
+import CollapsibleHeaderOverlay from "../../components/AppHeader/CollapsibleHeaderOverlay.tsx";
 import Header from "../../components/AppHeader/Header.tsx";
 import { getAddressListing, } from "../../redux/slices/address/addressSlice.tsx";
 import { AppDispatch, RootState } from "../../redux/store.ts";
+import { useCollapsibleHeader } from "../../Util/useCollapsibleHeader";
 
 const AddressScreen = ({ route }: any) => {
   const { screen } = route?.params || {};
   const dispatch: AppDispatch = useDispatch();
   const navigation = useNavigation<DrawerNavigationProp<any>>();
   const {netConnection, session} = useSelector((state: RootState) => state?.auth);
+  const {
+    headerHeight,
+    headerTranslateY,
+    headerOpacity,
+    onHeaderLayout,
+    onScroll,
+    resetHeader,
+  } = useCollapsibleHeader(60);
+
+  useFocusEffect(
+    useCallback(() => {
+      resetHeader();
+    }, [resetHeader]),
+  );
 
   const reStartAddress = () => {
     if (
@@ -54,9 +70,15 @@ const AddressScreen = ({ route }: any) => {
   };
 
   return (
-    <View style={{ height: "100%", backgroundColor: '#F8F9FA'}}>
-      <Header title="Address Details" onScreenChange={handleGoBack}/>
-        <AddressBoxs />
+    <View style={{ flex: 1, backgroundColor: '#F8FAFC', overflow: 'hidden' }}>
+      <CollapsibleHeaderOverlay
+        headerTranslateY={headerTranslateY}
+        headerOpacity={headerOpacity}
+        onLayout={onHeaderLayout}
+      >
+        <Header title="Address Details" onScreenChange={handleGoBack} />
+      </CollapsibleHeaderOverlay>
+      <AddressBoxs onScroll={onScroll} extraTopPadding={headerHeight} />
     </View>
   );
 };

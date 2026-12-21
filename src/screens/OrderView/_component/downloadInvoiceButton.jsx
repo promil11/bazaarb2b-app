@@ -1,31 +1,31 @@
 import React, { useState } from "react";
 import {
-  TouchableOpacity,
-  Text,
   ActivityIndicator,
-  StyleSheet,
-  Platform,
   PermissionsAndroid,
+  Platform,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
 } from "react-native";
 import ReactNativeBlobUtil from "react-native-blob-util";
-import { useToast } from "react-native-toast-notifications"; // Assuming this for the toast style you showed
-import ApiService from "../../../services/ApiService";
+import { useToast } from "react-native-toast-notifications";
 import InvoiceIcon from "../../../components/Icons/Invoice/InvoiceIcon";
+import ApiService from "../../../services/ApiService";
 
 const DownloadInvoiceButton = ({
   invoiceId,
   session,
   lexUserId,
-  documentLexId
+  documentLexId,
 }) => {
   const [loading, setLoading] = useState(false);
   const toast = useToast();
 
   const requestPermission = async () => {
-    if (Platform.OS === "ios") return true;
+    if (Platform.OS === "ios" || Platform.OS === "web") return true;
     if (Platform.OS === "android" && Platform.Version < 33) {
       const granted = await PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE
+        PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
       );
       return granted === PermissionsAndroid.RESULTS.GRANTED;
     }
@@ -40,31 +40,25 @@ const DownloadInvoiceButton = ({
     }
 
     setLoading(true);
-
-    // Adapted session check for RN
-    const token = session?.user?.accessToken
+    const token = session?.user?.accessToken;
 
     if (token) {
       const config = { accessToken: token };
 
       ApiService.get(`/download-pdf/${id}`, {}, config)
-        .then((response) => response.text()) // Get base64 string
+        .then((response) => response.text())
         .then(async (base64Data) => {
           try {
             const fileName = `invoice-order-${id}-id.pdf`;
             const tempPath = `${ReactNativeBlobUtil.fs.dirs.CacheDir}/${fileName}`;
 
-            // 1. CLEANUP: If file exists in cache, delete it to ensure "Replace"
             if (await ReactNativeBlobUtil.fs.exists(tempPath)) {
               await ReactNativeBlobUtil.fs.unlink(tempPath);
             }
 
-            // 2. SAVE NEW: Write fresh base64 to cache
             await ReactNativeBlobUtil.fs.createFile(tempPath, base64Data, "base64");
 
             if (Platform.OS === "android") {
-              // 3. ANDROID: Move to Public Downloads
-              // copyToMediaStore handles the internal "replace" logic if the app owns the file
               await ReactNativeBlobUtil.MediaCollection.copyToMediaStore(
                 {
                   name: fileName,
@@ -72,10 +66,9 @@ const DownloadInvoiceButton = ({
                   mimeType: "application/pdf",
                 },
                 "Download",
-                tempPath
+                tempPath,
               );
             } else {
-              // 4. iOS: Save to Documents and Preview
               const iosPath = `${ReactNativeBlobUtil.fs.dirs.DocumentDir}/${fileName}`;
               if (await ReactNativeBlobUtil.fs.exists(iosPath)) {
                 await ReactNativeBlobUtil.fs.unlink(iosPath);
@@ -110,23 +103,24 @@ const DownloadInvoiceButton = ({
 
   return (
     <TouchableOpacity
+      activeOpacity={0.85}
       onPress={() => downloadInvoices(invoiceId)}
       disabled={isDisabled}
       style={[styles.defaultBtn, isDisabled && styles.disabled]}
     >
       {loading || isGenerating ? (
         <>
-          <ActivityIndicator color="#fff" size="small" />
+          <ActivityIndicator color="#223794" size="small" />
           <Text style={styles.text}>
-            {isGenerating ? "Generating..." : "Downloading..."}
+            {isGenerating ? "Generating Invoice..." : "Downloading..."}
           </Text>
         </>
       ) : (
         <>
-        <InvoiceIcon />
-        <Text style={styles.text}>
-          Download Lexoffice Invoice - {documentLexId}
-        </Text>
+          <InvoiceIcon />
+          <Text style={styles.text} numberOfLines={1}>
+            Download Lexoffice Invoice · {documentLexId}
+          </Text>
         </>
       )}
     </TouchableOpacity>
@@ -135,25 +129,26 @@ const DownloadInvoiceButton = ({
 
 const styles = StyleSheet.create({
   defaultBtn: {
-    backgroundColor: "#1f3790",
-    paddingVertical: 10,
+    backgroundColor: "#EEF2FF",
+    borderWidth: 1,
+    borderColor: "#C7D2FE",
+    height: 46,
     paddingHorizontal: 16,
-    borderRadius: 8,
+    borderRadius: 13,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    minWidth: 120,
-    elevation: 3, // shadow for android
-    shadowColor: "#000", // shadow for ios
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
+    width: "100%",
+    gap: 8,
   },
   disabled: {
-    opacity: 0.5,
+    opacity: 0.6,
   },
   text: {
-    color: "#fff",
-    marginLeft: 10
+    color: "#223794",
+    fontSize: 13.5,
+    fontWeight: "700",
+    fontFamily: "SF Pro Text",
   },
 });
 

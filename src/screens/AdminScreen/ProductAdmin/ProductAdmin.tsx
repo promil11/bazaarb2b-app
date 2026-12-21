@@ -3,22 +3,24 @@ import { useFocusEffect, useNavigation } from '@react-navigation/core';
 import { DrawerNavigationProp } from '@react-navigation/drawer';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Dimensions, FlatList, Image, Modal, RefreshControl, ScrollView, Text, TouchableOpacity, View, Platform } from 'react-native';
+import { Alert, Animated, Dimensions, FlatList, Image, LayoutChangeEvent, Modal, RefreshControl, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import LinearGradient from 'react-native-linear-gradient';
 import { ActivityIndicator } from 'react-native-paper';
+import Svg, { Path } from 'react-native-svg';
 import { useToast } from 'react-native-toast-notifications';
 import { useDispatch, useSelector } from 'react-redux';
 import styles from '.';
 import ActionMenu from '../../../components/ActionMenu/ActionMenu';
 import AdminCommonSearch from '../../../components/AdminCommonSearch/AdminCommonSearch';
+import { AdminEmptyState, AnimatedAdminCard, AnimatedFab, AnimatedFilterChip } from '../../../components/AdminCommonSearch/AdminUiPrimitives';
 import ConfirmDialogPopup from '../../../components/ConfirmDialogPopup/ConfirmDialogPopup';
 import CrossIcon from '../../../components/Icons/Cross/CrossIcon';
-import DownArrowIcon from '../../../components/Icons/DownArrow/DownArrow';
 import ThreeDotIcon from '../../../components/Icons/ThreeDot/ThreeDot';
 import FilterModal from '../../../components/SortModal/SortModal';
 import ToggleSwitch from '../../../components/ToggleSwitch/ToggleSwitch';
 import { outOfStockFilterList, visibilityFilterList, windowWidth } from '../../../constants/common.constants';
+import { useCollapsibleHeader } from '../../../Util/useCollapsibleHeader';
 import { getBrandList } from '../../../redux/slices/brand/brandSlice';
 import { getCategoryList } from '../../../redux/slices/category/categorySlice';
 import { getExpiryRulesList, getProductList, getShowOutOfStockProduct, updateShowOutOfStockProduct, resetProduct } from '../../../redux/slices/productSlice/productSlice';
@@ -36,270 +38,240 @@ const ProductAdminItem = React.memo(({ item, onMorePress, onImagePress, session,
   const isTablet = windowWidth >= 600;
 
   return (
-    <View style={{ paddingHorizontal: 4 }}>
-      <View style={{
-        backgroundColor: '#FFFFFF',
-        borderRadius: 16,
-        padding: 16,
-        marginBottom: 14,
-        borderWidth: 1,
-        borderColor: '#E2E8F0',
-        shadowColor: '#0F172A',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.04,
-        shadowRadius: 12,
-        elevation: 3,
-      }}>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
-          <TouchableOpacity
-            style={{
-              width: 80,
-              height: 80,
-              borderRadius: 12,
-              borderWidth: 1,
-              borderColor: '#E2E8F0',
-              backgroundColor: '#F8FAFC',
-              overflow: 'hidden',
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}
-            onPress={() =>
-              onImagePress(`${IMAGE_BASE_URL}/${item?.images?.find((image: any) => image?.primaryImage)?.imagePath || item?.images?.[0]?.imagePath || "images/default-pro.jpg"}`)
-            }
-          >
-            <FastImage
-              resizeMode="contain"
-              source={{ uri: `${IMAGE_BASE_URL}/${item?.images?.find((image: any) => image?.primaryImage)?.imagePath || item?.images?.[0]?.imagePath || "images/default-pro.jpg"}` }}
-              style={{ width: '100%', height: '100%' }}
-            />
-          </TouchableOpacity>
+    <AnimatedAdminCard style={styles.productCard}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
+        <TouchableOpacity
+          style={styles.thumbBox}
+          activeOpacity={0.8}
+          onPress={() =>
+            onImagePress(`${IMAGE_BASE_URL}/${item?.images?.find((image: any) => image?.primaryImage)?.imagePath || item?.images?.[0]?.imagePath || "images/default-pro.jpg"}`)
+          }
+        >
+          <FastImage
+            resizeMode="contain"
+            source={{ uri: `${IMAGE_BASE_URL}/${item?.images?.find((image: any) => image?.primaryImage)?.imagePath || item?.images?.[0]?.imagePath || "images/default-pro.jpg"}` }}
+            style={{ width: '100%', height: '100%' }}
+          />
+        </TouchableOpacity>
 
-          <View style={{ flex: 1, marginLeft: 14, marginRight: 8 }}>
+        <View style={{ flex: 1, marginLeft: 13, marginRight: 8 }}>
+          <Text style={{
+            fontSize: isTablet ? 17 : 15,
+            fontWeight: '700',
+            color: '#0F172A',
+            lineHeight: 20,
+          }} numberOfLines={2}>
+            {item?.name}
+          </Text>
+
+          {item?.flavour?.flavourName || item?.origin?.originName ? (
             <Text style={{
-              fontSize: isTablet ? 17 : 14,
-              fontWeight: '700',
-              color: '#0F172A',
-              fontFamily: 'SF Pro Text',
-              lineHeight: 18,
-            }} numberOfLines={2}>
-              {item?.name}
+              fontSize: isTablet ? 14 : 12,
+              fontWeight: '500',
+              color: '#64748B',
+              marginTop: 3,
+            }} numberOfLines={1}>
+              {[item?.flavour?.flavourName, item?.origin?.originName].filter(Boolean).join(" • ")}
             </Text>
+          ) : null}
 
-            {item?.flavour?.flavourName || item?.origin?.originName ? (
-              <Text style={{
-                fontSize: isTablet ? 14 : 11,
-                fontWeight: '500',
-                color: '#64748B',
-                fontFamily: 'SF Pro Text',
-                marginTop: 3,
-              }}>
-                {[item?.flavour?.flavourName, item?.origin?.originName].filter(Boolean).join(" | ")}
-              </Text>
-            ) : null}
-
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 4 }}>
+            <Svg width={12} height={12} viewBox="0 0 24 24" fill="none">
+              <Path
+                d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"
+                stroke="#DC2626"
+                strokeWidth={1.8}
+                strokeLinecap="round"
+              />
+            </Svg>
             <Text style={{
-              fontSize: isTablet ? 13 : 11,
+              fontSize: isTablet ? 13 : 11.5,
               fontWeight: '600',
-              color: '#EF4444',
-              fontFamily: 'SF Pro Text',
-              marginTop: 4,
+              color: '#DC2626',
             }}>
               Expiry: {new Date(item?.expiryDate).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}
             </Text>
-
-            {/* Badges Flow Row */}
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
-              {item?.active === "In stock" ? (
-                <View style={{
-                  backgroundColor: '#ECFDF5',
-                  borderColor: '#A7F3D0',
-                  borderWidth: 1,
-                  borderRadius: 100,
-                  paddingHorizontal: 8,
-                  paddingVertical: 2.5,
-                }}>
-                  <Text style={{ color: '#065F46', fontSize: 10, fontWeight: '700', fontFamily: 'SF Pro Text' }}>
-                    {t("common.productDetails.InStock").toUpperCase()}
-                  </Text>
-                </View>
-              ) : (
-                <View style={{
-                  backgroundColor: '#FEF2F2',
-                  borderColor: '#FEE2E2',
-                  borderWidth: 1,
-                  borderRadius: 100,
-                  paddingHorizontal: 8,
-                  paddingVertical: 2.5,
-                }}>
-                  <Text style={{ color: '#991B1B', fontSize: 10, fontWeight: '700', fontFamily: 'SF Pro Text' }}>
-                    {t("common.productDetails.OutOfStock").toUpperCase()}
-                  </Text>
-                </View>
-              )}
-
-              {item?.showProduct ? (
-                <View style={{
-                  backgroundColor: '#F0F9FF',
-                  borderColor: '#BAE6FD',
-                  borderWidth: 1,
-                  borderRadius: 100,
-                  paddingHorizontal: 8,
-                  paddingVertical: 2.5,
-                }}>
-                  <Text style={{ color: '#075985', fontSize: 10, fontWeight: '700', fontFamily: 'SF Pro Text' }}>
-                    {t("adminMenu.Visible").toUpperCase()}
-                  </Text>
-                </View>
-              ) : (
-                <View style={{
-                  backgroundColor: '#F8FAFC',
-                  borderColor: '#E2E8F0',
-                  borderWidth: 1,
-                  borderRadius: 100,
-                  paddingHorizontal: 8,
-                  paddingVertical: 2.5,
-                }}>
-                  <Text style={{ color: '#475569', fontSize: 10, fontWeight: '700', fontFamily: 'SF Pro Text' }}>
-                    {t("adminMenu.InVisible").toUpperCase()}
-                  </Text>
-                </View>
-              )}
-
-              {item?.pfand !== undefined && item?.pfand !== null && Number(item.pfand) > 0 ? (
-                <View style={{
-                  backgroundColor: '#EFF6FF',
-                  borderColor: '#BFDBFE',
-                  borderWidth: 1,
-                  borderRadius: 100,
-                  paddingHorizontal: 8,
-                  paddingVertical: 2.5,
-                }}>
-                  <Text style={{ color: '#1D4ED8', fontSize: 10, fontWeight: '700', fontFamily: 'SF Pro Text' }}>
-                    PFAND: € {Number(item.pfand).toFixed(2)}
-                  </Text>
-                </View>
-              ) : null}
-
-              {item?.pfand !== undefined && item?.pfand !== null && Number(item.pfand) > 0 &&
-                item?.vatOnPfand !== undefined && item?.vatOnPfand !== null && Number(item.vatOnPfand) > 0 ? (
-                <View style={{
-                  backgroundColor: '#FAF5FF',
-                  borderColor: '#E9D5FF',
-                  borderWidth: 1,
-                  borderRadius: 100,
-                  paddingHorizontal: 8,
-                  paddingVertical: 2.5,
-                }}>
-                  <Text style={{ color: '#7C3AED', fontSize: 10, fontWeight: '700', fontFamily: 'SF Pro Text' }}>
-                    PFAND VAT: {item.vatOnPfand}%
-                  </Text>
-                </View>
-              ) : null}
-
-              {(item?.isKastenpfandEnabled === true || item?.isKastenpfandEnabled === 1) &&
-                item?.kastenpfand !== undefined && item?.kastenpfand !== null && Number(item.kastenpfand) > 0 ? (
-                <View style={{
-                  backgroundColor: '#F0FDFA',
-                  borderColor: '#99F6E4',
-                  borderWidth: 1,
-                  borderRadius: 100,
-                  paddingHorizontal: 8,
-                  paddingVertical: 2.5,
-                }}>
-                  <Text style={{ color: '#0F766E', fontSize: 10, fontWeight: '700', fontFamily: 'SF Pro Text' }}>
-                    KASTENPFAND: € {Number(item.kastenpfand).toFixed(2)}
-                  </Text>
-                </View>
-              ) : null}
-
-              {item?.ExpiryRule && Number(item.ExpiryRule.deductionPercentage || 0) > 0 ? (
-                <View style={{
-                  backgroundColor: '#FEF2F2',
-                  borderColor: '#FECACA',
-                  borderWidth: 1,
-                  borderRadius: 100,
-                  paddingHorizontal: 8,
-                  paddingVertical: 2.5,
-                }}>
-                  <Text style={{ color: '#B91C1C', fontSize: 10, fontWeight: '700', fontFamily: 'SF Pro Text' }}>
-                    -{item.ExpiryRule.deductionPercentage}% EXPIRY DISC.
-                  </Text>
-                </View>
-              ) : null}
-            </View>
           </View>
 
-          <TouchableOpacity
-            style={{
-              width: 32,
-              height: 32,
-              justifyContent: 'center',
-              alignItems: 'flex-end',
-            }}
-            ref={itemRef}
-            onPress={() => onMorePress(item, itemRef.current)}
-          >
-            <ThreeDotIcon />
-          </TouchableOpacity>
-        </View>
-
-        {/* Footer Category/Brand & Action */}
-        <View style={{
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginTop: 14,
-          borderTopWidth: 1,
-          borderTopColor: '#F1F5F9',
-          paddingTop: 12,
-        }}>
-          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
-            {item?.categoryInfo?.name ? (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 9 }}>
+            {item?.active === "In stock" ? (
               <View style={{
-                backgroundColor: '#F1F5F9',
-                borderRadius: 6,
+                backgroundColor: '#ECFDF5',
+                borderColor: '#A7F3D0',
+                borderWidth: 1,
+                borderRadius: 999,
                 paddingHorizontal: 8,
                 paddingVertical: 3,
-                borderWidth: 1,
-                borderColor: '#E2E8F0',
               }}>
-                <Text style={{ fontSize: 11, color: '#475569', fontWeight: '600', fontFamily: 'SF Pro Text' }} numberOfLines={1}>
-                  {item.categoryInfo.name}
+                <Text style={{ color: '#065F46', fontSize: 10, fontWeight: '700' }}>
+                  {t("common.productDetails.InStock").toUpperCase()}
+                </Text>
+              </View>
+            ) : (
+              <View style={{
+                backgroundColor: '#FEF2F2',
+                borderColor: '#FECACA',
+                borderWidth: 1,
+                borderRadius: 999,
+                paddingHorizontal: 8,
+                paddingVertical: 3,
+              }}>
+                <Text style={{ color: '#991B1B', fontSize: 10, fontWeight: '700' }}>
+                  {t("common.productDetails.OutOfStock").toUpperCase()}
+                </Text>
+              </View>
+            )}
+
+            {item?.showProduct ? (
+              <View style={{
+                backgroundColor: '#F0F9FF',
+                borderColor: '#BAE6FD',
+                borderWidth: 1,
+                borderRadius: 999,
+                paddingHorizontal: 8,
+                paddingVertical: 3,
+              }}>
+                <Text style={{ color: '#075985', fontSize: 10, fontWeight: '700' }}>
+                  {t("adminMenu.Visible").toUpperCase()}
+                </Text>
+              </View>
+            ) : (
+              <View style={{
+                backgroundColor: '#F8FAFC',
+                borderColor: '#E2E8F0',
+                borderWidth: 1,
+                borderRadius: 999,
+                paddingHorizontal: 8,
+                paddingVertical: 3,
+              }}>
+                <Text style={{ color: '#475569', fontSize: 10, fontWeight: '700' }}>
+                  {t("adminMenu.InVisible").toUpperCase()}
+                </Text>
+              </View>
+            )}
+
+            {item?.pfand !== undefined && item?.pfand !== null && Number(item.pfand) > 0 ? (
+              <View style={{
+                backgroundColor: '#EFF6FF',
+                borderColor: '#BFDBFE',
+                borderWidth: 1,
+                borderRadius: 999,
+                paddingHorizontal: 8,
+                paddingVertical: 3,
+              }}>
+                <Text style={{ color: '#1D4ED8', fontSize: 10, fontWeight: '700' }}>
+                  PFAND: € {Number(item.pfand).toFixed(2)}
                 </Text>
               </View>
             ) : null}
-            {item?.brand?.name ? (
-              <Text style={{ fontSize: 11, color: '#64748B', fontWeight: '500', fontFamily: 'SF Pro Text' }} numberOfLines={1}>
-                • {item.brand.name}
-              </Text>
+
+            {item?.pfand !== undefined && item?.pfand !== null && Number(item.pfand) > 0 &&
+              item?.vatOnPfand !== undefined && item?.vatOnPfand !== null && Number(item.vatOnPfand) > 0 ? (
+              <View style={{
+                backgroundColor: '#FAF5FF',
+                borderColor: '#E9D5FF',
+                borderWidth: 1,
+                borderRadius: 999,
+                paddingHorizontal: 8,
+                paddingVertical: 3,
+              }}>
+                <Text style={{ color: '#7C3AED', fontSize: 10, fontWeight: '700' }}>
+                  PFAND VAT: {item.vatOnPfand}%
+                </Text>
+              </View>
+            ) : null}
+
+            {(item?.isKastenpfandEnabled === true || item?.isKastenpfandEnabled === 1) &&
+              item?.kastenpfand !== undefined && item?.kastenpfand !== null && Number(item.kastenpfand) > 0 ? (
+              <View style={{
+                backgroundColor: '#F0FDFA',
+                borderColor: '#99F6E4',
+                borderWidth: 1,
+                borderRadius: 999,
+                paddingHorizontal: 8,
+                paddingVertical: 3,
+              }}>
+                <Text style={{ color: '#0F766E', fontSize: 10, fontWeight: '700' }}>
+                  KASTENPFAND: € {Number(item.kastenpfand).toFixed(2)}
+                </Text>
+              </View>
+            ) : null}
+
+            {item?.ExpiryRule && Number(item.ExpiryRule.deductionPercentage || 0) > 0 ? (
+              <View style={{
+                backgroundColor: '#FEF2F2',
+                borderColor: '#FECACA',
+                borderWidth: 1,
+                borderRadius: 999,
+                paddingHorizontal: 8,
+                paddingVertical: 3,
+              }}>
+                <Text style={{ color: '#B91C1C', fontSize: 10, fontWeight: '700' }}>
+                  -{item.ExpiryRule.deductionPercentage}% EXPIRY DISC.
+                </Text>
+              </View>
             ) : null}
           </View>
-
-          {hasPermission("view-product", session?.user?.alias) && (
-            <TouchableOpacity
-              style={{
-                backgroundColor: '#EFF6FF',
-                paddingVertical: 6,
-                paddingHorizontal: 12,
-                borderRadius: 8,
-                borderWidth: 1,
-                borderColor: '#BFDBFE',
-              }}
-              onPress={() => navigation.navigate('ProductCreate', { productId: item?.id, category })}
-            >
-              <Text style={{
-                color: '#2563EB',
-                fontSize: isTablet ? 14 : 11,
-                fontWeight: '700',
-                fontFamily: 'SF Pro Text',
-              }}>
-                {t("adminMenu.ProductSection.ViewMore")}
-              </Text>
-            </TouchableOpacity>
-          )}
         </View>
+
+        <TouchableOpacity
+          style={styles.moreBtn}
+          ref={itemRef}
+          onPress={() => onMorePress(item, itemRef.current)}
+          activeOpacity={0.7}
+        >
+          <ThreeDotIcon />
+        </TouchableOpacity>
       </View>
-    </View>
+
+      <View style={styles.catBrandContainer}>
+        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginRight: 8 }}>
+          {item?.categoryInfo?.name ? (
+            <View style={{
+              backgroundColor: '#F1F5F9',
+              borderRadius: 8,
+              paddingHorizontal: 9,
+              paddingVertical: 4,
+              borderWidth: 1,
+              borderColor: '#E2E8F0',
+            }}>
+              <Text style={{ fontSize: 11.5, color: '#334155', fontWeight: '600' }} numberOfLines={1}>
+                {item.categoryInfo.name}
+              </Text>
+            </View>
+          ) : null}
+          {item?.brand?.name ? (
+            <View style={{
+              backgroundColor: '#F8FAFC',
+              borderRadius: 8,
+              paddingHorizontal: 8,
+              paddingVertical: 4,
+              borderWidth: 1,
+              borderColor: '#E2E8F0',
+            }}>
+              <Text style={{ fontSize: 11.5, color: '#64748B', fontWeight: '600' }} numberOfLines={1}>
+                {item.brand.name}
+              </Text>
+            </View>
+          ) : null}
+        </View>
+
+        {hasPermission("view-product", session?.user?.alias) && (
+          <TouchableOpacity
+            style={styles.viewMoreButton}
+            activeOpacity={0.75}
+            onPress={() => navigation.navigate('ProductCreate', { productId: item?.id, category })}
+          >
+            <Text style={styles.viewMoreText}>
+              {t("adminMenu.ProductSection.ViewMore")}
+            </Text>
+            <Svg width={12} height={12} viewBox="0 0 24 24" fill="none">
+              <Path d="M9 18l6-6-6-6" stroke="#223794" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+            </Svg>
+          </TouchableOpacity>
+        )}
+      </View>
+    </AnimatedAdminCard>
   );
 });
 
@@ -318,6 +290,7 @@ const ProductAdmin = () => {
   const outOfStockSettingValue = useSelector((state: RootState) => state?.product?.outOfStockProductSettingValue);
   const [refreshing, setRefreshing] = useState(false);
   const [showConfirmAlert, setShowConfirmAlert] = useState(false);
+  const [showOutOfStockConfirm, setShowOutOfStockConfirm] = useState(false);
   const [isSortModalVisible, setSortModalVisible] = useState(false);
   const [deleteProductDetails, setDeleteProductDetails] = useState({});
   const [category, setCategory] = useState([]);
@@ -327,6 +300,8 @@ const ProductAdmin = () => {
     outOfStockSettingValue?.status == 1 ? true : false
   );
   const insets = useSafeAreaInsets();
+  const { headerHeight, headerTranslateY, headerOpacity, onHeaderLayout, onScroll } = useCollapsibleHeader(66);
+  const [subHeaderHeight, setSubHeaderHeight] = useState(96);
   // const expiryRules = useSelector((state: RootState) => state.product.expiryRules)?.map(
   //   (rule: any) => {
   //     return { label: rule.daysLeft, value: rule.daysLeft };
@@ -646,98 +621,119 @@ const ProductAdmin = () => {
     setRefreshing(false);
   }, []);
 
+  const hasActiveFilters = Boolean(
+    (categoryFilter != null && categoryFilter != "all" && categoryFilter != "") ||
+    (brandFilter !== "all" && brandFilter !== "") ||
+    (typeof visibleProduct !== "undefined" && visibleProduct != "") ||
+    (typeof outOfStockProduct !== "undefined" && outOfStockProduct != "") ||
+    (typeof expiryFilter !== "undefined" && expiryFilter != "")
+  );
+
   return (
     <View style={[styles.container]}>
-      <LinearGradient
-        colors={["#F1ECFF", "#F8FAFC"]}
-        style={[styles.headerGradient]}
+      <Animated.View
+        onLayout={onHeaderLayout}
+        style={[
+          styles.stickyHeaderContainer,
+          {
+            transform: [{ translateY: headerTranslateY }],
+            opacity: headerOpacity,
+          },
+        ]}
       >
-        <View style={styles.searchContainer}>
-          <AdminCommonSearch
-            showArrow={false}
-            showMenu={true}
-            showSearches={true}
-            onSearch={handleChangeText}
-            searchText={searchText}
-            setSearchText={setSearchText}
-            searchPlaceholder={`${t("adminMenu.ProductSection.SearchProducts")}`}
-          />
+        <LinearGradient
+          colors={["#EEF0FF", "#F8FAFC"]}
+          style={[styles.headerGradient]}
+        >
+          <View style={styles.searchContainer}>
+            <AdminCommonSearch
+              showArrow={false}
+              showMenu={true}
+              showSearches={true}
+              onSearch={handleChangeText}
+              searchText={searchText}
+              setSearchText={setSearchText}
+              searchPlaceholder={`${t("adminMenu.ProductSection.SearchProducts")}`}
+            />
+          </View>
+        </LinearGradient>
+      </Animated.View>
+
+      <Animated.View
+        onLayout={(e: LayoutChangeEvent) => {
+          const h = Math.round(e.nativeEvent.layout.height);
+          if (h > 0 && Math.abs(h - subHeaderHeight) > 1) {
+            setSubHeaderHeight(h);
+          }
+        }}
+        style={[
+          styles.stickySubBar,
+          {
+            top: headerHeight,
+            transform: [{ translateY: headerTranslateY }],
+          },
+        ]}
+      >
+        <View style={styles.stickySubBarInner}>
+          <View style={styles.titleHeaderRow}>
+            <View style={styles.titleLeftRow}>
+              <Text style={styles.pageTitle}>{`${t("adminMenu.ProductSection.Products")}`}</Text>
+              <View style={styles.countBadge}>
+                <Text style={styles.countBadgeText}>{dataList.length}</Text>
+              </View>
+            </View>
+            {hasActiveFilters && (
+              <TouchableOpacity
+                style={styles.resetChip}
+                onPress={() => handleFilterChange("all", "all", undefined, undefined, undefined)}
+                activeOpacity={0.75}
+              >
+                <Text style={styles.resetChipText}>{t("filter.Reset", "Reset")}</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+
+          {session?.user?.role == 2 && (
+            <View style={styles.togglePillWrap}>
+              <ToggleSwitch
+                label={`${t("adminMenu.ProductSection.ShowOutOfStockProduct")}`}
+                value={showOutOfStock}
+                onValueChange={() => setShowOutOfStockConfirm(true)}
+              />
+            </View>
+          )}
+
+          <ScrollView contentContainerStyle={[styles.filterSection, { paddingRight: 10 }]} horizontal showsHorizontalScrollIndicator={false}>
+            <AnimatedFilterChip
+              label={t("adminMenu.ProductSection.SelectCategory")}
+              active={Boolean(categoryFilter != null && categoryFilter != "all" && categoryFilter != "")}
+              onPress={() => handleOpenModal('category')}
+            />
+            <AnimatedFilterChip
+              label={t("adminMenu.ProductSection.SelectBrand")}
+              active={Boolean(brandFilter !== "all" && brandFilter !== "")}
+              onPress={() => handleOpenModal('brand')}
+            />
+            <AnimatedFilterChip
+              label={t("adminMenu.ProductSection.Visibility")}
+              active={Boolean(typeof visibleProduct !== "undefined" && visibleProduct != "")}
+              onPress={() => handleOpenModal('Visibility')}
+            />
+            <AnimatedFilterChip
+              label={t("adminMenu.ProductSection.Availability")}
+              active={Boolean(typeof outOfStockProduct !== "undefined" && outOfStockProduct != "")}
+              onPress={() => handleOpenModal('Availability')}
+            />
+            <AnimatedFilterChip
+              label={t("adminMenu.ProductSection.ExpiryDays")}
+              active={Boolean(typeof expiryFilter !== "undefined" && expiryFilter != "")}
+              onPress={() => handleOpenModal('Expiry Days')}
+            />
+          </ScrollView>
         </View>
-      </LinearGradient>
-      <View style={styles.tabContainer}>
+      </Animated.View>
 
-        {session?.user?.role == 2 && <View style={styles.filterSection}>
-          <Text style={styles.filterText}>{`${t("adminMenu.ProductSection.Products")}`} </Text>
-          <ToggleSwitch
-            label={`${t("adminMenu.ProductSection.ShowOutOfStockProduct")}`}
-            value={showOutOfStock}
-            onValueChange={() => {
-              Alert.alert(
-                "Confirm Action",
-                `Are you sure you want to ${showOutOfStock ? "hide" : "show"} out-of-stock products?`,
-                [
-                  {
-                    text: "Cancel",
-                    style: "cancel",
-                  },
-                  {
-                    text: "Yes",
-                    onPress: () => {
-                      setShowOutOfStock(!showOutOfStock);
-                      updateOutOfStock(!showOutOfStock);
-                    },
-                  },
-                ],
-                { cancelable: true }
-              );
-            }}
-          />
-        </View>}
-        <ScrollView contentContainerStyle={[styles.filterSection, { paddingRight: 10 }]} horizontal showsHorizontalScrollIndicator={false}>
-          <TouchableOpacity style={[styles.tabButton]} onPress={() => handleOpenModal('category')}>
-            <Text style={styles.tabText}>{t("adminMenu.ProductSection.SelectCategory")}</Text>
-            <DownArrowIcon width={11} height={11} />
-            {/* Red Dot Indicator */}
-            {categoryFilter != null && categoryFilter != "all" && categoryFilter != "" && (
-              <View style={styles.redDot} />
-            )}
-          </TouchableOpacity>
-          <TouchableOpacity style={[styles.tabButton]} onPress={() => handleOpenModal('brand')}>
-            <Text style={styles.tabText}>{t("adminMenu.ProductSection.SelectBrand")}</Text>
-            <DownArrowIcon width={11} height={11} />
-            {/* Red Dot Indicator */}
-            {brandFilter !== "all" && brandFilter !== "" && (
-              <View style={styles.redDot} />
-            )}
-          </TouchableOpacity>
-
-          <TouchableOpacity style={[styles.tabButton]} onPress={() => handleOpenModal('Visibility')}>
-            <Text style={styles.tabText}>{t("adminMenu.ProductSection.Visibility")}</Text>
-            <DownArrowIcon width={11} height={11} />
-            {/* Red Dot Indicator */}
-            {typeof visibleProduct !== "undefined" && visibleProduct != "" && (
-              <View style={styles.redDot} />
-            )}
-          </TouchableOpacity>
-
-          <TouchableOpacity style={[styles.tabButton]} onPress={() => handleOpenModal('Availability')}>
-            <Text style={styles.tabText}>{t("adminMenu.ProductSection.Availability")}</Text>
-            <DownArrowIcon width={11} height={11} />
-            {/* Red Dot Indicator */}
-            {typeof outOfStockProduct !== "undefined" && outOfStockProduct != "" && (
-              <View style={styles.redDot} />
-            )}
-          </TouchableOpacity>
-
-          <TouchableOpacity style={[styles.tabButton]} onPress={() => handleOpenModal('Expiry Days')}>
-            <Text style={styles.tabText}>{t("adminMenu.ProductSection.ExpiryDays")}</Text>
-            <DownArrowIcon width={11} height={11} />
-            {/* Red Dot Indicator */}
-            {typeof expiryFilter !== "undefined" && expiryFilter != "" && (
-              <View style={styles.redDot} />
-            )}
-          </TouchableOpacity>
-        </ScrollView>
+      <View>
         <FilterModal
           isVisible={isSortModalVisible && activeModal === 'category'}
           onClose={handleCloseModal}
@@ -814,7 +810,12 @@ const ProductAdmin = () => {
           data={dataList}
           renderItem={renderProductItem}
           keyExtractor={(item: any) => String(item.id)}
-          contentContainerStyle={styles.productList}
+          contentContainerStyle={[
+            styles.productList,
+            { paddingTop: headerHeight + subHeaderHeight + 10 },
+          ]}
+          onScroll={onScroll}
+          scrollEventThrottle={16}
           ListFooterComponent={renderFooter}
           onEndReached={fetchNextPage}
           onEndReachedThreshold={0.3}
@@ -826,20 +827,51 @@ const ProductAdmin = () => {
             <RefreshControl
               refreshing={refreshing}
               onRefresh={onRefresh}
-              tintColor="#0000ff"
+              tintColor={COLOURS.blue}
+              progressViewOffset={headerHeight + subHeaderHeight}
             />
           }
         />)
         : (productLoading ? (
-          <AdminLoading title={t("loading.PleaseWaitLoading")} />
+          <View style={{ flex: 1, paddingTop: headerHeight + subHeaderHeight }}>
+            <AdminLoading title={t("loading.PleaseWaitLoading")} />
+          </View>
         ) : (
           <ScrollView
-            contentContainerStyle={styles.productList}
+            contentContainerStyle={[
+              styles.productList,
+              { paddingTop: headerHeight + subHeaderHeight + 24, flexGrow: 1, justifyContent: "center" },
+            ]}
             refreshControl={
-              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={onRefresh}
+                tintColor={COLOURS.blue}
+                progressViewOffset={headerHeight + subHeaderHeight}
+              />
             }
           >
-            <Text style={styles.notFoundText}>{t("common.productDetails.productNotFound")}</Text>
+            <AdminEmptyState
+              title={t("common.productDetails.productNotFound")}
+              icon={
+                <Svg width={32} height={32} viewBox="0 0 24 24" fill="none">
+                  <Path
+                    d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
+                    stroke="#223794"
+                    strokeWidth={1.8}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <Path
+                    d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12"
+                    stroke="#223794"
+                    strokeWidth={1.8}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </Svg>
+              }
+            />
           </ScrollView>
         ))
       }
@@ -879,6 +911,21 @@ const ProductAdmin = () => {
           </View>
         </View>
       </Modal>
+
+      <ConfirmDialogPopup
+        visible={showOutOfStockConfirm}
+        title="Confirm Action"
+        message={`Are you sure you want to ${showOutOfStock ? "hide" : "show"} out-of-stock products?`}
+        iconType="warning"
+        onConfirm={() => {
+          setShowOutOfStock(!showOutOfStock);
+          updateOutOfStock(!showOutOfStock);
+          setShowOutOfStockConfirm(false);
+        }}
+        onCancel={() => setShowOutOfStockConfirm(false)}
+        confirmText={t("confirmAfter.Yes")}
+        cancelText={t("confirmAfter.No")}
+      />
 
       {/* comment: This Modal is Using for popup message confimation "Are you sure you want to delete this product?" */}
       <ConfirmDialogPopup
@@ -931,19 +978,20 @@ const ProductAdmin = () => {
         confirmText={t("confirmAfter.Yes")}
         cancelText={t("confirmAfter.No")}
       />
-      {hasPermission("create-product", session?.user?.alias) && <TouchableOpacity style={styles.addButton} onPress={() => {
-        navigation.navigate("ProductCreate", {
-          productId: null, setOnNavigate, category, setBrandFilter,
-          setCategoryFilter,
-          setOutOfStockProduct,
-          setVisibleProduct,
-          setExpiryFilter,
-        })
-      }
-      }
-      >
-        <Text style={styles.addButtonText}>+</Text>
-      </TouchableOpacity>}
+      {hasPermission("create-product", session?.user?.alias) && (
+        <AnimatedFab
+          bottomOffset={Math.max(insets.bottom, 14)}
+          onPress={() => {
+            navigation.navigate("ProductCreate", {
+              productId: null, setOnNavigate, category, setBrandFilter,
+              setCategoryFilter,
+              setOutOfStockProduct,
+              setVisibleProduct,
+              setExpiryFilter,
+            })
+          }}
+        />
+      )}
     </View>
   );
 };

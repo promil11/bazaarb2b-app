@@ -1,96 +1,123 @@
-import { StyleSheet } from "react-native";
-import { windowWidth } from "../../constants/common.constants";
+import { Platform, StyleSheet } from "react-native";
 import { COLOURS } from "../../Util/Color";
 
 const styles = StyleSheet.create({
-    container: {
-      flex: 1,
-      justifyContent: "center",
-      alignItems: "center",
-      backgroundColor: "rgba(15, 23, 42, 0.65)", // Slate dark tint overlay
-    },
-    dialogBox: {
-      width: windowWidth >= 600 ? 400 : windowWidth * 0.88,
-      backgroundColor: "#FFFFFF",
-      borderRadius: 24,
-      paddingVertical: 28,
-      paddingHorizontal: 24,
-      alignItems: "center",
-      shadowColor: "#0F172A",
-      shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: 0.15,
-      shadowRadius: 16,
-      elevation: 8,
-    },
-    iconContainer: {
-      width: 72,
-      height: 72,
-      borderRadius: 36,
-      backgroundColor: "#EEF2FF", // Soft indigo/blue tint background
-      justifyContent: "center",
-      alignItems: "center",
-      marginBottom: 20,
-    },
-    title: {
-      fontSize: 20,
-      fontWeight: "700",
-      color: "#1E293B", // Deep slate text
-      marginBottom: 10,
-      textAlign: "center",
-      fontFamily: "System",
-    },
-    message: {
-      fontSize: 14,
-      lineHeight: 20,
-      textAlign: "center",
-      marginBottom: 24,
-      color: "#64748B", // Muted slate text
-      fontFamily: "System",
-    },
-    buttonContainer: {
-      flexDirection: "column", // Vertically stacked buttons for better text flow
-      width: "100%",  
-    },
-    button: {
-      width: "100%",
-      height: 48,
-      alignItems: "center",
-      justifyContent: "center",
-      borderRadius: 12,
-      backgroundColor: COLOURS.blue,
-      marginBottom: 10,
-    },
-    buttonCancel: {
-      width: "100%",
-      height: 48,
-      alignItems: "center",
-      justifyContent: "center",
-      borderRadius: 12,
-      backgroundColor: "#FFFFFF",
-      borderColor: COLOURS.blue,
-      borderWidth: 1.5,
-    },
-    buttonText: {
-      color: "#FFFFFF",
-      fontSize: 14,
-      fontWeight: "600",
-      fontFamily: "System",
-    },
-    buttonTextCancel: {
-      color: COLOURS.blue,
-      fontSize: 14,
-      fontWeight: "600",
-      fontFamily: "System",
-    },
-    closeButton: {
-      position: "absolute",
-      top: 14,
-      right: 14,
-      zIndex: 10,
-      padding: 6,
-      borderRadius: 20,
-      backgroundColor: "#F1F5F9", // Soft background for close button touch target
-    },
-  });
+  container: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "rgba(15, 23, 42, 0.52)",
+    paddingHorizontal: 20,
+  },
+  backdropHit: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  dialogBox: {
+    width: "100%",
+    maxWidth: 400,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 24,
+    paddingTop: 28,
+    paddingBottom: 22,
+    paddingHorizontal: 22,
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    ...Platform.select({
+      ios: {
+        shadowColor: "#0F172A",
+        shadowOffset: { width: 0, height: 14 },
+        shadowOpacity: 0.18,
+        shadowRadius: 28,
+      },
+      android: {
+        elevation: 12,
+      },
+      web: {
+        boxShadow: "0 20px 44px rgba(15, 23, 42, 0.22)",
+      } as any,
+    }),
+  },
+  closeButton: {
+    position: "absolute",
+    top: 14,
+    right: 14,
+    zIndex: 10,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: "#F1F5F9",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  haloRing: {
+    width: 74,
+    height: 74,
+    borderRadius: 37,
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 1,
+    marginBottom: 16,
+  },
+  iconContainer: {
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  title: {
+    fontSize: 19,
+    fontWeight: "800",
+    color: "#0F172A",
+    marginBottom: 8,
+    textAlign: "center",
+    letterSpacing: -0.2,
+  },
+  message: {
+    fontSize: 14,
+    lineHeight: 21,
+    textAlign: "center",
+    marginBottom: 22,
+    color: "#475569",
+    fontWeight: "500",
+  },
+  buttonContainer: {
+    flexDirection: "row",
+    width: "100%",
+    gap: 10,
+  },
+  button: {
+    flex: 1,
+    height: 46,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 12,
+    backgroundColor: COLOURS.blue,
+  },
+  buttonDelete: {
+    backgroundColor: "#DC2626",
+  },
+  buttonCancel: {
+    flex: 1,
+    height: 46,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 12,
+    backgroundColor: "#F8FAFC",
+    borderColor: "#CBD5E1",
+    borderWidth: 1,
+  },
+  buttonText: {
+    color: "#FFFFFF",
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  buttonTextCancel: {
+    color: "#334155",
+    fontSize: 14,
+    fontWeight: "700",
+  },
+});
 
-  export default styles;
+export default styles;

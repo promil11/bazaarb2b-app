@@ -1,224 +1,240 @@
 import { Platform, StyleSheet } from "react-native";
-import { windowHeight, windowWidth } from "../../constants/common.constants";
-import { COLOURS } from "../../Util/Color";
-
-const isTablet = windowWidth >= 600
 
 const styles = StyleSheet.create({
   contentContainer: {
+    flexGrow: 1,
+    backgroundColor: "#F8FAFC",
+    paddingHorizontal: 16,
+    paddingTop: Platform.OS === "ios" ? 12 : 18,
+    paddingBottom: 24,
+  },
+  drawerInner: {
     flex: 1,
-    marginLeft: 25,
+    paddingHorizontal: 10
+  },
+  drawerHeaderBar: {
+    flexDirection: "row",
+    alignItems: "center",
     justifyContent: "space-between",
-    height: "100%",
-    ...Platform.select({
-      ios: {
-        marginTop: -30
-      }
-    })
+    marginBottom: 18,
+    paddingHorizontal: 2,
   },
-  closeIconContainer: {
-    alignItems: "flex-end",
-    paddingRight: 25,
-    marginTop: 10
-  },
-  logoContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: '100%',
-    paddingRight: 25,
-    marginBottom: 8,
+  logoFrame: {
+    width: 112,
+    height: 38,
+    overflow: "hidden",
+    justifyContent: "center",
+    alignItems: "flex-start",
   },
   logo: {
-    width: isTablet ? 130 : 100,
-    height: isTablet ? 78 : 60,
-    // resizeMode: 'contain',
+    width: 112,
+    height: 112,
+  },
+  buttonCross: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: "#0F172A",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
+    elevation: 1,
+  },
+  crossScale: {
+    transform: [{ scale: 0.8 }],
+  },
+  pressedStyleCross: {
+    backgroundColor: "#F1F5F9",
   },
   userInfoCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#F8FAFC',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    borderRadius: 16,
+    flexDirection: "row",
+    alignItems: "center",
+    borderRadius: 18,
     padding: 16,
-    marginVertical: 16,
-    marginRight: 25,
+    marginBottom: 16,
+    shadowColor: "#1E2F8A",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.16,
+    shadowRadius: 12,
+    elevation: 4,
   },
   avatarCircle: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: '#223794',
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: '#223794',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 6,
-    elevation: 3,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: "rgba(255, 255, 255, 0.22)",
+    borderWidth: 1.5,
+    borderColor: "rgba(255, 255, 255, 0.45)",
+    justifyContent: "center",
+    alignItems: "center",
   },
   avatarText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '800',
-    fontFamily: 'SF Pro Text',
+    color: "#FFFFFF",
+    fontSize: 18,
+    fontWeight: "800",
+    fontFamily: "SF Pro Text",
   },
   userInfoTextContainer: {
     marginLeft: 12,
     flex: 1,
   },
   userNameText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#1E293B',
-    fontFamily: 'SF Pro Text',
-    marginBottom: 4,
+    fontSize: 15,
+    fontWeight: "700",
+    color: "#FFFFFF",
+    fontFamily: "SF Pro Text",
+    marginBottom: 5,
   },
   userRoleBadge: {
+    alignSelf: "flex-start",
+    backgroundColor: "rgba(255, 255, 255, 0.2)",
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: 8,
+  },
+  userRoleText: {
     fontSize: 10,
-    fontWeight: '800',
-    color: '#223794',
-    backgroundColor: 'rgba(34, 55, 148, 0.08)',
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 6,
-    alignSelf: 'flex-start',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    fontFamily: 'SF Pro Text',
+    fontWeight: "700",
+    color: "#FFFFFF",
+    textTransform: "uppercase",
+    letterSpacing: 0.6,
+    fontFamily: "SF Pro Text",
+  },
+  menuSectionCard: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    overflow: "hidden",
+    shadowColor: "#0F172A",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.03,
+    shadowRadius: 8,
+    elevation: 1,
   },
   drawerItem: {
     flexDirection: "row",
     alignItems: "center",
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    marginBottom: 8,
-    borderRadius: 12,
-    marginRight: 25,
+    justifyContent: "space-between",
+    paddingVertical: 13,
+    paddingHorizontal: 14,
+  },
+  drawerItemBorder: {
+    borderBottomWidth: 1,
+    borderBottomColor: "#F1F5F9",
   },
   activeDrawerItem: {
-    backgroundColor: "rgba(34, 55, 148, 0.08)",
+    backgroundColor: "#EEF2FF",
   },
-  drawerItemIcon: {
+  pressedStyleItem: {
+    backgroundColor: "#F8FAFC",
+  },
+  drawerItemLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    flex: 1,
+    marginRight: 8,
+  },
+  drawerIconBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: "#EEF2FF",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  activeIconBadge: {
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#C7D2FE",
   },
   drawerItemLabel: {
-    fontSize: isTablet ? 17 : 14,
-    color: "#64748B",
+    fontSize: 14,
+    color: "#334155",
     fontWeight: "600",
-    marginLeft: 15,
+    marginLeft: 12,
     fontFamily: "SF Pro Text",
+    flexShrink: 1,
   },
   activeDrawerLabel: {
     color: "#223794",
     fontWeight: "800",
   },
-  versionUpdateContainer: {
-    padding: 20,
-  },
-  versionUpdateTouchable: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  appUpdate: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    width: windowWidth * 0.6,
-  },
-  updateTextContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  updateTextWrapper: {
-    marginLeft: 10,
-  },
-  updateText: {
-    fontSize: 16,
-    color: "#000",
-  },
-  updateSubText: {
-    fontSize: 14,
-    color: "#666",
-  },
-  updateChevron: {
-    justifyContent: "center",
-  },
-  updateBadge: {
-    position: "absolute",
-    right: 0,
-    top: -20,
-    borderWidth: 0.1,
-    width: "30%",
-    backgroundColor: "#87ffb1",
-  },
-  updateBadgeText: {
-    textAlign: "center",
-    color: "#3f403f",
+  guestSection: {
+    gap: 12,
   },
   emptyStateContainer: {
-    backgroundColor: "#fff",
-    width: isTablet ? windowWidth * 0.45 : windowWidth * 0.6,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    padding: 20,
+    alignItems: "center",
+    shadowColor: "#0F172A",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.04,
+    shadowRadius: 10,
+    elevation: 2,
+  },
+  guestIllustrationCircle: {
+    width: 112,
+    height: 112,
+    borderRadius: 56,
+    borderWidth: 5,
+    borderColor: "#E0E7FF",
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 16,
+    shadowColor: "#1E2F8A",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.2,
+    shadowRadius: 12,
+    elevation: 4,
   },
   placeholderImage: {
-    marginBottom: 20,
-    position: "absolute",
-    resizeMode: "contain",
-    width: isTablet ? windowWidth * 0.3 : windowWidth * 0.4,
-    height: windowHeight * 0.25,
-    aspectRatio: 1 / 1,
-    left: isTablet ? windowWidth * 0.05 : windowWidth * 0.1,
-    top: windowHeight * 0.03
-  },
-  placeholderImageBack: {
-    position: "relative",
-    resizeMode: "contain",
-    width: isTablet ? windowWidth * 0.4 : windowWidth * 0.6,
-    height: windowHeight * 0.3,
+    width: 72,
+    height: 72,
   },
   emptyStateTitle: {
-    fontSize: isTablet ? 18 : 16,
-    color: "#333",
-    marginBottom: 20,
+    fontSize: 14,
+    color: "#475569",
+    fontWeight: "500",
+    marginBottom: 18,
     textAlign: "center",
-    lineHeight: 22
+    lineHeight: 20,
+    fontFamily: "SF Pro Text",
   },
   loginButton: {
-    backgroundColor: COLOURS.blue,
-    padding: 10,
-    borderRadius: 7,
-    width: isTablet ? windowWidth * 0.4 : windowWidth * 0.5,
-    marginHorizontal: "auto"
+    backgroundColor: "#223794",
+    width: "100%",
+    height: 46,
+    borderRadius: 12,
+    justifyContent: "center",
+    alignItems: "center",
+    shadowColor: "#223794",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 3,
   },
   loginButtonText: {
-    color: "#fff",
-    fontSize: isTablet ? 18 : 16,
-    textAlign: "center",
-    lineHeight: 24,
-    fontWeight: "500",
+    color: "#FFFFFF",
+    fontSize: 15,
+    fontWeight: "700",
+    fontFamily: "SF Pro Text",
   },
-  loginOutDrawer: {
-    display: "flex", flexDirection: "column", justifyContent: "space-between", borderColor: "red", borderWidth: 1, height: windowHeight * 0.7
-  },
-
-  buttonCross: {
-    padding: 15,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  pressedStyleItem: {
-    backgroundColor: COLOURS.touchEffect, // Gray circle background
-    borderRadius: 5, // Circular effect
-  },
-  pressedStyleCross: {
-    backgroundColor: COLOURS.touchEffect, // Gray circle background
-    borderRadius: 100, // Circular effect
-  },
-  iconWrapper: {
-    padding: 5,
-    borderRadius: 100,
+  guestLanguageCard: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
     overflow: "hidden",
   },
 });
 
-export default styles
-
+export default styles;

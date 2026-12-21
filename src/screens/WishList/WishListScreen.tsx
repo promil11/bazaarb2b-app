@@ -1,231 +1,267 @@
 import { useIsFocused, useNavigation, useRoute } from "@react-navigation/core";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, FlatList, RefreshControl, View, Platform } from "react-native";
+import {
+  ActivityIndicator,
+  Animated,
+  FlatList,
+  LayoutChangeEvent,
+  RefreshControl,
+  Text,
+  TouchableOpacity,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import FastImage from "react-native-fast-image";
-import LinearGradient from "react-native-linear-gradient";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Text } from "react-native-paper";
-import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import { useDispatch, useSelector } from "react-redux";
+import ProductItem from "../../components/ProductItem/ProductItem.tsx";
 import Search from "../../components/SearchBar/Search.tsx";
-import { windowWidth } from "../../constants/common.constants.ts";
 import { getAllWishlistProducts } from "../../redux/slices/productSlice/productSlice.tsx";
 import { AppDispatch, RootState } from "../../redux/store.ts";
+import { useCollapsibleHeader } from "../../Util/useCollapsibleHeader";
 import { useFlatListScrollToTopOnFocus } from "../../Util/Utilities.tsx";
 import styles from "./index.ts";
-import WishListProduct from "./WishLIstProduct/WishListProduct.tsx";
 
 const WishListScreen = ({ count, selectedView = "grid" }: any) => {
-  const insets = useSafeAreaInsets();
-  const { t } = useTranslation()
+  const { t } = useTranslation();
   const dispatch: AppDispatch = useDispatch();
   const [loadingMore, setLoadingMore] = useState(false);
   const { netConnection, session } = useSelector((state: RootState) => state?.auth);
   const { wishlistProduct, loading } = useSelector((state: RootState) => state.product);
   const [refreshing, setRefreshing] = useState(false);
-  const navigation = useNavigation();
+  const navigation = useNavigation<any>();
   const { name: currentRouteName } = useRoute();
   const isFocused = useIsFocused();
   const flatListRef = useFlatListScrollToTopOnFocus();
-  const onRefresh = useCallback(() => {
-    return new Promise<void>((resolve) => {
-      getAllWishListProducts().finally(() => setRefreshing(false));
-    });
-  }, [dispatch, session]);
+  const { width: liveWidth } = useWindowDimensions();
+  const [subHeaderHeight, setSubHeaderHeight] = useState(50);
+  const {
+    headerHeight,
+    headerTranslateY,
+    headerOpacity,
+    onHeaderLayout,
+    onScroll,
+    resetHeader,
+  } = useCollapsibleHeader(66);
 
-  const isTablet = windowWidth >= 600
-  const getAllWishListProducts = useCallback(
-    async () => {
-      try {
-        if (
-          session &&
-          session?.user?.status === "authenticated" &&
-          session?.user?.accessToken
-        ) {
-          const config = {
-            accessToken: session?.user?.accessToken,
-            "x-skip-log": true,
-          };
-          dispatch(getAllWishlistProducts({ config, userId: session?.user?.userId })).unwrap().then((result) => {
-          });
-        }
-      } catch (error) {
-      } finally {
-        setLoadingMore(false);
-      }
+  const onSubHeaderLayout = useCallback((e: LayoutChangeEvent) => {
+    const measured = Math.round(e.nativeEvent.layout.height);
+    if (measured > 0) {
+      setSubHeaderHeight((prev) => (prev !== measured ? measured : prev));
+    }
+  }, []);
 
-    },
-    [dispatch]
+  const numColumns = liveWidth >= 900 ? 4 : liveWidth >= 600 ? 3 : 2;
+  const horizontalPadding = 20;
+  const cardHorizontalMargin = 12; // matches ProductItem styles.card margin: 6 on each side
+  const containerWidth = Math.min(liveWidth, 1140) - horizontalPadding;
+  const cardWidth = Math.floor(
+    (containerWidth - numColumns * cardHorizontalMargin) / numColumns,
   );
 
+  const getAllWishListProducts = useCallback(async () => {
+    try {
+      if (
+        session &&
+        session?.user?.status === "authenticated" &&
+        session?.user?.accessToken
+      ) {
+        const config = {
+          accessToken: session?.user?.accessToken,
+          "x-skip-log": true,
+        };
+        dispatch(
+          getAllWishlistProducts({ config, userId: session?.user?.userId }),
+        )
+          .unwrap()
+          .then(() => { });
+      }
+    } catch {
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [dispatch, session]);
+
+  const onRefresh = useCallback(() => {
+    setRefreshing(true);
+    return getAllWishListProducts().finally(() => setRefreshing(false));
+  }, [getAllWishListProducts]);
+
   useEffect(() => {
+    if (isFocused) {
+      resetHeader();
+    }
     if (isFocused && netConnection) {
       getAllWishListProducts();
     }
-  }, [isFocused, netConnection]);
+  }, [isFocused, netConnection, resetHeader]);
+
+  const displayedData = useMemo(() => {
+    const list = Array.isArray(wishlistProduct) ? wishlistProduct : [];
+    return count ? list.slice(0, count) : list;
+  }, [wishlistProduct, count]);
 
   const keyExtractor = useCallback((item: any, index: number) => {
-    return item.id ? String(item.id) : `empty-${index}`;
+    return item.id ? String(item.id) : `wishlist-${index}`;
   }, []);
 
   const renderItem = useCallback(
-    ({ item }: any) => {
-      if (item.empty) {
-        return <View style={[styles.item, styles.itemInvisible]} />;
-      }
-      return (
-        <WishListProduct
-          item={item}
-          session={session}
-          viewType={selectedView}
-          currentRouteName={currentRouteName}
-        />
-      );
-    },
-    [selectedView, session]
+    ({ item }: any) => (
+      <ProductItem
+        item={item}
+        session={session}
+        viewType={selectedView}
+        currentRouteName={currentRouteName}
+        cardWidth={selectedView === "grid" ? cardWidth : undefined}
+      />
+    ),
+    [selectedView, session, currentRouteName, cardWidth],
   );
 
   const renderSkeletonGrid = () => (
-    <SkeletonPlaceholder>
-      <View style={styles.skeletonCard}>
-        <View style={styles.skeletonImage} />
-        <View style={styles.skeletonText} />
-        <View style={styles.skeletonTextShort} />
-      </View>
-    </SkeletonPlaceholder>
-  );
-
-  const formatData = useCallback(
-    (limitedData: any, numColumns: any) => {
-      let newLimitedData: any = [];
-      if (selectedView === "grid") {
-        const numberOfFullRows = Math.floor(limitedData?.length / numColumns);
-        let numberOfElementsLastRow =
-          limitedData?.length - numberOfFullRows * numColumns;
-        newLimitedData = [...limitedData];
-        while (
-          numberOfElementsLastRow !== numColumns &&
-          numberOfElementsLastRow !== 0
-        ) {
-          newLimitedData.push({
-            id: `blank-${numberOfElementsLastRow}`,
-            empty: true,
-          });
-          numberOfElementsLastRow++;
-        }
-      }
-
-      if (newLimitedData?.length === 0) {
-        newLimitedData = limitedData;
-      }
-
-      if (count) {
-        newLimitedData = newLimitedData.slice(0, count);
-      }
-
-      return newLimitedData;
-    },
-    [count, selectedView]
-  );
-  const numColumns = isTablet ? 3 : 2;
-  const formattedData = useMemo(
-    () => formatData(wishlistProduct, numColumns),
-    [wishlistProduct, numColumns]
+    <View style={{ paddingTop: 8 }}>
+      {Array(2)
+        .fill(null)
+        .map((_, rowIdx) => (
+          <View key={rowIdx} style={styles.skeletonRow}>
+            {Array(numColumns)
+              .fill(null)
+              .map((__, colIdx) => (
+                <View
+                  key={colIdx}
+                  style={[styles.skeletonCard, { width: cardWidth }]}
+                >
+                  <View style={styles.skeletonImage} />
+                  <View style={styles.skeletonText} />
+                  <View style={styles.skeletonTextShort} />
+                </View>
+              ))}
+          </View>
+        ))}
+    </View>
   );
 
   return (
-    // <View style={[styles.containerMain, {paddingBottom: insets.bottom}]}>
-    //   <LinearGradient
-    //     colors={["#F1ECFF", "#FFFFFF"]}
-    //     style={[styles.headerGradient, { paddingTop: insets.top}]}
-    //   >
-    <View style={[styles.containerMain]}>
-      <LinearGradient
-        colors={["#F1ECFF", "#FFFFFF"]}
-        style={[styles.headerGradient]}
+    <View style={styles.containerMain}>
+      <Animated.View
+        style={[
+          styles.stickyHeaderContainer,
+          { transform: [{ translateY: headerTranslateY }] },
+        ]}
       >
-        <View
-          style={styles.searchContainer}
+        <Animated.View
+          onLayout={onHeaderLayout}
+          style={{ opacity: headerOpacity }}
         >
-          <Search
-            showArrow={true}
-            showMenu={false}
-            searchShow={false}
-            showTitle={true}
-            isWishlistScreen={true}
-            //@ts-ignore
-            onScreenChange={() => navigation.goBack()}
-          />
-        </View>
-      </LinearGradient>
-      <View style={{ marginHorizontal: 16 }}>
-        {wishlistProduct.length === 0 && !loading && netConnection ? (
-          <View style={[styles.containerNotFound, { marginTop: 200 }]}>
-            <FastImage
-              source={require("../../assets/images/noProductFound.webp")}
-              style={styles.image}
-              resizeMode="contain"
-            />
-            <Text style={[styles.text, { height: 30 }]}>{t("common.NoWishListProductFound")}</Text>
+          <View style={styles.topHeaderBar}>
+            <View style={styles.searchContainer}>
+              <Search
+                showArrow={true}
+                showMenu={false}
+                searchShow={false}
+                showTitle={true}
+                isWishlistScreen={true}
+                //@ts-ignore
+                onScreenChange={() => navigation.goBack()}
+              />
+            </View>
           </View>
-        ) : (
-          <FlatList
-            showsVerticalScrollIndicator={false}
-            key={selectedView}
-            ref={flatListRef}
-            data={formattedData}
-            numColumns={numColumns}
-            renderItem={renderItem}
-            keyExtractor={keyExtractor}
-            ListEmptyComponent={
-              loading || !netConnection ? (
-                <View
-                  style={{
-                    flex: 1,
-                    justifyContent: "center",
-                    alignItems: "center",
-                  }}
-                >
-                  {Array(6)
-                    .fill(null)
-                    .map((_, index) => (
-                      <View key={index} style={{ flexDirection: "row" }}>
-                        {renderSkeletonGrid()}
-                        {renderSkeletonGrid()}
-                        {isTablet ? renderSkeletonGrid() : <></>}
-                      </View>
-                    ))}
-                </View>
-              ) : <View style={[styles.containerNotFound]}>
+        </Animated.View>
+
+        <View style={styles.stickySubBar} onLayout={onSubHeaderLayout}>
+          <View style={styles.stickySubBarInner}>
+            <View style={styles.titleBar}>
+              <View style={styles.titleLeft}>
+                <Text style={styles.screenTitle}>
+                  {t("adminMenu.wishlist") || "Wishlist"}
+                </Text>
+                {displayedData.length > 0 && (
+                  <View style={styles.countBadge}>
+                    <Text style={styles.countBadgeText}>{displayedData.length}</Text>
+                  </View>
+                )}
+              </View>
+            </View>
+          </View>
+        </View>
+      </Animated.View>
+
+      <View style={styles.bodyWrapper}>
+        {displayedData.length === 0 && !loading && netConnection ? (
+          <View
+            style={[
+              styles.containerNotFound,
+              { paddingTop: headerHeight + subHeaderHeight + 32 },
+            ]}
+          >
+            <View style={styles.emptyCard}>
+              <View style={styles.emptyImageHalo}>
                 <FastImage
                   source={require("../../assets/images/noProductFound.webp")}
                   style={styles.image}
                   resizeMode="contain"
                 />
-                <Text style={[styles.text]}>{t("common.NoWishListProductFound")}</Text>
               </View>
-            } //@ts-ignore
-            // contentContainerStyle={
-            //   session?.user?.accessToken ? [styles.flatListStyleToken, { paddingBottom: 100 + insets.bottom }] : { paddingBottom: insets.bottom }
-            // }
-            contentContainerStyle={
-              session?.user?.accessToken ? [styles.flatListStyleToken] : { paddingBottom: 0 }
+              <Text style={styles.text}>
+                {t("common.NoWishListProductFound")}
+              </Text>
+              <TouchableOpacity
+                activeOpacity={0.85}
+                style={styles.shopNowButton}
+                onPress={() => navigation.navigate("ShoppingWithFilterDrawer")}
+              >
+                <Text style={styles.shopNowButtonText}>
+                  {t("common.ShopNow") || "Shop Now"}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        ) : (
+          <FlatList
+            showsVerticalScrollIndicator={false}
+            key={`${selectedView}-${numColumns}`}
+            ref={flatListRef}
+            data={displayedData}
+            numColumns={selectedView === "grid" ? numColumns : 1}
+            columnWrapperStyle={
+              selectedView === "grid" && numColumns > 1
+                ? { justifyContent: "flex-start" }
+                : undefined
             }
+            renderItem={renderItem}
+            keyExtractor={keyExtractor}
+            ListEmptyComponent={
+              loading || !netConnection ? (
+                renderSkeletonGrid()
+              ) : (
+                <View style={styles.containerNotFound}>
+                  <View style={styles.emptyCard}>
+                    <View style={styles.emptyImageHalo}>
+                      <FastImage
+                        source={require("../../assets/images/noProductFound.webp")}
+                        style={styles.image}
+                        resizeMode="contain"
+                      />
+                    </View>
+                    <Text style={styles.text}>
+                      {t("common.NoWishListProductFound")}
+                    </Text>
+                  </View>
+                </View>
+              )
+            }
+            onScroll={onScroll}
+            scrollEventThrottle={16}
+            contentContainerStyle={[
+              session?.user?.accessToken
+                ? styles.flatListStyleToken
+                : { paddingBottom: 24 },
+              { paddingTop: headerHeight + subHeaderHeight + 4 },
+            ]}
             ListFooterComponent={
               loadingMore && !count ? (
-                <View
-                  style={{
-                    flex: 1,
-                    justifyContent: "center",
-                    alignItems: "center",
-                  }}
-                >
-                  <ActivityIndicator
-                    size="large"
-                    color="#0558a6"
-                    style={{ marginTop: 22 }}
-                  />
+                <View style={styles.footerLoader}>
+                  <ActivityIndicator size="small" color="#223794" />
                 </View>
               ) : null
             }
@@ -236,8 +272,9 @@ const WishListScreen = ({ count, selectedView = "grid" }: any) => {
             removeClippedSubviews={true}
             refreshControl={
               <RefreshControl
-                refreshing={refreshing}  // Use parent's refreshing state
-                onRefresh={onRefresh}     // Trigger parent's refresh logic
+                refreshing={refreshing}
+                onRefresh={onRefresh}
+                progressViewOffset={headerHeight + subHeaderHeight}
               />
             }
           />

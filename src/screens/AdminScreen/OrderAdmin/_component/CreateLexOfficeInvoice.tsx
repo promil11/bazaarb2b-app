@@ -14,7 +14,7 @@ import {
 } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigation } from "@react-navigation/native";
-import Icon from "react-native-vector-icons/MaterialCommunityIcons";
+import Svg, { Circle, Path } from "react-native-svg";
 import ApiService from "../../../../services/ApiService";
 import { useTranslation } from "react-i18next";
 
@@ -228,11 +228,13 @@ const CreateLexOfficeInvoice = ({
                     {isLoading ? (
                         <>
                             <ActivityIndicator color="#fff" />
-                            <Text>Creating....</Text>
+                            <Text style={styles.btnText}>Creating....</Text>
                         </>
                     ) : (
                         <>
-                            <Icon name="plus" size={20} color="#fff" />
+                            <Svg width={16} height={16} viewBox="0 0 24 24" fill="none">
+                                <Path d="M12 5v14M5 12h14" stroke="#fff" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
+                            </Svg>
                             <Text style={styles.btnText}>Create Invoice</Text>
                         </>
                     )}
@@ -259,7 +261,10 @@ const CreateLexOfficeInvoice = ({
                 >
                     <View style={styles.formBox}>
                         <ScrollView contentContainerStyle={{ alignItems: 'center' }}>
-                            <Icon name="information-outline" size={50} color="#1f3790" />
+                            <Svg width={50} height={50} viewBox="0 0 24 24" fill="none">
+                                <Circle cx="12" cy="12" r="10" stroke="#1f3790" strokeWidth={1.8} />
+                                <Path d="M12 16v-4M12 8h.01" stroke="#1f3790" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+                            </Svg>
                             <Text style={styles.formTitle}>LexOffice User Required</Text>
                             <Text style={styles.formSubtitle}>
                                 The customer does not have a LexOffice user associated. Please provide an existing ID or create a new one.
@@ -316,15 +321,18 @@ const styles = StyleSheet.create({
     // container: { width: '100%' },
     primaryBtn: {
         backgroundColor: "#1f3790",
-        padding: 12,
+        paddingVertical: 8,
+        paddingHorizontal: 14,
+        height: 38,
         borderRadius: 8,
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "center",
-        gap: 8,
+        gap: 4,
+        marginRight: 10,
     },
     disabledBtn: { opacity: 0.6 },
-    btnText: { color: "#fff", fontWeight: "700", fontSize: 14 },
+    btnText: { color: "#fff", fontWeight: "600", fontSize: 13, fontFamily: "SF Pro Text" },
     modalOverlay: {
         flex: 1,
         backgroundColor: "rgba(15, 23, 42, 0.65)",

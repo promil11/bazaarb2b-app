@@ -1,8 +1,8 @@
 import React, { useRef } from 'react';
-import { Image } from 'react-native';
+import { Image, ImageBackground } from 'react-native';
 
 const FastImage = React.forwardRef((props, ref) => {
-  const { source, resizeMode, style, onLoadStart, onLoad, onError, ...rest } = props;
+  const { source, resizeMode, style, onLoadStart, onLoad, onError, children, ...rest } = props;
 
   // Cache source object references by URI to prevent react-native-web from
   // reloading identical images on every render (which caused the blinking loop).
@@ -18,6 +18,23 @@ const FastImage = React.forwardRef((props, ref) => {
       imageSource = { uri: source.uri, ...(source.headers ? { headers: source.headers } : {}) };
       cachedSourceRef.current = imageSource;
     }
+  }
+
+  if (React.Children.count(children) > 0) {
+    return (
+      <ImageBackground
+        ref={ref}
+        source={imageSource}
+        resizeMode={resizeMode || 'cover'}
+        style={style}
+        onLoadStart={onLoadStart}
+        onLoad={onLoad}
+        onError={onError}
+        {...rest}
+      >
+        {children}
+      </ImageBackground>
+    );
   }
 
   return (

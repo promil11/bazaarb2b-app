@@ -1,23 +1,26 @@
 import { IMAGE_BASE_URL } from "@envModule";
 import CheckBox from "@react-native-community/checkbox";
 import { DrawerNavigationProp } from "@react-navigation/drawer";
-import { useNavigation } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { Formik } from "formik";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, FlatList, Keyboard, KeyboardAvoidingView, Platform, ScrollView, Text, TouchableOpacity, View, useColorScheme } from "react-native";
+import { Animated, FlatList, Keyboard, KeyboardAvoidingView, Platform, ScrollView, Text, TouchableOpacity, View, useColorScheme } from "react-native";
 // import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Dialog from "react-native-dialog";
 import DocumentPicker from "react-native-document-picker";
-import { Dropdown } from "react-native-element-dropdown";
 import FastImage from "react-native-fast-image";
 import { Button, HelperText, Provider as PaperProvider, TextInput } from "react-native-paper";
+import Svg, { Path } from "react-native-svg";
 import { useToast } from "react-native-toast-notifications";
 import { useDispatch, useSelector } from "react-redux";
 import * as Yup from "yup";
 import styles from ".";
 import AdminAddressBoxs from "../../../components/AdminAddressBoxs/AdminAddressBoxs";
+import AdminDropdown from "../../../components/AdminCommonSearch/AdminDropdown";
+import AdminLoading from "../../../components/AdminLoading/AdminLoading";
+import CollapsibleHeaderOverlay from "../../../components/AppHeader/CollapsibleHeaderOverlay";
 import Header from "../../../components/AppHeader/Header";
+import ConfirmDialogPopup from "../../../components/ConfirmDialogPopup/ConfirmDialogPopup";
 import CrossIcon from "../../../components/Icons/Cross/CrossIcon";
 import { windowWidth } from "../../../constants/common.constants";
 import { addAddress, getAddressListing, updateAddress } from "../../../redux/slices/address/addressSlice";
@@ -27,6 +30,7 @@ import { getUsersDetails, getUsersListing, resetUser } from "../../../redux/slic
 import { AppDispatch, RootState } from "../../../redux/store";
 import ApiService from "../../../services/ApiService";
 import { COLOURS } from "../../../Util/Color";
+import { useCollapsibleHeader } from "../../../Util/useCollapsibleHeader";
 import { generateRandomPassword, isValidJSON, roles, useScrollViewScrollToTopOnFocus, userStatus } from "../../../Util/Utilities";
 
 const UserCreate = ({ route }: any) => {
@@ -286,10 +290,19 @@ const UserCreate = ({ route }: any) => {
     try {
       const res: any = await DocumentPicker.pick({
         type: [DocumentPicker.types.images],
+        copyTo: "cachesDirectory",
       });
-      setSelectedFile(res[0]);
-      setImageUrl(res[0])
-      setFieldValue("userImage", res[0]);
+      const pickedFile = res[0];
+      const normalizedUri = Platform.OS === "ios"
+        ? decodeURI(pickedFile.fileCopyUri || pickedFile.uri)
+        : pickedFile.uri;
+      const normalizedFile = {
+        ...pickedFile,
+        uri: normalizedUri,
+      };
+      setSelectedFile(normalizedFile);
+      setImageUrl(normalizedFile);
+      setFieldValue("userImage", normalizedFile);
     } catch (err) {
       if (DocumentPicker.isCancel(err)) {
         toast.show("Canceled from document picker", {
@@ -699,26 +712,60 @@ const UserCreate = ({ route }: any) => {
       hideSubscription.remove();
     };
   }, []);
+  const {
+    headerHeight,
+    headerTranslateY,
+    headerOpacity,
+    onHeaderLayout,
+    onScroll,
+    resetHeader,
+  } = useCollapsibleHeader(60);
+
+  useFocusEffect(
+    useCallback(() => {
+      resetHeader();
+    }, [resetHeader]),
+  );
+
+  const formAnim = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(formAnim, {
+      toValue: 1,
+      duration: 240,
+      useNativeDriver: Platform.OS !== "web",
+    }).start();
+  }, [formAnim]);
+
+  const inputTheme = { roundness: 12 };
+
   return (
     isLoading && userId ?
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#ffffff' }}>
-        <ActivityIndicator size="large" color={COLOURS.blue} />
-        <View>
-          <Text style={{ color: "#545353", fontSize: isTablet ? 18 : 14 }}>{t("loading.PleaseWaitLoading")}...</Text>
-        </View>
-      </View> :
+      <AdminLoading title={t("loading.PleaseWaitLoading")} /> :
 
-      // <View style={{ flex: 1, paddingBottom: insets.bottom, backgroundColor: '#ffffff' }}>
-      <View style={{ flex: 1, backgroundColor: '#ffffff' }}>
-        <Header title={userId ? `${t("adminMenu.userSection.createUserForm.EditUser")}` : `${t("adminMenu.userSection.createUserForm.CreateNewUser")}`} onScreenChange={() => navigation.goBack()} />
+      <View style={styles.screen}>
+        <CollapsibleHeaderOverlay
+          headerTranslateY={headerTranslateY}
+          headerOpacity={headerOpacity}
+          onLayout={onHeaderLayout}
+        >
+          <Header title={userId ? `${t("adminMenu.userSection.createUserForm.EditUser")}` : `${t("adminMenu.userSection.createUserForm.CreateNewUser")}`} onScreenChange={() => navigation.goBack()} />
+        </CollapsibleHeaderOverlay>
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : undefined}
+          enabled={Platform.OS === "ios"}
           style={{ flex: 1 }}
         >
-          <ScrollView style={styles.container} ref={scrollViewRef} keyboardShouldPersistTaps="handled">
+          <ScrollView
+            style={styles.container}
+            contentContainerStyle={[styles.scrollContent, { paddingTop: headerHeight + 14 }]}
+            ref={scrollViewRef}
+            onScroll={onScroll}
+            scrollEventThrottle={16}
+            nestedScrollEnabled={true}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
             <View style={styles.contactSection}>
-
-              <PaperProvider>
 
                 <Formik
                   initialValues={initialValues}
@@ -732,7 +779,7 @@ const UserCreate = ({ route }: any) => {
                         animationType: "zoom-in",
                       });
                       return;
-                    } values.password
+                    }
                     if (!!!values?.roleId) {
                       toast.show(`${t("adminMenu.userSection.createUserForm.PleaseSelectUserRole")}`, {
                         type: 'info',
@@ -779,42 +826,45 @@ const UserCreate = ({ route }: any) => {
 
                       <>
                         {showConfirmAlert?.status ? (
-                          <View>
-                            <Dialog.Container visible={visible}>
-                              <TouchableOpacity onPress={handleCancel} style={styles.closeButton}>
-                                <CrossIcon />
-                              </TouchableOpacity>
-                              <Dialog.Title>{t("adminMenu.userSection.createUserForm.SendMail")}?</Dialog.Title>
-                              <Dialog.Description>
-                                {`${t("adminMenu.userSection.createUserForm.MailSendMsgF")} ${values?.firstName + " " + values?.lastName
-                                  }  ${t("adminMenu.userSection.createUserForm.MailSendMsgS")}?`}
-                              </Dialog.Description>
-                              <Dialog.Button
-                                label={t("adminMenu.userSection.createUserForm.SendMail")}
-                                onPress={() => {
-                                  handleYesButton(true, values)
-                                  setShowConfirmAlert({ status: false, type: null });
-                                }}
-                              />
-                              <Dialog.Button
-                                label={t("adminMenu.userSection.createUserForm.Cancel")}
-                                onPress={() => {
-                                  handleYesButton(false, values)
-                                  setShowConfirmAlert({ status: false, type: null });
-                                }}
-                              />
-                            </Dialog.Container>
-                          </View>
+                          <ConfirmDialogPopup
+                            visible={visible}
+                            title={`${t("adminMenu.userSection.createUserForm.SendMail")}?`}
+                            message={`${t("adminMenu.userSection.createUserForm.MailSendMsgF")} ${values?.firstName + " " + values?.lastName} ${t("adminMenu.userSection.createUserForm.MailSendMsgS")}?`}
+                            iconType="mail"
+                            confirmText={t("adminMenu.userSection.createUserForm.SendMail")}
+                            cancelText={t("adminMenu.userSection.createUserForm.Cancel")}
+                            closeOrderAgainPopup={handleCancel}
+                            onConfirm={() => {
+                              handleYesButton(true, values);
+                              setShowConfirmAlert({ status: false, type: null });
+                            }}
+                            onCancel={() => {
+                              handleYesButton(false, values);
+                              setShowConfirmAlert({ status: false, type: null });
+                            }}
+                          />
                         ) : null}
 
-                        <View style={{ backgroundColor: "#fff", paddingHorizontal: 4 }}>
-                          <Text style={styles.formSectionHeader}>
-                            {t("adminMenu.userSection.createUserForm.PersonalDetails", "Personal Details")}
-                          </Text>
+                        {/* Personal Details Card */}
+                        <View style={styles.formCard}>
+                          <View style={styles.sectionHeaderRow}>
+                            <View style={styles.sectionIconBadge}>
+                              <Svg width={17} height={17} viewBox="0 0 24 24" fill="none">
+                                <Path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" stroke="#223794" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+                              </Svg>
+                            </View>
+                            <Text style={styles.formSectionHeader}>
+                              {t("adminMenu.userSection.createUserForm.PersonalDetails", "Personal Details")}
+                            </Text>
+                          </View>
+
                           <Text style={styles.label}>{t("adminMenu.userSection.createUserForm.CompanyName")}</Text>
                           <TextInput
                             label=""
                             mode="outlined"
+                            theme={inputTheme}
+                            activeOutlineColor={COLOURS.blue}
+                            outlineColor="#CBD5E1"
                             onChangeText={handleChange("companyName")}
                             onBlur={handleBlur("companyName")}
                             value={values.companyName}
@@ -822,14 +872,14 @@ const UserCreate = ({ route }: any) => {
                             error={touched.companyName && errors.companyName}
                             style={styles.input}
                             placeholder={t("adminUserForm.EnterCompanyName")}
-                            placeholderTextColor={"#969595"}
-                            textColor="#474646"
+                            placeholderTextColor="#94A3B8"
+                            textColor="#0F172A"
                           />
                           {touched.companyName && errors.companyName && (
                             <HelperText
                               type="error"
                               visible={touched.companyName && !!errors.companyName}
-                              style={{ marginTop: -10, color: "red" }}
+                              style={styles.helperError}
                             >
                               {touched.companyName && typeof errors.companyName === "string" && errors.companyName}
                             </HelperText>
@@ -839,6 +889,9 @@ const UserCreate = ({ route }: any) => {
                           <TextInput
                             label=""
                             mode="outlined"
+                            theme={inputTheme}
+                            activeOutlineColor={COLOURS.blue}
+                            outlineColor="#CBD5E1"
                             onChangeText={handleChange("firstName")}
                             onBlur={handleBlur("firstName")}
                             value={values.firstName}
@@ -846,24 +899,28 @@ const UserCreate = ({ route }: any) => {
                             error={touched.firstName && errors.firstName}
                             style={styles.input}
                             placeholder={t("adminUserForm.EnterFirstName")}
-                            placeholderTextColor={"#969595"}
-                            textColor="#474646"
+                            placeholderTextColor="#94A3B8"
+                            textColor="#0F172A"
                           />
                           {touched.firstName && errors.firstName && (
                             <HelperText
                               type="error"
                               visible={touched.firstName && !!errors.firstName}
-                              style={{ marginTop: -10, color: "red" }}
+                              style={styles.helperError}
                             >
                               {touched.firstName &&
                                 typeof errors.firstName === "string" &&
                                 errors.firstName}
                             </HelperText>
                           )}
+
                           <Text style={styles.label}>{t("adminMenu.userSection.createUserForm.LastName")}</Text>
                           <TextInput
                             label=""
                             mode="outlined"
+                            theme={inputTheme}
+                            activeOutlineColor={COLOURS.blue}
+                            outlineColor="#CBD5E1"
                             onChangeText={handleChange("lastName")}
                             onBlur={handleBlur("lastName")}
                             value={values.lastName}
@@ -871,14 +928,14 @@ const UserCreate = ({ route }: any) => {
                             error={touched.lastName && errors.lastName}
                             style={styles.input}
                             placeholder={t("adminUserForm.EnterLastName")}
-                            placeholderTextColor={"#969595"}
-                            textColor="#474646"
+                            placeholderTextColor="#94A3B8"
+                            textColor="#0F172A"
                           />
                           {touched.lastName && errors.lastName && (
                             <HelperText
                               type="error"
                               visible={touched.lastName && !!errors.lastName}
-                              style={{ marginTop: -10, color: "red" }}
+                              style={styles.helperError}
                             >
                               {touched.lastName &&
                                 typeof errors.lastName === "string" &&
@@ -890,6 +947,9 @@ const UserCreate = ({ route }: any) => {
                           <TextInput
                             label=""
                             mode="outlined"
+                            theme={inputTheme}
+                            activeOutlineColor={COLOURS.blue}
+                            outlineColor="#CBD5E1"
                             keyboardType="email-address"
                             onChangeText={handleChange("email")}
                             onBlur={handleBlur("email")}
@@ -898,15 +958,15 @@ const UserCreate = ({ route }: any) => {
                             error={touched.email && errors.email}
                             style={styles.input}
                             placeholder={t("adminUserForm.EnterEmail")}
-                            placeholderTextColor={"#969595"}
-                            textColor="#474646"
+                            placeholderTextColor="#94A3B8"
+                            textColor="#0F172A"
                             disabled={userId ? true : false}
                           />
                           {touched.email && errors.email && (
                             <HelperText
                               type="error"
                               visible={touched.email && !!errors.email}
-                              style={{ marginTop: -10, color: "red" }}
+                              style={styles.helperError}
                             >
                               {touched.email &&
                                 typeof errors.email === "string" &&
@@ -918,37 +978,50 @@ const UserCreate = ({ route }: any) => {
                           <TextInput
                             label=""
                             mode="outlined"
+                            theme={inputTheme}
+                            activeOutlineColor={COLOURS.blue}
+                            outlineColor="#CBD5E1"
                             keyboardType="phone-pad"
                             onChangeText={handleChange("phoneNumber")}
                             onBlur={handleBlur("phoneNumber")}
                             value={values.phoneNumber}
                             //@ts-ignore
                             error={touched.phoneNumber && errors.phoneNumber}
-                            style={styles.input}
+                            style={[styles.input, { marginBottom: 4 }]}
                             placeholder={t("adminUserForm.EnterPhone")}
-                            placeholderTextColor={"#969595"}
-                            textColor="#474646"
+                            placeholderTextColor="#94A3B8"
+                            textColor="#0F172A"
                           />
                           {touched.phoneNumber && errors.phoneNumber && (
                             <HelperText
                               type="error"
                               visible={touched.phoneNumber && !!errors.phoneNumber}
-                              style={{ marginTop: -10, color: "red" }}
+                              style={[styles.helperError, { marginTop: 0 }]}
                             >
                               {touched.phoneNumber &&
                                 typeof errors.phoneNumber === "string" &&
                                 errors.phoneNumber}
                             </HelperText>
                           )}
+                        </View>
 
-                          <Text style={styles.formSectionHeader}>
-                            {t("adminMenu.userSection.createUserForm.AccountStatus", "Account & Status")}
-                          </Text>
+                        {/* Account & Status Card */}
+                        <View style={styles.formCard}>
+                          <View style={styles.sectionHeaderRow}>
+                            <View style={styles.sectionIconBadge}>
+                              <Svg width={17} height={17} viewBox="0 0 24 24" fill="none">
+                                <Path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="#223794" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+                              </Svg>
+                            </View>
+                            <Text style={styles.formSectionHeader}>
+                              {t("adminMenu.userSection.createUserForm.AccountStatus", "Account & Status")}
+                            </Text>
+                          </View>
 
                           {user && userId != session?.userDetails?.userId ? (
                             <>
                               <Text style={styles.label}>{t("adminMenu.userSection.createUserForm.SelectStatus")}</Text>
-                              <Dropdown
+                              <AdminDropdown
                                 style={styles.dropdownStyle}
                                 data={userStatus}
                                 labelField="label"
@@ -960,20 +1033,19 @@ const UserCreate = ({ route }: any) => {
                                 }}
                                 autoScroll={false}
                                 disable={userId == session?.userDetails?.userId}
-                                placeholderStyle={{ color: "#858383" }}
-                                itemTextStyle={{ color: "#858383" }}
-                                selectedTextStyle={{ color: "#858383" }}
                               />
                             </>
-                          ) : (
-                            ""
-                          )}
+                          ) : null}
+
                           {user && session?.user?.role === 2 && (
                             <>
                               <Text style={styles.label}>ID-Lex Office</Text>
                               <TextInput
                                 label=""
                                 mode="outlined"
+                                theme={inputTheme}
+                                activeOutlineColor={COLOURS.blue}
+                                outlineColor="#CBD5E1"
                                 keyboardType="phone-pad"
                                 onChangeText={handleChange("lexCustomerNumber")}
                                 onBlur={handleBlur("lexCustomerNumber")}
@@ -982,36 +1054,38 @@ const UserCreate = ({ route }: any) => {
                                 error={touched.lexCustomerNumber && errors.lexCustomerNumber}
                                 style={styles.input}
                                 placeholder="Enter user's lexCustomerNumber"
-                                placeholderTextColor={"#969595"}
-                                textColor="#474646"
+                                placeholderTextColor="#94A3B8"
+                                textColor="#0F172A"
                                 disabled={user?.lexCustomerNumber && user?.lexCustomerNumber !== "undefined" ? true : false}
                               />
-                            </>)}
+                            </>
+                          )}
 
                           <Text style={styles.label}>{t("adminMenu.userSection.createUserForm.Password")}</Text>
                           <View style={styles.passwordContainer}>
-                            <View>
+                            <View style={styles.passwordFieldWrap}>
                               <TextInput
                                 label=""
                                 mode="outlined"
-                                activeOutlineColor="#3B82F6"
-                                outlineColor="#E2E8F0"
+                                theme={inputTheme}
+                                activeOutlineColor={COLOURS.blue}
+                                outlineColor="#CBD5E1"
                                 secureTextEntry={false}
                                 onChangeText={handleChange("password")}
                                 onBlur={handleBlur("password")}
                                 value={values.password}
                                 //@ts-ignore
                                 error={touched.password && errors.password}
-                                style={[styles.input, styles.passwordInput]}
+                                style={[styles.input, styles.passwordInput, { marginBottom: 4 }]}
                                 placeholder={t("adminUserForm.Enterpassword")}
-                                placeholderTextColor={"#969595"}
-                                textColor="#474646"
+                                placeholderTextColor="#94A3B8"
+                                textColor="#0F172A"
                               />
                               {touched.password && errors.password && (
                                 <HelperText
                                   type="error"
                                   visible={touched.password && !!errors.password}
-                                  style={{ marginTop: -10, width: windowWidth * 0.44, color: "red" }}
+                                  style={[styles.helperError, { marginTop: 0 }]}
                                 >
                                   {touched.password &&
                                     typeof errors.password === "string" &&
@@ -1019,55 +1093,64 @@ const UserCreate = ({ route }: any) => {
                                 </HelperText>
                               )}
                             </View>
-                            <View>
-                              <TouchableOpacity
-                                onPress={() => {
-                                  setFieldValue("password", generateRandomPassword());
-                                }}
-                                style={styles.generateButton}
-                              >
-                                <Text style={styles.generateButtonText}>{t("adminMenu.userSection.createUserForm.PasswordGenerator")}</Text>
-                              </TouchableOpacity>
-                            </View>
+                            <TouchableOpacity
+                              activeOpacity={0.78}
+                              onPress={() => {
+                                setFieldValue("password", generateRandomPassword());
+                              }}
+                              style={styles.generateButton}
+                            >
+                              <Text style={styles.generateButtonText}>{t("adminMenu.userSection.createUserForm.PasswordGenerator")}</Text>
+                            </TouchableOpacity>
                           </View>
+                        </View>
 
-                          <Text style={styles.formSectionHeader}>
-                            {t("adminMenu.userSection.createUserForm.RolePermissions", "Roles & Permissions")}
-                          </Text>
+                        {/* Roles & Permissions Card */}
+                        <View style={styles.formCard}>
+                          <View style={styles.sectionHeaderRow}>
+                            <View style={styles.sectionIconBadge}>
+                              <Svg width={17} height={17} viewBox="0 0 24 24" fill="none">
+                                <Path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="#223794" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+                              </Svg>
+                            </View>
+                            <Text style={styles.formSectionHeader}>
+                              {t("adminMenu.userSection.createUserForm.RolePermissions", "Roles & Permissions")}
+                            </Text>
+                          </View>
 
                           {(userId != session?.userDetails?.userId || globalUser) && (
                             <>
-                              {session?.user?.role !== 3 && (<><Text style={styles.label}>{t("adminMenu.userSection.createUserForm.RoleType")}</Text>
-                                <Dropdown
-                                  style={styles.dropdownStyle}
-                                  data={
-                                    session?.user?.role == 2
-                                      ? roles
-                                      : roles.filter((key) => key?.value != 1)
-                                  }
-                                  labelField="label"
-                                  valueField="value"
-                                  placeholder={t("adminUserForm.SelectRoleType")}
-                                  value={values?.roleType}
-                                  onChange={(item: any) => {
-                                    setFieldValue("roleType", item);
-                                    setFieldValue("roleId", "");
-                                    setFieldValue("createdBy", "");
-                                  }}
-                                  autoScroll={false}
-                                  disable={userId && user?.status == true
-                                    ? true
-                                    : false ||
-                                    userId == session?.userDetails?.userId ||
-                                    userRoleInfo?.isAdmin == 5}
-                                  placeholderStyle={{ color: "#858383" }}
-                                  itemTextStyle={{ color: "#858383" }}
-                                  selectedTextStyle={{ color: "#858383" }}
-                                /></>)}
-
+                              {session?.user?.role !== 3 && (
+                                <>
+                                  <Text style={styles.label}>{t("adminMenu.userSection.createUserForm.RoleType")}</Text>
+                                  <AdminDropdown
+                                    style={styles.dropdownStyle}
+                                    data={
+                                      session?.user?.role == 2
+                                        ? roles
+                                        : roles.filter((key) => key?.value != 1)
+                                    }
+                                    labelField="label"
+                                    valueField="value"
+                                    placeholder={t("adminUserForm.SelectRoleType")}
+                                    value={values?.roleType}
+                                    onChange={(item: any) => {
+                                      setFieldValue("roleType", item);
+                                      setFieldValue("roleId", "");
+                                      setFieldValue("createdBy", "");
+                                    }}
+                                    autoScroll={false}
+                                    disable={userId && user?.status == true
+                                      ? true
+                                      : false ||
+                                      userId == session?.userDetails?.userId ||
+                                      userRoleInfo?.isAdmin == 5}
+                                  />
+                                </>
+                              )}
 
                               <Text style={styles.label}>{t("adminMenu.userSection.createUserForm.UserRoles")}</Text>
-                              <Dropdown
+                              <AdminDropdown
                                 disable={userId == session?.userDetails?.userId || userRoleInfo?.isAdmin == 5}
                                 style={styles.dropdownStyle}
                                 data={
@@ -1085,75 +1168,64 @@ const UserCreate = ({ route }: any) => {
                                 onChange={(item: any) => {
                                   setFieldValue("roleId", item);
                                 }}
-                                placeholderStyle={{ color: "#858383" }}
-                                itemTextStyle={{ color: "#858383" }}
-                                selectedTextStyle={{ color: "#858383" }}
                               />
                             </>
                           )}
 
+                          {values?.roleType?.value == 5 && (
+                            <View style={styles.categoryBox}>
+                              <Text style={styles.categoryBoxTitle}>
+                                {t("common.SelectCategory")}
+                              </Text>
+                              <Text style={styles.categoryBoxSubtitle}>
+                                {t("common.SelectCategoryMessage")}
+                              </Text>
 
-                          {values?.roleType?.value == 5 && <View style={{ width: '100%', borderWidth: 2, borderColor: COLOURS.blue, padding: 16 }}>
-                            <Text style={{ fontSize: 18, fontWeight: 'bold', marginBottom: 16, textAlign: 'center', color: '#333' }}>
-                              {t("common.SelectCategory")}
-                            </Text>
-                            <Text style={{ color: '#991b1b', marginHorizontal: 8, marginBottom: 16, textAlign: 'center' }}>
-                              {t("common.SelectCategoryMessage")}
-                            </Text>
-
-                            <FlatList
-                              nestedScrollEnabled={true}
-                              initialNumToRender={10} // Only render 10 items initially
-                              windowSize={5} // Adjust to control preloading around the current view
-                              maxToRenderPerBatch={5} // Render max 5 items per scroll batch
-                              data={categoryList}
-                              keyExtractor={(item: any) => item?.id.toString()}
-                              style={{ maxHeight: 320 }}
-                              contentContainerStyle={{ flexGrow: 1 }}
-                              numColumns={2} // Use 2 columns for grid layout
-                              renderItem={({ item, index }) => (
-                                <View style={{ flexDirection: 'row', alignItems: 'center', marginVertical: 8, flex: 1, marginLeft: 5 }}>
-                                  {/* Checkbox */}
-                                  <CheckBox
-                                    value={values?.selectedCategories?.includes(item?.id)}
-                                    onValueChange={(checked: any) => {
-                                      const isChecked = checked;
-                                      const updatedCategories = isChecked
-                                        ? [...values?.selectedCategories, item?.id] // Add to selected list
-                                        : values?.selectedCategories?.filter(
-                                          (id: any) => id !== item?.id
-                                        ); // Remove from selected list
-
-                                      setFieldValue(
-                                        "selectedCategories",
-                                        updatedCategories
-                                      ); // Update form state
-                                    }}
-                                    tintColors={{
-                                      true: isDarkMode ? COLOURS.blue : COLOURS.blue, // Green for dark mode, blue for light mode
-                                      false: isDarkMode ? "#555555" : "#555555", // White for dark mode, gray for light mode
-                                    }}
-                                  />
-                                  {/* Name beside checkbox */}
-                                  <TouchableOpacity >
-                                    <Text style={{ fontSize: 16, color: '#333', fontWeight: 'bold', width: windowWidth * 0.32, marginLeft: 5 }}>{item?.name}</Text>
-                                  </TouchableOpacity>
-                                </View>
-                              )}
-                            />
-                          </View>}
-
+                              <FlatList
+                                nestedScrollEnabled={true}
+                                initialNumToRender={10}
+                                windowSize={5}
+                                maxToRenderPerBatch={5}
+                                data={categoryList}
+                                keyExtractor={(item: any) => item?.id.toString()}
+                                style={{ maxHeight: 320 }}
+                                contentContainerStyle={{ flexGrow: 1 }}
+                                numColumns={2}
+                                renderItem={({ item }) => (
+                                  <View style={styles.categoryItemRow}>
+                                    <CheckBox
+                                      value={values?.selectedCategories?.includes(item?.id)}
+                                      onValueChange={(checked: any) => {
+                                        const isChecked = checked;
+                                        const updatedCategories = isChecked
+                                          ? [...values?.selectedCategories, item?.id]
+                                          : values?.selectedCategories?.filter(
+                                            (id: any) => id !== item?.id
+                                          );
+                                        setFieldValue("selectedCategories", updatedCategories);
+                                      }}
+                                      tintColors={{
+                                        true: COLOURS.blue,
+                                        false: "#64748B",
+                                      }}
+                                    />
+                                    <Text style={styles.categoryItemText} numberOfLines={2}>
+                                      {item?.name}
+                                    </Text>
+                                  </View>
+                                )}
+                              />
+                            </View>
+                          )}
 
                           {(values?.roleType?.value == 0 && session?.user?.role != 3) ||
                             (values?.roleType?.value == 0 && globalUser) ? (
                             <>
                               <Text style={styles.label}>{t("adminMenu.userSection.createUserForm.SalesPerson")}</Text>
-                              <Dropdown
+                              <AdminDropdown
                                 key={values?.createdBy}
                                 style={styles.dropdownStyle}
-                                data={
-                                  salesPeronOption
-                                }
+                                data={salesPeronOption}
                                 autoScroll={false}
                                 labelField="label"
                                 valueField="value"
@@ -1162,22 +1234,17 @@ const UserCreate = ({ route }: any) => {
                                 onChange={(item: any) => {
                                   setFieldValue("createdBy", item);
                                 }}
-                                placeholderStyle={{ color: "#858383" }}
-                                itemTextStyle={{ color: "#858383" }}
-                                selectedTextStyle={{ color: "#858383" }}
                                 disable={!isEditPerission}
                               />
                             </>
-                          ) : (
-                            ""
-                          )}
+                          ) : null}
 
                           {user?.createdBy == 829 &&
                             session?.user?.role == 2 &&
                             userRoleInfo?.isAdmin == 0 && (
                               <>
                                 <Text style={styles.label}>Upselling Opportunites</Text>
-                                <Dropdown
+                                <AdminDropdown
                                   key={values?.salesPersonId}
                                   style={styles.dropdownStyle}
                                   data={(salesPersonsList || [])
@@ -1195,18 +1262,25 @@ const UserCreate = ({ route }: any) => {
                                   onChange={(item: any) => {
                                     setFieldValue("salesPersonId", item);
                                   }}
-                                  placeholderStyle={{ color: "#858383" }}
-                                  itemTextStyle={{ color: "#858383" }}
-                                  selectedTextStyle={{ color: "#858383" }}
                                   disable={!isEditPerission}
                                 />
                               </>
                             )}
+                        </View>
 
-                          {/* //ADDRESS// */}
-                          <Text style={styles.formSectionHeader}>
-                            {t("adminMenu.userSection.createUserForm.AddressDetails", "Address Details")}
-                          </Text>
+                        {/* Address Details Card */}
+                        <View style={styles.formCard}>
+                          <View style={styles.sectionHeaderRow}>
+                            <View style={styles.sectionIconBadge}>
+                              <Svg width={17} height={17} viewBox="0 0 24 24" fill="none">
+                                <Path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" stroke="#223794" strokeWidth={2} />
+                                <Path d="M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" stroke="#223794" strokeWidth={2} />
+                              </Svg>
+                            </View>
+                            <Text style={styles.formSectionHeader}>
+                              {t("adminMenu.userSection.createUserForm.AddressDetails", "Address Details")}
+                            </Text>
+                          </View>
 
                           <View style={styles.mainAddressContainer}>
                             <AdminAddressBoxs
@@ -1221,21 +1295,29 @@ const UserCreate = ({ route }: any) => {
                               userId={userId}
                               showAddressModal={showAddressModal}
                             />
+                          </View>
+                        </View>
 
+                        {/* Business & Verification Card */}
+                        <View style={styles.formCard}>
+                          <View style={styles.sectionHeaderRow}>
+                            <View style={styles.sectionIconBadge}>
+                              <Svg width={17} height={17} viewBox="0 0 24 24" fill="none">
+                                <Path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zM14 2v6h6M16 13H8M16 17H8M10 9H8" stroke="#223794" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+                              </Svg>
+                            </View>
+                            <Text style={styles.formSectionHeader}>
+                              {t("adminMenu.userSection.createUserForm.BusinessVerification", "Business & Verification")}
+                            </Text>
                           </View>
 
-                          <Text style={styles.formSectionHeader}>
-                            {t("adminMenu.userSection.createUserForm.BusinessVerification", "Business & Verification")}
-                          </Text>
-
                           <View style={styles.fieldContainer}>
-                            <View>
-                              <Text style={styles.label}>
-                                {t("adminMenu.userSection.createUserForm.BusinessRegistrationCertificate")}
-                              </Text>
-                            </View>
+                            <Text style={styles.label}>
+                              {t("adminMenu.userSection.createUserForm.BusinessRegistrationCertificate")}
+                            </Text>
                             <View style={styles.uploadContainer}>
                               <TouchableOpacity
+                                activeOpacity={0.78}
                                 style={styles.uploadButton}
                                 onPress={() => handleDocumentPicker(setFieldValue)}
                               >
@@ -1243,8 +1325,8 @@ const UserCreate = ({ route }: any) => {
                                   {t("adminMenu.userSection.createUserForm.UploadCertificate")}
                                 </Text>
                               </TouchableOpacity>
-                              <Text style={styles.uploadText}>
-                                {selectedFile || imageUrl ? "" : `${t("adminMenu.userSection.createUserForm.NoFileChosen")}`}
+                              <Text style={styles.uploadText} numberOfLines={1}>
+                                {selectedFile || imageUrl ? (selectedFile?.name || "Certificate uploaded") : `${t("adminMenu.userSection.createUserForm.NoFileChosen")}`}
                               </Text>
                             </View>
                           </View>
@@ -1260,12 +1342,11 @@ const UserCreate = ({ route }: any) => {
                                 style={styles.removeButton}
                                 onPress={() => handleRemoveFile(setFieldValue)}
                               >
-                                <Text style={styles.removeButtonText}>X</Text>
+                                <Text style={styles.removeButtonText}>×</Text>
                               </TouchableOpacity>
                             </View>
                           ) : (
-
-                            values?.userImage && (
+                            values?.userImage ? (
                               <View style={styles.imageContainer}>
                                 <FastImage
                                   source={{
@@ -1278,17 +1359,19 @@ const UserCreate = ({ route }: any) => {
                                   style={styles.removeButton}
                                   onPress={() => handleRemoveFile(setFieldValue)}
                                 >
-                                  <Text style={styles.removeButtonText}>X</Text>
+                                  <Text style={styles.removeButtonText}>×</Text>
                                 </TouchableOpacity>
                               </View>
-                            )
+                            ) : null
                           )}
+
                           <Text style={styles.label}>{t("adminMenu.userSection.createUserForm.VAT-ID")}*</Text>
                           <TextInput
                             label=""
                             mode="outlined"
-                            activeOutlineColor="#3B82F6"
-                            outlineColor="#E2E8F0"
+                            theme={inputTheme}
+                            activeOutlineColor={COLOURS.blue}
+                            outlineColor="#CBD5E1"
                             onChangeText={handleChange("businessInfo.vat_id")}
                             onBlur={handleBlur("businessInfo.vat_id")}
                             value={values.businessInfo?.vat_id}
@@ -1296,15 +1379,14 @@ const UserCreate = ({ route }: any) => {
                             error={touched.businessInfo?.vat_id && errors.businessInfo?.vat_id}
                             style={styles.input}
                             placeholder={t("adminUserForm.VAT-ID")}
-                            placeholderTextColor={"#969595"}
-                            textColor="#474646"
-
+                            placeholderTextColor="#94A3B8"
+                            textColor="#0F172A"
                           />
                           {touched.businessInfo?.vat_id && errors.businessInfo?.vat_id && (
                             <HelperText
                               type="error"
                               visible={touched.businessInfo?.vat_id && !!errors.businessInfo?.vat_id}
-                              style={{ marginTop: -10, color: "red" }}
+                              style={styles.helperError}
                             >
                               {touched.businessInfo?.vat_id &&
                                 typeof errors.businessInfo?.vat_id === "string" &&
@@ -1313,29 +1395,29 @@ const UserCreate = ({ route }: any) => {
                           )}
 
                           <Text style={styles.label}>Default Payment Term</Text>
-
                           <TextInput
                             label=""
                             mode="outlined"
-                            activeOutlineColor="#3B82F6"
-                            outlineColor="#E2E8F0"
+                            theme={inputTheme}
+                            activeOutlineColor={COLOURS.blue}
+                            outlineColor="#CBD5E1"
                             onChangeText={handleChange("defaultTerm")}
                             onBlur={handleBlur("defaultTerm")}
                             value={values.defaultTerm?.toString()}
                             placeholder="Enter default term"
-                            placeholderTextColor={"#969595"}
+                            placeholderTextColor="#94A3B8"
                             style={styles.input}
-                            textColor="#474646"
+                            textColor="#0F172A"
                             disabled={!isEditPerission}
                           />
 
                           <Text style={styles.label}>{t("adminMenu.userSection.createUserForm.BusinessRegistrationNumber")}</Text>
-
                           <TextInput
                             label=""
                             mode="outlined"
-                            activeOutlineColor="#3B82F6"
-                            outlineColor="#E2E8F0"
+                            theme={inputTheme}
+                            activeOutlineColor={COLOURS.blue}
+                            outlineColor="#CBD5E1"
                             onChangeText={handleChange("businessInfo.business_registration_number")}
                             onBlur={handleBlur("businessInfo.business_registration_number")}
                             value={values.businessInfo?.business_registration_number}
@@ -1345,63 +1427,59 @@ const UserCreate = ({ route }: any) => {
                               errors.businessInfo?.business_registration_number
                             }
                             placeholder={t("adminUserForm.BusinessRegistrationNumber")}
-                            placeholderTextColor={"#969595"}
-                            style={styles.input}
-                            textColor="#474646"
+                            placeholderTextColor="#94A3B8"
+                            style={[styles.input, { marginBottom: 4 }]}
+                            textColor="#0F172A"
                           />
                           {touched.businessInfo?.business_registration_number && errors.businessInfo?.business_registration_number && (
                             <HelperText
                               type="error"
                               visible={touched.businessInfo?.business_registration_number && !!errors.businessInfo?.business_registration_number}
-                              style={{ marginTop: -10, color: "red" }}
+                              style={[styles.helperError, { marginTop: 0 }]}
                             >
                               {touched.businessInfo?.business_registration_number &&
                                 typeof errors.businessInfo?.business_registration_number === "string" &&
                                 errors.businessInfo?.business_registration_number}
                             </HelperText>
                           )}
+                        </View>
 
-                          <View style={[styles.buttonContainer, isKeyboardVisible ? {
-                            ...Platform.select({
-                              ios: {
-                                marginBottom: 120
-                              }, android: {
-                                marginBottom: 100
-                              }
-                            })
-                          } : {}]}>
-                            <Button
-                              mode="outlined"
-                              onPress={() => navigation.goBack()}
-                              style={[styles.button, { borderRadius: 5 }]}
-                              textColor={COLOURS.blue}
-                            >
-                              <Text style={{ fontSize: isTablet ? 17 : 14 }}>{t("adminMenu.userSection.createUserForm.Cancel")}</Text>
-                            </Button>
-                            <Button
-                              mode="contained"
-                              //@ts-ignore
-                              onPress={handleSubmit}
-                              style={[styles.createbutton, { borderRadius: 5 }]}
-                              loading={loadingSubmit}
-                              disabled={loadingSubmit}
-                              textColor="#fff"
-                            >
-                              <Text style={{ fontSize: isTablet ? 17 : 14, color: "#fff" }}>{userId ? `${t("adminMenu.userSection.createUserForm.UserUpdate")}` : `${t("adminMenu.userSection.createUserForm.UserCreate")}`}</Text>
-                            </Button>
-                          </View>
-                          <View style={{ marginBottom: 250 }}></View>
-                        </View >
+                        {/* Action Bar */}
+                        <View style={[styles.buttonContainer, isKeyboardVisible ? {
+                          ...Platform.select({
+                            ios: { marginBottom: 120 },
+                            android: { marginBottom: 100 },
+                          }),
+                        } : {}]}>
+                          <Button
+                            mode="outlined"
+                            onPress={() => navigation.goBack()}
+                            style={styles.button}
+                            textColor="#334155"
+                          >
+                            <Text style={{ fontSize: isTablet ? 16 : 14, fontWeight: "700" }}>{t("adminMenu.userSection.createUserForm.Cancel")}</Text>
+                          </Button>
+                          <Button
+                            mode="contained"
+                            //@ts-ignore
+                            onPress={handleSubmit}
+                            style={styles.createbutton}
+                            loading={loadingSubmit}
+                            disabled={loadingSubmit}
+                            textColor="#fff"
+                          >
+                            <Text style={{ fontSize: isTablet ? 16 : 14, color: "#fff", fontWeight: "700" }}>{userId ? `${t("adminMenu.userSection.createUserForm.UserUpdate")}` : `${t("adminMenu.userSection.createUserForm.UserCreate")}`}</Text>
+                          </Button>
+                        </View>
                       </>
                     )
                   }}
 
                 </Formik>
-              </PaperProvider>
             </View>
-          </ScrollView >
+          </ScrollView>
         </KeyboardAvoidingView>
-      </View >
+      </View>
   );
 };
 

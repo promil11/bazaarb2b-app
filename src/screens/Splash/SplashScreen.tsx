@@ -1,123 +1,224 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { useEffect, useRef, useState } from "react";
-import { Animated, Dimensions, SafeAreaView, View } from "react-native";
+import { Animated, Easing, Image, Platform, SafeAreaView, Text, useWindowDimensions, View } from "react-native";
 import DeviceInfo from "react-native-device-info";
+import LinearGradient from "react-native-linear-gradient";
 import { useDispatch } from "react-redux";
 import styles from ".";
 import { getBannerList } from "../../redux/slices/banner/bannerSlice";
 import { AppDispatch } from "../../redux/store";
-import { Text } from "react-native-paper";
+
+const useNative = Platform.OS !== "web";
 
 const SplashScreen = () => {
-  const moveAnim = useRef(new Animated.Value(0)).current;
+  const { width } = useWindowDimensions();
+  const isTablet = width >= 600;
   const fadeAnim = useRef(new Animated.Value(0)).current;
-  const scaleAnim = useRef(new Animated.Value(1)).current; // Initialize scale value
+  const scaleAnim = useRef(new Animated.Value(0.9)).current;
+  const slideUpAnim = useRef(new Animated.Value(18)).current;
+  const haloAnim = useRef(new Animated.Value(1)).current;
+  const progressAnim = useRef(new Animated.Value(0)).current;
+
   const dispatch: AppDispatch = useDispatch();
-  const [currentLanguage, setCurrentLanguage] = useState("de")
+  const [currentLanguage, setCurrentLanguage] = useState("de");
 
   useEffect(() => {
-    const fetchLanguage = async() => {
+    const fetchLanguage = async () => {
       try {
-        let currentLanguage = await AsyncStorage.getItem("language");
-        // If currentLang is not null and is a valid JSON, parse it
-        if (currentLanguage) {
+        const lang = await AsyncStorage.getItem("language");
+        if (lang) {
           try {
-            setCurrentLanguage(JSON.parse(currentLanguage));
-          } catch (parseError) {
-            setCurrentLanguage(currentLanguage); // Store as a plain string
+            setCurrentLanguage(JSON.parse(lang));
+          } catch {
+            setCurrentLanguage(lang);
           }
         }
-      } catch (error) {
-        
-      }
-    }
-   fetchLanguage()
-  }, [])
+      } catch {}
+    };
+    fetchLanguage();
+  }, []);
 
   useEffect(() => {
     const setBannersData = async () => {
-      dispatch(getBannerList()).unwrap().then((data: any) => {
-      }).catch((error: any)=>{
-      })
+      dispatch(getBannerList())
+        .unwrap()
+        .then(() => {})
+        .catch(() => {});
     };
     setBannersData();
-  }, []);
-
+  }, [dispatch]);
 
   useEffect(() => {
-    // Start the move animation sequence
-    const moveAnimation = Animated.sequence([
-      Animated.timing(moveAnim, {
-        duration: 2000,
-        toValue: Dimensions.get("window").width / 1.6,
-        delay: 0,
-        useNativeDriver: true,
-      }),
-      Animated.timing(moveAnim, {
-        duration: 2000,
-        toValue: 0,
-        delay: 0,
-        useNativeDriver: true,
-      }),
-    ]);
-    moveAnimation.start();
-
-    // Start the fade and bump effect animations
-    const parallelAnimation = Animated.parallel([
+    const entrance = Animated.parallel([
       Animated.timing(fadeAnim, {
-        duration: 2000,
         toValue: 1,
-        delay: 2000,
-        useNativeDriver: true,
+        duration: 600,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: useNative,
       }),
-      Animated.loop(
-        Animated.sequence([
-          Animated.timing(scaleAnim, {
-            toValue: 1.2, // Bump image to 1.2x size
-            duration: 1000,
-            useNativeDriver: true,
-          }),
-          Animated.timing(scaleAnim, {
-            toValue: 1, // Shrink back to original size
-            duration: 1000,
-            useNativeDriver: true,
-          }),
-        ])
-      ),
+      Animated.spring(scaleAnim, {
+        toValue: 1,
+        friction: 7,
+        tension: 70,
+        useNativeDriver: useNative,
+      }),
+      Animated.timing(slideUpAnim, {
+        toValue: 0,
+        duration: 650,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: useNative,
+      }),
     ]);
-    parallelAnimation.start();
+
+    const haloPulse = Animated.loop(
+      Animated.sequence([
+        Animated.timing(haloAnim, {
+          toValue: 1.08,
+          duration: 1600,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: useNative,
+        }),
+        Animated.timing(haloAnim, {
+          toValue: 1,
+          duration: 1600,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: useNative,
+        }),
+      ]),
+    );
+
+    const progressSweep = Animated.loop(
+      Animated.sequence([
+        Animated.timing(progressAnim, {
+          toValue: 1,
+          duration: 1500,
+          easing: Easing.inOut(Easing.cubic),
+          useNativeDriver: useNative,
+        }),
+        Animated.timing(progressAnim, {
+          toValue: 0,
+          duration: 0,
+          useNativeDriver: useNative,
+        }),
+      ]),
+    );
+
+    entrance.start();
+    haloPulse.start();
+    progressSweep.start();
 
     return () => {
-      moveAnimation.stop();
-      parallelAnimation.stop();
+      entrance.stop();
+      haloPulse.stop();
+      progressSweep.stop();
     };
-  }, [moveAnim, fadeAnim, scaleAnim]);
+  }, [fadeAnim, scaleAnim, slideUpAnim, haloAnim, progressAnim]);
+
+  const progressTranslate = progressAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [-110, 210],
+  });
+
+  const subtitleText =
+    currentLanguage === "de"
+      ? "Ihr B2B-Großhandel für Lebensmittel & Getränke"
+      : "Your B2B Wholesale Food & Beverage Partner";
+
+  const loadingText =
+    currentLanguage === "de"
+      ? "Sortiment wird vorbereitet..."
+      : "Preparing your storefront...";
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.imageContainer}>
-        <Animated.Image
-          source={require("../../assets/images/BazaarAppLogo.png")}
-          style={[
-            styles.logo,
-            { opacity: fadeAnim, transform: [{ scale: scaleAnim }]}, // Apply bump effect to scale
-          ]}
-        />  
-      </View>
-      <Animated.View
-        style={[
-          styles.versionContainer,
-          { transform: [{ translateX: moveAnim }] },
-        ]}
-      >
-        <Animated.Text style={[styles.textStyle, { opacity: fadeAnim }]}>
-          App Version: <Text style={{color: "#000"}}>v{DeviceInfo.getVersion()}</Text>
-        </Animated.Text>
-      </Animated.View>
-    </SafeAreaView>
+    <LinearGradient
+      colors={["#DCE6FF", "#EEF3FF", "#F8FAFC", "#FFFFFF"]}
+      locations={[0, 0.35, 0.72, 1]}
+      style={styles.gradientRoot}
+    >
+      {/* Decorative soft ambient orbs */}
+      <View style={styles.orbTopRight} pointerEvents="none" />
+      <View style={styles.orbBottomLeft} pointerEvents="none" />
+
+      <SafeAreaView style={styles.container}>
+        <View style={styles.centerContent}>
+          {/* Animated ambient halo + elevated logo card */}
+          <View style={styles.heroCluster}>
+            <Animated.View
+              style={[
+                styles.outerHalo,
+                isTablet && styles.outerHaloTablet,
+                { transform: [{ scale: haloAnim }] },
+              ]}
+            />
+            <Animated.View
+              style={[
+                styles.logoCard,
+                isTablet && styles.logoCardTablet,
+                {
+                  opacity: fadeAnim,
+                  transform: [{ scale: scaleAnim }, { translateY: slideUpAnim }],
+                },
+              ]}
+            >
+              <View style={[styles.logoFrame, isTablet && styles.logoFrameTablet]}>
+                <Image
+                  source={require("../../assets/images/BazaarAppLogo.png")}
+                  style={[styles.logo, isTablet && styles.logoTablet]}
+                  resizeMode="contain"
+                />
+              </View>
+            </Animated.View>
+          </View>
+
+          {/* Brand Pill & Tagline */}
+          <Animated.View
+            style={[
+              styles.brandTextWrap,
+              {
+                opacity: fadeAnim,
+                transform: [{ translateY: slideUpAnim }],
+              },
+            ]}
+          >
+            <View style={styles.b2bPill}>
+              <View style={styles.b2bDot} />
+              <Text style={styles.b2bPillText}>BAZAAR B2B WHOLESALE</Text>
+            </View>
+            <Text style={styles.taglineText}>{subtitleText}</Text>
+          </Animated.View>
+
+          {/* Modern Shimmer Progress Bar */}
+          <Animated.View style={[styles.loaderSection, { opacity: fadeAnim }]}>
+            <View style={styles.progressTrack}>
+              <Animated.View
+                style={[
+                  styles.progressRunner,
+                  { transform: [{ translateX: progressTranslate }] },
+                ]}
+              >
+                <LinearGradient
+                  colors={["#3B5BDB", "#223794", "#1E2F8A"]}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                  style={styles.progressGradient}
+                />
+              </Animated.View>
+            </View>
+            <Text style={styles.loadingHint}>{loadingText}</Text>
+          </Animated.View>
+        </View>
+
+        {/* Clean Footer Version Pill */}
+        <Animated.View style={[styles.versionContainer, { opacity: fadeAnim }]}>
+          <View style={styles.versionPill}>
+            <Text style={styles.versionLabel}>App Version</Text>
+            <View style={styles.versionDivider} />
+            <Text style={styles.versionValue}>v{DeviceInfo.getVersion()}</Text>
+          </View>
+        </Animated.View>
+      </SafeAreaView>
+    </LinearGradient>
   );
 };
 
 export default SplashScreen;
-
-

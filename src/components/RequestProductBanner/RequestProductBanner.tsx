@@ -18,7 +18,7 @@ const RequestProductBanner = () => {
   return (
     <View style={styles.container}>
       <LinearGradient
-        colors={["#223794", "#162565"]}
+        colors={["#1E2F8A", "#223794", "#3730A3"]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.bannerGradient}
@@ -40,13 +40,6 @@ const RequestProductBanner = () => {
             <Path d="M12 22.08V12" />
           </Svg>
         </View>
-
-        {/* Banner Sourcing Badge
-        <View style={styles.badge}>
-          <Text style={styles.badgeText}>
-            {t("productRequest.fields.targetPrice", "B2B SOURCING")}
-          </Text>
-        </View> */}
 
         {/* Content Section */}
         <View style={styles.contentContainer}>

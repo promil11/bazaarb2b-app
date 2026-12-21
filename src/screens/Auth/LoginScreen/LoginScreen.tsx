@@ -2,33 +2,92 @@ import { useNavigation } from "@react-navigation/native";
 import { Formik, FormikProps } from "formik";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, TouchableOpacity, View } from "react-native";
-import { ScrollView } from "react-native-gesture-handler";
+import {
+  ActivityIndicator,
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  TouchableOpacity,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import LinearGradient from "react-native-linear-gradient";
 import { HelperText, Text, TextInput } from "react-native-paper";
+import Svg, { Path, Rect } from "react-native-svg";
 import { useToast } from "react-native-toast-notifications";
 import { useDispatch, useSelector } from "react-redux";
 import * as Yup from "yup";
 import EyeCloseIcon from "../../../components/Icons/Eye/EyeClose.tsx";
 import EyeOpenIcon from "../../../components/Icons/EyeOpen/EyeOpen.tsx";
-import { windowWidth } from "../../../constants/common.constants.ts";
 import { LoginAuth, logout, navigationToLogin } from "../../../redux/slices/authSlice.tsx";
-import { resetProduct, setBrandsChecked, setCategoryFilter } from "../../../redux/slices/productSlice/productSlice.tsx";
+import {
+  resetProduct,
+  setBrandsChecked,
+  setCategoryFilter,
+} from "../../../redux/slices/productSlice/productSlice.tsx";
 import { AppDispatch, RootState } from "../../../redux/store.ts";
-import { COLOURS } from "../../../Util/Color.ts";
 import styles from "./index.ts";
 
+const BackArrowIcon = () => (
+  <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M19 12H5M12 19L5 12L12 5"
+      stroke="#FFFFFF"
+      strokeWidth={2.2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
+const ArrowRightWhite = () => (
+  <Svg width={17} height={17} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M5 12H19M13 6L19 12L13 18"
+      stroke="#FFFFFF"
+      strokeWidth={2.2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
+const MailFieldIcon = () => (
+  <Svg width={17} height={17} viewBox="0 0 24 24" fill="none">
+    <Rect x={2} y={4} width={20} height={16} rx={2} stroke="#64748B" strokeWidth={2} />
+    <Path
+      d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"
+      stroke="#64748B"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
+const LockFieldIcon = () => (
+  <Svg width={17} height={17} viewBox="0 0 24 24" fill="none">
+    <Rect x={3} y={11} width={18} height={11} rx={2} stroke="#64748B" strokeWidth={2} />
+    <Path
+      d="M7 11V7a5 5 0 0 1 10 0v4"
+      stroke="#64748B"
+      strokeWidth={2}
+      strokeLinecap="round"
+    />
+  </Svg>
+);
 
 const Login = () => {
   const toast = useToast();
-  const { t } = useTranslation()
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const dispatch: AppDispatch = useDispatch();
   const [passwordVisible, setPasswordVisible] = useState(false);
   const { redirectToLogin } = useSelector((state: RootState) => state.auth);
   const formikRef = useRef<FormikProps<{ email: string; password: string }>>(null);
-
-  const isTablet = windowWidth >= 600
+  const { width: liveWidth } = useWindowDimensions();
+  const isTablet = liveWidth >= 600;
 
   const togglePasswordVisibility = () => {
     setPasswordVisible(!passwordVisible);
@@ -42,15 +101,15 @@ const Login = () => {
           .email(t("validation.invalidEmail"))
           .matches(
             /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
-            t("validation.validEmailDomain")
+            t("validation.validEmailDomain"),
           )
           .required(t("validation.Required")),
         password: Yup.string().required(t("validation.Required")),
       }),
-    [t]
+    [t],
   );
 
-  //comment: handle function for submit values filled in input field 
+  //comment: handle function for submit values filled in input field
   const handleSubmit = async (values: any) => {
     const userData = {
       email: values.email,
@@ -64,23 +123,23 @@ const Login = () => {
           placement: "bottom",
           duration: 2000,
           animationType: "zoom-in",
-          successColor: "green"
+          successColor: "green",
         });
       })
       .catch((error: any) => {
-        console.log(error, "errorrrr")
         {
-          error?.message === 'Network request failed' && toast.show(`${error?.message}`, {
-            type: 'danger',
-            placement: "bottom",
-            duration: 2000,
-            animationType: "zoom-in",
-          });
+          error?.message === "Network request failed" &&
+            toast.show(`${error?.message}`, {
+              type: "danger",
+              placement: "bottom",
+              duration: 2000,
+              animationType: "zoom-in",
+            });
         }
-        dispatch(setCategoryFilter(null))
-        dispatch(setBrandsChecked(null))
+        dispatch(setCategoryFilter(null));
+        dispatch(setBrandsChecked(null));
         //@ts-ignore
-        dispatch(resetProduct())
+        dispatch(resetProduct());
         dispatch(logout());
       });
   };
@@ -110,150 +169,224 @@ const Login = () => {
         touched,
       }) => {
         return (
-          <KeyboardAvoidingView
-            style={{ flex: 1 }}
-            behavior={Platform.OS === "ios" ? "padding" : undefined}
+          <LinearGradient
+            colors={["#DCE6FF", "#EEF3FF", "#F8FAFC"]}
+            locations={[0, 0.4, 1]}
+            style={styles.screen}
           >
-            <LinearGradient
-              colors={["#F1ECFF", "#FAF9F6", "#FFFFFF"]}
-              style={styles.container}
+            <View style={styles.ambientOrbTop} pointerEvents="none" />
+            <View style={styles.ambientOrbBottom} pointerEvents="none" />
+
+            <KeyboardAvoidingView
+              style={styles.keyboardView}
+              behavior={Platform.OS === "ios" ? "padding" : undefined}
             >
-              <ScrollView 
-                contentContainerStyle={styles.scrollContainer} 
+              <ScrollView
+                contentContainerStyle={styles.scrollContainer}
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={false}
               >
                 <View style={styles.innerFormContainer}>
-                  <TouchableOpacity
-                    style={styles.logoContainer}
-                    onPress={() => {
-                      //@ts-ignore
-                      !redirectToLogin && navigation.navigate("Home")
-                      dispatch(navigationToLogin(false))
-                    }}
-                  >
-                    <Image
-                      source={require("../../../assets/images/BazaarAppLogo.png")}
-                      style={styles.logo}
-                    />
-                  </TouchableOpacity>
-                  <View style={styles.cardContainer}>
-                    <Text style={styles.welcomeTitle}>
-                      {t("loginPage.Login")}
-                    </Text>
-                    <Text style={styles.modalTextSmall}>
-                      {t("loginPage.PleaseEnterYourCredentials")}
-                    </Text>
+                  <View style={styles.authCardShell}>
+                    <LinearGradient
+                      colors={["#172578", "#223794", "#3B5BDB"]}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 1 }}
+                      style={styles.heroBanner}
+                    >
+                      <View style={styles.heroOrbOne} pointerEvents="none" />
+                      <View style={styles.heroOrbTwo} pointerEvents="none" />
 
-                    <TextInput
-                      label={t("loginPage.Emailaddress")}
-                      mode="outlined"
-                      style={styles.input}
-                      onChangeText={handleChange("email")}
-                      onBlur={handleBlur("email")}
-                      value={values.email}
-                      keyboardType="email-address"
-                      error={touched.email && !!errors.email}
-                      outlineColor="#E2E8F0"
-                      activeOutlineColor="#223794"
-                      theme={{ colors: { background: "#FFFFFF" }, roundness: 12 }}
-                      placeholderTextColor={"#94A3B8"}
-                      textColor="#0F172A"
-                    />
-                    {touched.email && errors.email && (
-                      <HelperText
-                        style={styles.errorText}
-                        type="error"
-                        visible={touched.email && !!errors.email}
-                      >
-                        {errors.email}
-                      </HelperText>
-                    )}
+                      <View style={styles.heroTopActions}>
+                        <TouchableOpacity
+                          activeOpacity={0.8}
+                          style={styles.backHomePill}
+                          onPress={() => {
+                            //@ts-ignore
+                            !redirectToLogin && navigation.navigate("Home");
+                            dispatch(navigationToLogin(false));
+                          }}
+                        >
+                          <BackArrowIcon />
+                        </TouchableOpacity>
+                        <View style={styles.b2bBadge}>
+                          <View style={styles.b2bDot} />
+                          <Text style={styles.b2bBadgeText}>B2B PORTAL</Text>
+                        </View>
+                      </View>
 
-                    <View style={styles.passwordContainer}>
-                      <TextInput
-                        label={t("loginPage.Password")}
-                        mode="outlined"
-                        style={styles.input}
-                        secureTextEntry={!passwordVisible}
-                        onChangeText={handleChange("password")}
-                        onBlur={handleBlur("password")}
-                        value={values.password}
-                        error={touched.password && !!errors.password}
-                        outlineColor="#E2E8F0"
-                        activeOutlineColor="#223794"
-                        theme={{ colors: { background: "#FFFFFF" }, roundness: 12 }}
-                        placeholderTextColor={"#94A3B8"}
-                        textColor="#0F172A"
-                      />
                       <TouchableOpacity
-                        onPress={togglePasswordVisibility}
-                        style={styles.eyeIcon}
-                      >
-                        {passwordVisible ? <EyeOpenIcon /> : <EyeCloseIcon />}
-                      </TouchableOpacity>
-                    </View>
-                    {touched.password && errors.password && (
-                      <HelperText
-                        style={styles.errorText}
-                        type="error"
-                        visible={touched.password && !!errors.password}
-                      >
-                        {errors.password}
-                      </HelperText>
-                    )}
-
-                    <View style={styles.bottomContainer}>
-                      <View style={styles.rememberMeContainer} />
-                      <TouchableOpacity
+                        activeOpacity={0.85}
+                        style={styles.logoPill}
                         onPress={() => {
                           //@ts-ignore
-                          navigation.navigate("ForgetPassword");
+                          !redirectToLogin && navigation.navigate("Home");
+                          dispatch(navigationToLogin(false));
                         }}
                       >
-                        <Text style={styles.forgotPassword}>{t("loginPage.forgotPassword")}</Text>
+                        <View style={styles.logoFrame}>
+                          <Image
+                            source={require("../../../assets/images/BazaarAppLogo.png")}
+                            style={styles.logo}
+                            resizeMode="contain"
+                          />
+                        </View>
+                      </TouchableOpacity>
+
+                      <Text style={styles.welcomeTitle}>
+                        {t("loginPage.Login")}
+                      </Text>
+                      <Text style={styles.modalTextSmall}>
+                        {t("loginPage.PleaseEnterYourCredentials")}
+                      </Text>
+                    </LinearGradient>
+
+                    <View style={styles.cardContainer}>
+                      {/* Auth Switch Tabs */}
+                      <View style={styles.authTabsBar}>
+                        <View style={[styles.authTab, styles.authTabActive]}>
+                          <Text style={[styles.authTabText, styles.authTabTextActive]}>
+                            {t("loginPage.Login")}
+                          </Text>
+                        </View>
+                        <TouchableOpacity
+                          activeOpacity={0.8}
+                          style={styles.authTab}
+                          onPress={() =>
+                            //@ts-ignore
+                            navigation.navigate("Register")
+                          }
+                        >
+                          <Text style={styles.authTabText}>
+                            {t("loginPage.SignUp")}
+                          </Text>
+                        </TouchableOpacity>
+                      </View>
+
+                      <Text style={styles.fieldLabel}>{t("loginPage.Emailaddress")}</Text>
+                      <TextInput
+                        mode="outlined"
+                        placeholder={t("loginPage.Emailaddress")}
+                        style={styles.input}
+                        onChangeText={handleChange("email")}
+                        onBlur={handleBlur("email")}
+                        value={values.email}
+                        keyboardType="email-address"
+                        autoCapitalize="none"
+                        error={touched.email && !!errors.email}
+                        outlineColor="#E2E8F0"
+                        activeOutlineColor="#223794"
+                        theme={{ colors: { background: "#F8FAFC" }, roundness: 14 }}
+                        placeholderTextColor="#94A3B8"
+                        textColor="#0F172A"
+                        left={<TextInput.Icon icon={() => <MailFieldIcon />} />}
+                      />
+                      {touched.email && errors.email && (
+                        <HelperText
+                          style={styles.errorText}
+                          type="error"
+                          visible={touched.email && !!errors.email}
+                        >
+                          {errors.email}
+                        </HelperText>
+                      )}
+
+                      <Text style={[styles.fieldLabel, { marginTop: 10 }]}>
+                        {t("loginPage.Password")}
+                      </Text>
+                      <View style={styles.passwordContainer}>
+                        <TextInput
+                          mode="outlined"
+                          placeholder={t("loginPage.Password")}
+                          style={[styles.input, { paddingRight: 36 }]}
+                          secureTextEntry={!passwordVisible}
+                          onChangeText={handleChange("password")}
+                          onBlur={handleBlur("password")}
+                          value={values.password}
+                          error={touched.password && !!errors.password}
+                          outlineColor="#E2E8F0"
+                          activeOutlineColor="#223794"
+                          theme={{ colors: { background: "#F8FAFC" }, roundness: 14 }}
+                          placeholderTextColor="#94A3B8"
+                          textColor="#0F172A"
+                          left={<TextInput.Icon icon={() => <LockFieldIcon />} />}
+                        />
+                        <TouchableOpacity
+                          activeOpacity={0.75}
+                          onPress={togglePasswordVisibility}
+                          style={styles.eyeIcon}
+                        >
+                          {passwordVisible ? <EyeOpenIcon /> : <EyeCloseIcon />}
+                        </TouchableOpacity>
+                      </View>
+                      {touched.password && errors.password && (
+                        <HelperText
+                          style={styles.errorText}
+                          type="error"
+                          visible={touched.password && !!errors.password}
+                        >
+                          {errors.password}
+                        </HelperText>
+                      )}
+
+                      <View style={styles.bottomContainer}>
+                        <TouchableOpacity
+                          activeOpacity={0.75}
+                          style={styles.forgotPill}
+                          onPress={() => {
+                            //@ts-ignore
+                            navigation.navigate("ForgetPassword");
+                          }}
+                        >
+                          <Text style={styles.forgotPassword}>
+                            {t("loginPage.forgotPassword")}
+                          </Text>
+                        </TouchableOpacity>
+                      </View>
+
+                      <TouchableOpacity
+                        activeOpacity={0.88}
+                        onPress={() => handleSubmit()}
+                        disabled={isSubmitting}
+                        style={[
+                          styles.submitWrap,
+                          isSubmitting && styles.buttonDisabled,
+                        ]}
+                      >
+                        <LinearGradient
+                          colors={["#1E2F8A", "#223794", "#3B5BDB"]}
+                          start={{ x: 0, y: 0 }}
+                          end={{ x: 1, y: 0 }}
+                          style={styles.button}
+                        >
+                          {isSubmitting ? (
+                            <View style={styles.loginButton}>
+                              <ActivityIndicator size="small" color="#fff" />
+                              <Text style={styles.loginText}>
+                                {t("loginPage.GetLogin")}...
+                              </Text>
+                            </View>
+                          ) : (
+                            <View style={styles.loginButton}>
+                              <Text
+                                style={[
+                                  styles.primaryButtonText,
+                                  { fontSize: isTablet ? 16 : 15 },
+                                ]}
+                              >
+                                {t("loginPage.GetLogin")}
+                              </Text>
+                              <ArrowRightWhite />
+                            </View>
+                          )}
+                        </LinearGradient>
                       </TouchableOpacity>
                     </View>
-
-                    <TouchableOpacity
-                      onPress={() => handleSubmit()}
-                      disabled={isSubmitting}
-                      style={[styles.button, isSubmitting && { backgroundColor: '#1E2E7B' }]}
-                    >
-                      {isSubmitting ? (
-                        <View style={styles.loginButton}>
-                          <ActivityIndicator size="small" color="#fff" />
-                          <Text style={styles.loginText}>{t("loginPage.GetLogin")}...</Text>
-                        </View>
-                      ) : (
-                        <Text style={{ color: '#fff', fontSize: isTablet ? 17 : 15, fontWeight: "700" }}>
-                          {t("loginPage.GetLogin")}
-                        </Text>
-                      )}
-                    </TouchableOpacity>
-
-                    <View style={styles.separatorContainer}>
-                      <View style={styles.line} />
-                      <Text style={styles.orText}>Or</Text>
-                      <View style={styles.line} />
-                    </View>
-
-                    <TouchableOpacity
-                      onPress={() =>
-                        //@ts-ignore
-                        navigation.navigate("Register")
-                      }
-                    >
-                      <Text style={styles.registerText}>
-                        {t("loginPage.DontHaveAnAccount")}{" "}
-                        <Text style={styles.createOneText}>{t("loginPage.SignUp")}</Text>
-                      </Text>
-                    </TouchableOpacity>
                   </View>
                 </View>
               </ScrollView>
-            </LinearGradient>
-          </KeyboardAvoidingView>
+            </KeyboardAvoidingView>
+          </LinearGradient>
         );
       }}
     </Formik>

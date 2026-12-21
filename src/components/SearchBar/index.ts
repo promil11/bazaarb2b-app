@@ -1,6 +1,14 @@
-import { StyleSheet } from "react-native";
+import { Platform, StyleSheet } from "react-native";
 import { windowWidth } from "../../constants/common.constants";
 import { COLOURS } from "../../Util/Color";
+
+const webNoOutline: any = Platform.select({
+  web: {
+    outlineStyle: "none",
+    outlineWidth: 0,
+  },
+  default: {},
+});
 
 const styles = StyleSheet.create({
   header: {
@@ -43,6 +51,7 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
+    minWidth: 0,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 8,
@@ -50,6 +59,7 @@ const styles = StyleSheet.create({
     color: '#1E293B',
     height: 44,
     fontSize: 14,
+    ...webNoOutline,
   },
   drawerItemIcon: {
     marginRight: 10,
@@ -93,7 +103,164 @@ const styles = StyleSheet.create({
     padding: 8,
     alignItems: "center",
     justifyContent: "center",
-  }
+  },
+  // Zepto / Blinkit style unified Home header
+  homeWrapper: {
+    width: "100%",
+    maxWidth: 1120,
+    alignSelf: "center",
+    paddingHorizontal: 16,
+    paddingTop: 10,
+    paddingBottom: 14,
+  },
+  homeTopRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 12,
+  },
+  homeBrandGroup: {
+    flexDirection: "row",
+    alignItems: "center",
+    flex: 1,
+    gap: 12,
+  },
+  homeMenuBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: "rgba(34, 55, 148, 0.10)",
+    shadowColor: "#0F172A",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  homeLogoFrame: {
+    width: 112,
+    height: 40,
+    overflow: "hidden",
+    justifyContent: "center",
+    alignItems: "flex-start",
+  },
+  homeLogo: {
+    width: 112,
+    height: 112,
+  },
+  homeActionsGroup: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  homeActionPill: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: "rgba(34, 55, 148, 0.10)",
+    shadowColor: "#0F172A",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  homeSearchBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#FFFFFF",
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    paddingHorizontal: 16,
+    height: 48,
+    width: "100%",
+    shadowColor: "#223794",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.07,
+    shadowRadius: 10,
+    elevation: 3,
+  },
+  homeSearchIcon: {
+    width: 18,
+    height: 18,
+    tintColor: "#223794",
+  },
+  homeSearchText: {
+    flex: 1,
+    fontSize: 14,
+    fontWeight: "500",
+    color: "#64748B",
+    marginLeft: 12,
+    fontFamily: "SF Pro Text",
+  },
+  // Zepto / Blinkit style Shop header
+  shopWrapper: {
+    width: "100%",
+    maxWidth: 1120,
+    alignSelf: "center",
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+  },
+  shopRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  shopBackBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: "rgba(34, 55, 148, 0.10)",
+    shadowColor: "#0F172A",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  shopSearchContainer: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#FFFFFF",
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    paddingHorizontal: 12,
+    height: 44,
+    overflow: "hidden",
+    shadowColor: "#223794",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  shopSearchContainerFocused: {
+    borderColor: "#223794",
+    borderWidth: 1.5,
+  },
+  shopSearchInput: {
+    flex: 1,
+    minWidth: 0,
+    paddingHorizontal: 10,
+    backgroundColor: "transparent",
+    color: "#0F172A",
+    height: 44,
+    fontSize: 14,
+    fontFamily: "SF Pro Text",
+    ...webNoOutline,
+  },
 });
 
 export default styles;

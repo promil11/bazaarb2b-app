@@ -1,18 +1,20 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { NavigationProp, ParamListBase, useNavigation } from "@react-navigation/native";
+import { NavigationProp, ParamListBase, useFocusEffect, useNavigation } from "@react-navigation/native";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Animated, Image, Keyboard, Modal, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Animated, Image, Keyboard, Modal, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from "react-native";
 // import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ScrollView } from "react-native-gesture-handler";
 import { Button } from "react-native-paper";
-import Svg, { Line } from 'react-native-svg';
+import Svg, { Line, Path } from 'react-native-svg';
 import { useToast } from "react-native-toast-notifications";
 import { useDispatch, useSelector } from "react-redux";
 import { COLOURS } from "../../Util/Color";
+import { useCollapsibleHeader } from "../../Util/useCollapsibleHeader";
 import { formatEuropeNumbers, validateShippingAddress } from "../../Util/Utilities";
 import { useScrollViewScrollToTopOnFocus } from "../../Util/Utilities.tsx";
 import AddressForm from "../../components/AddressForm/AddressForm.tsx";
+import CollapsibleHeaderOverlay from "../../components/AppHeader/CollapsibleHeaderOverlay.tsx";
 import Header from "../../components/AppHeader/Header.tsx";
 import CouponApplingForm from "../../components/CouponApplingForm/CouponApplingForm";
 import CrossIcon from "../../components/Icons/Cross/CrossIcon.tsx";
@@ -35,7 +37,9 @@ const CartScreen = () => {
   // const insets = useSafeAreaInsets();
   const toast = useToast();
   const { t } = useTranslation();
-  const isTablet = windowWidth >= 600
+  const { width } = useWindowDimensions();
+  const isTablet = width >= 600;
+  const isWideLayout = width >= 880;
   const dispatch: AppDispatch = useDispatch();
   const [totalVat, setTotalVat] = useState(0);
   const [deletedId, setDeletedId] = useState(null)
@@ -60,6 +64,24 @@ const CartScreen = () => {
   const [pFand, setpFand] = useState(0)
   const navigation: NavigationProp<ParamListBase> = useNavigation();
   const scrollViewRefForScrolling = useScrollViewScrollToTopOnFocus();
+  const {
+    headerHeight,
+    headerTranslateY,
+    headerOpacity,
+    onHeaderLayout,
+    onScroll,
+    resetHeader,
+  } = useCollapsibleHeader(60);
+
+  useFocusEffect(
+    useCallback(() => {
+      resetHeader();
+    }, [resetHeader]),
+  );
+
+  useEffect(() => {
+    resetHeader();
+  }, [filterCartItem.length, resetHeader]);
   const [modalVisibleImage, setModalVisibleImage] = useState(false);
   const [selectedImage, setSelectedImage] = useState(null); // State to store the image URL
   const totalAmount = useMemo(() => {
@@ -714,11 +736,24 @@ const CartScreen = () => {
 
   return (
     // (<View style={{ flex: 1, backgroundColor: '#fff', paddingBottom: insets.bottom }}>
-    (<View style={{ flex: 1, backgroundColor: '#fff' }}>
+    (<View style={{ flex: 1, backgroundColor: '#F8FAFC', overflow: 'hidden' }}>
       {filterCartItem.length > 0 ? (
-        <View style={{ flex: 1 }}>
-          <Header title={t("header.MyCart")} />
-          <ScrollView style={styles.container} ref={scrollViewRefForScrolling} showsVerticalScrollIndicator={false}>
+        <View style={{ flex: 1, overflow: 'hidden' }}>
+          <CollapsibleHeaderOverlay
+            headerTranslateY={headerTranslateY}
+            headerOpacity={headerOpacity}
+            onLayout={onHeaderLayout}
+          >
+            <Header title={t("header.MyCart")} />
+          </CollapsibleHeaderOverlay>
+          <ScrollView
+            style={styles.container}
+            ref={scrollViewRefForScrolling}
+            showsVerticalScrollIndicator={false}
+            onScroll={onScroll}
+            scrollEventThrottle={16}
+            contentContainerStyle={{ paddingTop: headerHeight }}
+          >
             <View style={[styles.contentContainer, isKeyboardVisible ? {
               ...Platform.select({
                 ios: {
@@ -726,177 +761,213 @@ const CartScreen = () => {
                 }
               })
             } : {}]}>
-              <View>
-                {filterCartItem.map((item: any, index: number) => (
-                  <RenderCartItem
-                    key={item?.id}
-                    item={item}
-                    index={index}
-                    lineAmount={checkoutSummary?.visibleLineItems?.[index]?.lineNetAmount}
-                    setSelectedImage={setSelectedImage}
-                    setModalVisibleImage={setModalVisibleImage}
-                    handleConfirmDelete={handleConfirmDelete}
-                  />
-                ))}
-              </View>
+              <View style={[styles.checkoutGrid, isWideLayout && styles.checkoutGridWide]}>
+                <View style={isWideLayout ? styles.leftCol : styles.fullCol}>
+                  <View style={styles.itemsSection}>
+                    {filterCartItem.map((item: any, index: number) => (
+                      <RenderCartItem
+                        key={item?.id}
+                        item={item}
+                        index={index}
+                        lineAmount={checkoutSummary?.visibleLineItems?.[index]?.lineNetAmount}
+                        setSelectedImage={setSelectedImage}
+                        setModalVisibleImage={setModalVisibleImage}
+                        handleConfirmDelete={handleConfirmDelete}
+                      />
+                    ))}
+                  </View>
 
-              {/* Dashed line and text */}
-              <View style={styles.separatorContainer}>
-                <View style={{ width: '100%', height: 2 }}>
-                  <Svg height="2" width="100%">
-                    <Line
-                      x1="0"
-                      y1="1"
-                      x2="100%"
-                      y2="1"
-                      stroke="#ccc"
-                      strokeWidth="1.5"
-                      strokeDasharray="5,5"  // Dashed pattern
+                  <View style={styles.addMoreCard}>
+                    <View style={styles.addMoreLeft}>
+                      <View style={styles.addMoreIconBadge}>
+                        <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="#223794" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                          <Path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                          <Path d="M3 6h18" />
+                          <Path d="M12 11v6M9 14h6" />
+                        </Svg>
+                      </View>
+                      <Text style={styles.separatorText} numberOfLines={2}>{t("common.MissedSomething")}?</Text>
+                    </View>
+                    <TouchableOpacity
+                      activeOpacity={0.85}
+                      onPress={() => navigation.navigate("ShoppingWithFilterDrawer")}
+                      style={styles.addMoreButton}
+                    >
+                      <Text style={styles.addMoreButtonText}>
+                        + {t("common.AddMore")}
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+
+                  {address?.length > 0 && (
+                    <View style={styles.mainAddressContainer}>
+                      <AddressBoxs />
+                    </View>
+                  )}
+                </View>
+
+                <View style={isWideLayout ? styles.rightCol : styles.fullCol}>
+                  <View style={styles.couponContainer}>
+                    <CouponApplingForm dictonary={"en"} userId={0} />
+                  </View>
+
+                  <View style={styles.commentContainer}>
+                    <Text style={styles.sectionTitle}>{t("common.yourComment")}</Text>
+                    <TextInput
+                      style={styles.commentInput}
+                      placeholder={t("common.writeMessage")}
+                      onChangeText={(text) => {
+                        setYourComment(text);
+                      }}
+                      placeholderTextColor="#94A3B8"
+                      multiline
                     />
-                  </Svg>
-                </View>
-                <View style={styles.addMoreCard}>
-                  <Text style={styles.separatorText}>{t("common.MissedSomething")}?</Text>
-                  <TouchableOpacity
-                    onPress={() => navigation.navigate("ShoppingWithFilterDrawer")}
-                    style={[{
-                      padding: 7, marginVertical: "auto"
-                    }, styles.button]}
-                  >
-                    <Text style={{ color: '#fff', fontSize: isTablet ? 17 : 13 }}>
-                      {t("common.AddMore")}
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-
-              {address?.length > 0 && <View style={styles.mainAddressContainer}>
-                <AddressBoxs />
-              </View>}
-
-              <View style={styles.couponContainer}>
-                <CouponApplingForm dictonary={"en"} userId={0} />
-              </View>
-
-              <View style={styles.commentContainer}>
-                <Text style={styles.sectionTitle}>{t("common.yourComment")}</Text>
-                <TextInput
-                  style={styles.commentInput}
-                  placeholder={t("common.writeMessage")}
-                  onChangeText={(text) => {
-                    setYourComment(text);
-                  }}
-                  placeholderTextColor="#6c6d70"
-                  multiline
-                />
-              </View>
-
-              <View style={styles.summaryCard}>
-                <View style={styles.priceDetails}>
-                  <View style={styles.priceRow}>
-                    <Text style={styles.priceLabel}>
-                      {t("orderPage.Details.Subtotal")}:
-                    </Text>
-                    <Text style={styles.priceValue}>
-                      € {formatEuropeNumbers(totalAmount)}
-                    </Text>
                   </View>
-                  {checkoutSummary?.pfandNetAmount > 0 && (
-                    <View style={styles.priceRow}>
-                      <Text style={styles.priceLabel}>
-                        zzgl. {t("common.productDetails.Cent")}:
-                      </Text>
-                      <Text style={styles.priceValue}>
-                        € {formatEuropeNumbers(checkoutSummary?.pfandNetAmount)}
-                      </Text>
-                    </View>
-                  )}
-                  {checkoutSummary?.pfandTaxAmount > 0 && (
-                    <View style={styles.priceRow}>
-                      <Text style={styles.priceLabel}>
-                        {t("common.tax") === "Mwst." ? "MwSt. auf Pfand" : "VAT on Pfand"} ({formatEuropeNumbers(checkoutSummary?.pfandTaxRatePercentage)}%):
-                      </Text>
-                      <Text style={styles.priceValue}>
-                        € {formatEuropeNumbers(checkoutSummary?.pfandTaxAmount)}
-                      </Text>
-                    </View>
-                  )}
-                  {checkoutSummary?.kastenpfandNetAmount > 0 && (
-                    <View style={styles.priceRow}>
-                      <Text style={styles.priceLabel}>
-                        zzgl. {t("common.productDetails.Kastenpfand") || "Kastenpfand"}:
-                      </Text>
-                      <Text style={styles.priceValue}>
-                        € {formatEuropeNumbers(checkoutSummary?.kastenpfandNetAmount)}
-                      </Text>
-                    </View>
-                  )}
-                  {checkoutSummary?.kastenpfandTaxAmount > 0 && (
-                    <View style={styles.priceRow}>
-                      <Text style={styles.priceLabel}>
-                        {t("common.tax") === "Mwst." ? "MwSt. auf Kastenpfand" : "VAT on Kastenpfand"} ({formatEuropeNumbers(checkoutSummary?.kastenpfandTaxRatePercentage)}%):
-                      </Text>
-                      <Text style={styles.priceValue}>
-                        € {formatEuropeNumbers(checkoutSummary?.kastenpfandTaxAmount)}
-                      </Text>
-                    </View>
-                  )}
 
-                  {checkoutSummary?.totalTaxAmount > 0 && (
-                    <View style={styles.priceRow}>
-                      <Text style={styles.priceLabel}>{t("common.tax")}:</Text>
-                      <Text style={styles.priceValue}>
-                        € {formatEuropeNumbers(checkoutSummary?.totalTaxAmount || 0)}
+                  <View style={styles.summaryCard}>
+                    <View style={styles.summaryHeaderRow}>
+                      <View style={styles.summaryHeaderIcon}>
+                        <Svg width={17} height={17} viewBox="0 0 24 24" fill="none" stroke="#223794" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                          <Path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                          <Path d="M14 2v6h6" />
+                          <Path d="M16 13H8M16 17H8" />
+                        </Svg>
+                      </View>
+                      <Text style={styles.summaryHeaderTitle}>{t("orderPage.Details.Subtotal")}</Text>
+                    </View>
+
+                    <View style={styles.priceDetails}>
+                      <View style={styles.priceRow}>
+                        <Text style={styles.priceLabel}>
+                          {t("orderPage.Details.Subtotal")}:
+                        </Text>
+                        <Text style={styles.priceValue}>
+                          € {formatEuropeNumbers(totalAmount)}
+                        </Text>
+                      </View>
+                      {checkoutSummary?.pfandNetAmount > 0 && (
+                        <View style={styles.priceRow}>
+                          <Text style={styles.priceLabel}>
+                            zzgl. {t("common.productDetails.Cent")}:
+                          </Text>
+                          <Text style={styles.priceValue}>
+                            € {formatEuropeNumbers(checkoutSummary?.pfandNetAmount)}
+                          </Text>
+                        </View>
+                      )}
+                      {checkoutSummary?.pfandTaxAmount > 0 && (
+                        <View style={styles.priceRow}>
+                          <Text style={styles.priceLabel}>
+                            {t("common.tax") === "Mwst." ? "MwSt. auf Pfand" : "VAT on Pfand"} ({formatEuropeNumbers(checkoutSummary?.pfandTaxRatePercentage)}%):
+                          </Text>
+                          <Text style={styles.priceValue}>
+                            € {formatEuropeNumbers(checkoutSummary?.pfandTaxAmount)}
+                          </Text>
+                        </View>
+                      )}
+                      {checkoutSummary?.kastenpfandNetAmount > 0 && (
+                        <View style={styles.priceRow}>
+                          <Text style={styles.priceLabel}>
+                            zzgl. {t("common.productDetails.Kastenpfand") || "Kastenpfand"}:
+                          </Text>
+                          <Text style={styles.priceValue}>
+                            € {formatEuropeNumbers(checkoutSummary?.kastenpfandNetAmount)}
+                          </Text>
+                        </View>
+                      )}
+                      {checkoutSummary?.kastenpfandTaxAmount > 0 && (
+                        <View style={styles.priceRow}>
+                          <Text style={styles.priceLabel}>
+                            {t("common.tax") === "Mwst." ? "MwSt. auf Kastenpfand" : "VAT on Kastenpfand"} ({formatEuropeNumbers(checkoutSummary?.kastenpfandTaxRatePercentage)}%):
+                          </Text>
+                          <Text style={styles.priceValue}>
+                            € {formatEuropeNumbers(checkoutSummary?.kastenpfandTaxAmount)}
+                          </Text>
+                        </View>
+                      )}
+
+                      {checkoutSummary?.totalTaxAmount > 0 && (
+                        <View style={styles.priceRow}>
+                          <Text style={styles.priceLabel}>{t("common.tax")}:</Text>
+                          <Text style={styles.priceValue}>
+                            € {formatEuropeNumbers(checkoutSummary?.totalTaxAmount || 0)}
+                          </Text>
+                        </View>
+                      )}
+
+                      <View style={styles.priceRow}>
+                        <Text style={styles.priceLabel}>
+                          {t("common.totalQuantity")}:
+                        </Text>
+                        <Text style={styles.priceValue}>
+                          {filterCartItem
+                            .reduce((acc: any, item: any) => acc + item.quantity, 0)
+                            .toLocaleString()}
+                        </Text>
+                      </View>
+                      {checkoutSummary?.shippingAmount > 0 && (
+                        <View style={styles.priceRow}>
+                          <Text style={styles.priceLabel}>
+                            {t("common.shippingFee")}:
+                          </Text>
+                          <Text style={styles.priceValue}>
+                            € {formatEuropeNumbers(checkoutSummary?.shippingAmount)}
+                          </Text>
+                        </View>
+                      )}
+                      {couponInfo && checkoutSummary?.totalDiscountAmount > 0 && (
+                        <View style={styles.priceRow}>
+                          <Text style={[styles.priceLabel, { color: "#15803D", fontWeight: "600" }]}>
+                            {t("common.couponDiscount")}{couponInfo?.name ? ` (${couponInfo.name})` : ""}:
+                          </Text>
+                          <Text style={[styles.priceValue, { color: "#16A34A", fontWeight: "700" }]}>
+                            - € {formatEuropeNumbers(checkoutSummary?.totalDiscountAmount)}
+                          </Text>
+                        </View>
+                      )}
+                    </View>
+
+                    <View style={styles.totalPriceRow}>
+                      <Text style={styles.totalPriceLabel}>
+                        {t("common.grandTotal")}
+                      </Text>
+                      <Text style={styles.totalPriceValue}>
+                        € {formatEuropeNumbers(checkoutSummary?.grandTotalAmount)}
                       </Text>
                     </View>
-                  )}
-
-                  <View style={styles.priceRow}>
-                    <Text style={styles.priceLabel}>
-                      {t("common.totalQuantity")}:
-                    </Text>
-                    <Text style={styles.priceValue}>
-                      {filterCartItem
-                        .reduce((acc: any, item: any) => acc + item.quantity, 0)
-                        .toLocaleString()}
-                    </Text>
                   </View>
-                  {checkoutSummary?.shippingAmount > 0 && (
-                    <View style={styles.priceRow}>
-                      <Text style={styles.priceLabel}>
-                        {t("common.shippingFee")}:
-                      </Text>
-                      <Text style={styles.priceValue}>
-                        € {formatEuropeNumbers(checkoutSummary?.shippingAmount)}
-                      </Text>
-                    </View>
-                  )}
-                  {couponInfo && checkoutSummary?.totalDiscountAmount > 0 && (
-                    <View style={styles.priceRow}>
-                      <Text style={styles.priceLabel}>
-                        {t("common.couponDiscount")}{couponInfo?.name ? ` (${couponInfo.name})` : ""}:
-                      </Text>
-                      <Text style={[styles.priceValue, { color: "#EF4444" }]}>
-                        - € {formatEuropeNumbers(checkoutSummary?.totalDiscountAmount)}
-                      </Text>
-                    </View>
-                  )}
-                </View>
 
-                <View style={styles.totalPriceRow}>
-                  <Text style={styles.totalPriceLabel}>
-                    {t("common.grandTotal")}
-                  </Text>
-                  <Text style={styles.totalPriceValue}>
-                    € {formatEuropeNumbers(checkoutSummary?.grandTotalAmount)}
-                  </Text>
+                  {isWideLayout && (
+                    <Button
+                      mode="contained"
+                      onPress={() => handleSubmit(false)}
+                      style={styles.orderButton}
+                      contentStyle={{ height: 52 }}
+                      loading={buttonLoading}
+                      disabled={buttonLoading}
+                      textColor="#fff"
+                    >
+                      <Text style={styles.orderButtonText}>{t("common.requestToOrder")}</Text>
+                    </Button>
+                  )}
                 </View>
               </View>
+            </View>
+          </ScrollView>
 
+          {!isWideLayout && (
+            <View style={styles.stickyCheckoutBar}>
+              <View style={styles.stickyTotalBlock}>
+                <Text style={styles.stickyTotalCaption}>{t("common.grandTotal")}</Text>
+                <Text style={styles.stickyTotalValue}>
+                  € {formatEuropeNumbers(checkoutSummary?.grandTotalAmount)}
+                </Text>
+              </View>
               <Button
                 mode="contained"
                 onPress={() => handleSubmit(false)}
-                style={styles.orderButton}
+                style={styles.stickyOrderButton}
+                contentStyle={{ height: 48 }}
                 loading={buttonLoading}
                 disabled={buttonLoading}
                 textColor="#fff"
@@ -904,23 +975,30 @@ const CartScreen = () => {
                 <Text style={styles.orderButtonText}>{t("common.requestToOrder")}</Text>
               </Button>
             </View>
-          </ScrollView>
+          )}
         </View>
       ) : !showModal ? (
-        <View style={styles.emptyCartContainer}>
-          <EmptyCartIcon />
-          <Text style={styles.emptyCartTitle}></Text>
-          <Text style={styles.emptyCartMessage}>
-            {t("common.noProductInCart")}.
-          </Text>
-          <TouchableOpacity
-            style={styles.continueShoppingButton}
-            onPress={() => navigation.navigate("ShoppingWithFilterDrawer")}
-          >
-            <Text style={styles.continueShoppingButtonText}>
-              {t("common.continueShopping")}
-            </Text>
-          </TouchableOpacity>
+        <View style={{ flex: 1 }}>
+          <Header title={t("header.MyCart")} />
+          <View style={styles.emptyCartContainer}>
+            <View style={styles.emptyCartCard}>
+              <View style={styles.emptyCartIconCircle}>
+                <EmptyCartIcon />
+              </View>
+              <Text style={styles.emptyCartMessage}>
+                {t("common.noProductInCart")}.
+              </Text>
+              <TouchableOpacity
+                activeOpacity={0.85}
+                style={styles.continueShoppingButton}
+                onPress={() => navigation.navigate("ShoppingWithFilterDrawer")}
+              >
+                <Text style={styles.continueShoppingButtonText}>
+                  {t("common.continueShopping")}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
         </View>
       ) : (
         <></>

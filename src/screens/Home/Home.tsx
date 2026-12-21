@@ -1,8 +1,7 @@
-import { useNavigation } from "@react-navigation/core";
+import { useFocusEffect, useNavigation } from "@react-navigation/core";
 import { DrawerNavigationProp } from "@react-navigation/drawer";
 import React, { useCallback, useEffect, useMemo } from "react";
-import { FlatList, Image, Text, View, Platform } from "react-native";
-import DeviceInfo from "react-native-device-info";
+import { Animated, FlatList, View } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
 import { useDispatch, useSelector } from "react-redux";
 import Categories from "../../components/Categories/Categories";
@@ -17,6 +16,7 @@ import { getBannerList } from "../../redux/slices/banner/bannerSlice";
 import { getCartListing } from "../../redux/slices/cart/cartSlice";
 import { userRequestedProduct } from "../../redux/slices/productSlice/productSlice";
 import { AppDispatch, RootState } from "../../redux/store";
+import { useCollapsibleHeader } from "../../Util/useCollapsibleHeader";
 import { useFlatListScrollToTopOnFocus } from "../../Util/Utilities";
 import styles from "./index";
 
@@ -25,6 +25,20 @@ const Home = () => {
   const flatListRef = useFlatListScrollToTopOnFocus();
   const navigation = useNavigation<DrawerNavigationProp<any>>();
   const { session, redirectToLogin, netConnection } = useSelector((state: RootState) => state?.auth);
+  const {
+    headerHeight,
+    headerTranslateY,
+    headerOpacity,
+    onHeaderLayout,
+    onScroll,
+    resetHeader,
+  } = useCollapsibleHeader(64);
+
+  useFocusEffect(
+    useCallback(() => {
+      resetHeader();
+    }, [resetHeader]),
+  );
 
   // Memoize the data array to prevent new reference creation
   const data = useMemo(
@@ -76,31 +90,30 @@ const Home = () => {
   return (
     <View style={styles.container}>
       {session ? null : <FloatingButton />}
-      <LinearGradient
-        colors={["#F1ECFF", "#F8F9FA"]}
-        style={[styles.headerGradient]}
+      <Animated.View
+        onLayout={onHeaderLayout}
+        style={[
+          styles.stickyHeaderContainer,
+          {
+            opacity: headerOpacity,
+            transform: [{ translateY: headerTranslateY }],
+          },
+        ]}
       >
-        <View style={styles.headerContainer}>
-          <View style={styles.logoContainer}>
-            <Image
-              source={require("../../assets/images/BazaarAppLogo.png")}
-              style={styles.logo}
-            // resizeMode="contain"
-            />
-          </View>
-          <View style={styles.versionBadge}>
-            <Image
-              source={require("../../assets/images/mobileUpdate.png")}
-              style={{ width: 14, height: 14, tintColor: '#223794' }}
-            />
-            <Text style={styles.versionText}>v{DeviceInfo.getVersion()}</Text>
-          </View>
-        </View>
-      </LinearGradient>
+        <LinearGradient
+          colors={["#DFE7FF", "#EEF3FF", "#F8FAFC"]}
+          style={styles.headerGradient}
+        >
+          <Search
+            showArrow={false}
+            showMenu={true}
+            searchShow={false}
+            searchNone={true}
+            homeVariant={true}
+          />
+        </LinearGradient>
+      </Animated.View>
       <View style={styles.cardContainer}>
-        <View style={styles.searchContainer}>
-          <Search showArrow={false} showMenu={true} searchShow={false} searchNone={true} />
-        </View>
         <FlatList
           data={data}
           renderItem={renderSectionItem}
@@ -108,7 +121,12 @@ const Home = () => {
           ref={flatListRef}
           showsVerticalScrollIndicator={false}
           removeClippedSubviews={false}
-          contentContainerStyle={{ paddingBottom: 16 }}
+          onScroll={onScroll}
+          scrollEventThrottle={16}
+          contentContainerStyle={[
+            styles.listContentContainer,
+            { paddingTop: headerHeight + 8 },
+          ]}
         />
       </View>
     </View>

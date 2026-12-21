@@ -4,13 +4,33 @@ import { logout } from "../redux/slices/authSlice";
 import { resetProduct, setBrandsChecked, setCategoryFilter } from "../redux/slices/productSlice/productSlice";
 import { store } from "../redux/store";
 import { baseEncryptIt } from '../Util/Utilities';
+
+const getEffectiveApiBaseUrl = () => {
+  // On web localhost, route through src/mocks/corsProxy.js (port 8085) to avoid CORS blocks
+  if (
+    Platform.OS === 'web' &&
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+  ) {
+    try {
+      const parsed = new URL(API_BaseURLs);
+      const pathname = parsed.pathname.replace(/\/$/, '');
+      return `http://localhost:8085${pathname}`;
+    } catch {
+      return API_BaseURLs;
+    }
+  }
+  return API_BaseURLs;
+};
+
 const ApiService = (function () {
   const getConfiguration = (options: any = {}) => {
     // Base URL is read from the .env file via @envModule — switch environments there, not here
     let appendBaseUrl =
       options && options["appendBaseUrl"] ? options["appendBaseUrl"] : true;
+    const effectiveBaseUrl = getEffectiveApiBaseUrl();
     const apiUrl = appendBaseUrl
-      ? (API_BaseURLs) + options["url"]
+      ? effectiveBaseUrl + options["url"]
       : options["url"];
     const cache = options && options["cache"] ? options["cache"] : "no-store";
     // *GET, POST, PUT, DELETE, etc.

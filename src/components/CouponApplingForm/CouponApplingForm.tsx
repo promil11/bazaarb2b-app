@@ -5,11 +5,11 @@ import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { Button } from "react-native-paper";
+import Svg, { Path } from "react-native-svg";
 import { useToast } from "react-native-toast-notifications";
 import { useDispatch, useSelector } from "react-redux";
 import * as Yup from "yup";
 import styles from ".";
-import { windowWidth } from "../../constants/common.constants";
 import { resetCoupon, resetCouponInfo, verifyCoupon, } from "../../redux/slices/coupon/couponSlice";
 import { AppDispatch, RootState } from "../../redux/store";
 import { convertToBerlinTime } from "../../Util/Utilities";
@@ -250,45 +250,59 @@ const CouponApplingForm = (props: any) => {
             setFieldValueRef.current = setFieldValue;
             return (
               <View style={styles.container}>
-                <Text style={styles.sectionTitle}>{t("common.Coupon")}</Text>
+                <View style={styles.headerRow}>
+                  <View style={styles.headerIcon}>
+                    <Svg width={15} height={15} viewBox="0 0 24 24" fill="none" stroke="#223794" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                      <Path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+                      <Path d="M7 7h.01" />
+                    </Svg>
+                  </View>
+                  <Text style={styles.sectionTitle}>{t("common.Coupon")}</Text>
+                </View>
 
                 <View style={styles.inputContainer}>
-                  <TextInput
-                    style={[styles.input]}
-                    placeholder={`${t("common.enterCoupon")}`}
-                    onChangeText={(value) => {
-                      setCouponField(value)
-                      handleChangeValue(value, setFieldValue)
-                    }
-                    }
-                    placeholderTextColor="#6c6d70"
-                    onBlur={handleBlur("couponCode")}
-                    value={values.couponCode}
-                    editable={
-                      !(props?.order?.userDetails?.userRoleDet?.[0]?.isAdmin == 4)
-                    }
-                  />
-                  {couponField ? <TouchableOpacity
-                    style={{ position: "absolute", right: windowWidth * 0.25, padding: 10 }} onPress={() => {
-                      //@ts-ignore
-                      dispatch(resetCouponInfo())
-                      //@ts-ignore
-                      dispatch(resetCoupon())
-                      setCouponField("")
-                      setFieldValue("couponCode", "")
-                      props.onRemoveCoupon?.()
-                    }}><CrossIcon /></TouchableOpacity> : <></>}
+                  <View style={styles.inputBox}>
+                    <TextInput
+                      style={styles.input}
+                      placeholder={`${t("common.enterCoupon")}`}
+                      onChangeText={(value) => {
+                        setCouponField(value)
+                        handleChangeValue(value, setFieldValue)
+                      }}
+                      placeholderTextColor="#94A3B8"
+                      onBlur={handleBlur("couponCode")}
+                      value={values.couponCode}
+                      editable={
+                        !(props?.order?.userDetails?.userRoleDet?.[0]?.isAdmin == 4)
+                      }
+                    />
+                    {couponField ? (
+                      <TouchableOpacity
+                        style={styles.clearBtn}
+                        onPress={() => {
+                          //@ts-ignore
+                          dispatch(resetCouponInfo())
+                          //@ts-ignore
+                          dispatch(resetCoupon())
+                          setCouponField("")
+                          setFieldValue("couponCode", "")
+                          props.onRemoveCoupon?.()
+                        }}
+                      >
+                        <CrossIcon />
+                      </TouchableOpacity>
+                    ) : null}
+                  </View>
                   <Button
                     mode="contained"
                     onPress={() => handleSubmit()}
                     style={styles.applyButton}
+                    contentStyle={{ height: 44 }}
                     loading={buttonLoading}
                     disabled={buttonLoading}
                     textColor="#fff"
                   >
-                    <View>
-                      <Text style={styles.applyButtonText}>{t("common.apply")}</Text>
-                    </View>
+                    <Text style={styles.applyButtonText}>{t("common.apply")}</Text>
                   </Button>
                 </View>
               </View>

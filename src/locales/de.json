@@ -225,6 +225,7 @@
     "products": "Produkte",
     "subProducts": {
       "productList": "Produktliste",
+      "ExpiryRules": "Ablaufregeln",
       "createProduct": "Produkt erstellen"
     },
     "basket": "Korb",
@@ -350,6 +351,12 @@
     }
   },
   "common": {
+    "FillInTheForm": "Füllen Sie das Formular aus, und unser Team wird sich in Kürze bei Ihnen melden.",
+    "SelectAttachmentSource": "Attachment auswählen",
+    "SelectAttachmentDesc": "Wählen Sie aus, woher Sie den Anhang hochladen möchten",
+    "PhotoGallery": "Fotogalerie",
+    "FilesDocuments": "Dateien Dokumente",
+    "PhotoFile": "Fotodatei",
     "PrivacyRequired": "Sie müssen die Datenschutzerklärung akzeptieren.",
     "ProductNameRequired": "Produktname ist erforderlich",
     "CompanyNameRequired": "Firmenname ist erforderlich",
@@ -367,6 +374,8 @@
     "PleaseSelectUserForCheckWishListItem": "Bitte wählen Sie einen Benutzer für die Überprüfung des Wunschzettels",
     "PleaseSelectUserForCheckBasketItem": "Bitte wählen Sie einen Benutzer für den Check Basket",
     "NoWishListProductFound": "Kein Produkt auf der Wunschliste gefunden",
+    "NoWishListProductDesc": "Speichern Sie Ihre Lieblingsprodukte hier, um sie später schnell zu finden und zu kaufen.",
+    "ExploreProducts": "Produkte entdecken",
     "HightlightsProducts": "HighLights Produkte",
     "PleaseWaitAddingCart": "Bitte warten, Artikel wird in den Warenkorb gelegt",
     "THEWORLDWIDEFOODSALE": "Weltweiter Lebensmittelverkauf",
