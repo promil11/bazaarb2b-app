@@ -2,11 +2,16 @@ import React from 'react'
 import Icon from '../../../assets/icons/orderconfirmation.svg';
 import { windowWidth } from '../../../constants/common.constants';
 const isTablet = windowWidth >= 600
-const OrderConfirmationIcon = () => {
+interface OrderConfirmationIconProps {
+    size?: number;
+}
+
+const OrderConfirmationIcon = ({ size }: OrderConfirmationIconProps) => {
+    const dimension = size ?? (isTablet ? 300 : 200);
     return (
         <Icon
-            width={isTablet ? 300 : 200}
-            height={isTablet ? 300 :200}
+            width={dimension}
+            height={dimension}
         />
     )
 }

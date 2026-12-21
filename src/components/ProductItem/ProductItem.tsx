@@ -392,7 +392,7 @@ const ProductItem = React.memo(({ item, session, viewType, removeWishlist = fals
                 <View style={styles.badgeStackTopLeft} pointerEvents="none">
                   {item?.actualPrice > 0 && (
                     <View style={styles.saleBadge}>
-                      <Text style={styles.saleBadgeText}>On Sale!</Text>
+                      <Text style={styles.saleBadgeText}>Sale</Text>
                     </View>
                   )}
                   {item?.ExpiryRule && (
@@ -627,20 +627,22 @@ const ProductItem = React.memo(({ item, session, viewType, removeWishlist = fals
                 onError={handleError}
                 resizeMode="contain"
               />
-              {(item?.actualPrice > 0 || item?.ExpiryRule) && (
-                <View style={[styles.badgeStackTopLeft, { top: 5, left: 5 }]} pointerEvents="none">
-                  {item?.actualPrice > 0 && (
-                    <View style={styles.saleBadge}>
-                      <Text style={styles.saleBadgeText}>On Sale!</Text>
-                    </View>
-                  )}
-                  {item?.ExpiryRule && (
-                    <View style={styles.discountBadge}>
-                      <Text style={styles.discountBadgeText}>
-                        -{item?.ExpiryRule?.deductionPercentage}%
-                      </Text>
-                    </View>
-                  )}
+              {item?.actualPrice > 0 && (
+                <View style={[styles.saleBadge, styles.listSaleBadgePos]} pointerEvents="none">
+                  <Text style={styles.saleBadgeText}>Sale</Text>
+                </View>
+              )}
+              {item?.ExpiryRule && (
+                <View
+                  style={[
+                    styles.discountBadge,
+                    item?.actualPrice > 0 ? styles.listDiscountBadgePos : styles.listSaleBadgePos,
+                  ]}
+                  pointerEvents="none"
+                >
+                  <Text style={styles.discountBadgeText}>
+                    -{item?.ExpiryRule?.deductionPercentage}%
+                  </Text>
                 </View>
               )}
               {item?.halal ? (

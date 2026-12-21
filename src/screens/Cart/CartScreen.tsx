@@ -6,7 +6,8 @@ import { Animated, Image, Keyboard, Modal, Platform, StyleSheet, Text, TextInput
 // import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ScrollView } from "react-native-gesture-handler";
 import { Button } from "react-native-paper";
-import Svg, { Line, Path } from 'react-native-svg';
+import LinearGradient from "react-native-linear-gradient";
+import Svg, { Circle, Line, Path } from 'react-native-svg';
 import { useToast } from "react-native-toast-notifications";
 import { useDispatch, useSelector } from "react-redux";
 import { COLOURS } from "../../Util/Color";
@@ -1008,24 +1009,60 @@ const CartScreen = () => {
       <Modal visible={showModal} transparent={true} animationType="fade">
         <View style={styles.modalOverlay}>
           <View style={styles.successCard}>
-            <View style={styles.successIconWrapper}>
-              <OrderConfirmationIcon />
+            <View style={styles.successHeroRing}>
+              <OrderConfirmationIcon size={isTablet ? 186 : 158} />
+              <View style={styles.successCheckBadge}>
+                <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
+                  <Path
+                    d="M5 13l4 4L19 7"
+                    stroke="#FFFFFF"
+                    strokeWidth={3}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </Svg>
+              </View>
             </View>
             <Text style={styles.successTitle}>
-              {t("thankyouModal.ThankYou")}
+              {t("thankyouModal.ThankYou")}!
             </Text>
-            <Text style={styles.successDescription}>
-              {t("popupmessage.OrderConfirmationMsg")}
-            </Text>
+            <View style={styles.successMessageBox}>
+              <Text style={styles.successDescription}>
+                {t("popupmessage.OrderConfirmationMsg")}
+              </Text>
+            </View>
             <TouchableOpacity
+              activeOpacity={0.88}
               onPress={() => {
                 setShowModal(false);
                 setButtonLoading(false);
                 navigation.navigate("Home");
               }}
-              style={styles.successButton}
+              style={styles.successBtnWrap}
             >
-              <Text style={styles.successButtonText}>Okay</Text>
+              <LinearGradient
+                colors={["#1E2F8A", "#223794", "#3B5BDB"]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.successButton}
+              >
+                <Text style={styles.successButtonText}>
+                  {t("common.backToHome")}
+                </Text>
+              </LinearGradient>
+            </TouchableOpacity>
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => {
+                setShowModal(false);
+                setButtonLoading(false);
+                navigation.navigate("Orders", { random: Math.random() });
+              }}
+              style={styles.successSecondaryButton}
+            >
+              <Text style={styles.successSecondaryButtonText}>
+                {t("common.orders")}
+              </Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -1034,61 +1071,123 @@ const CartScreen = () => {
       {/* comment: this is the modal of Products Out Of Stock warning message */}
       <Modal
         transparent={true}
+        animationType="fade"
         visible={showConformationModal}
         onRequestClose={() => setShowConformationModal(false)}
       >
         <View style={styles.modalContainerWarning}>
           <View style={styles.modalView}>
             {filterCartItem?.length > 0 && (
-              <View>
+              <View style={{ width: "100%", alignItems: "center" }}>
+                <View style={styles.warningIconCircle}>
+                  <Svg width={28} height={28} viewBox="0 0 24 24" fill="none">
+                    <Path
+                      d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"
+                      stroke="#DC2626"
+                      strokeWidth={2}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </Svg>
+                </View>
                 {filterCartItem.every(
                   (item: any) => item?.product?.availability === 0
                 ) ? (
                   <>
-                    <Text>{t("popupmessage.ProductsOutOfStocMsg")}-</Text>
+                    <Text style={styles.productOutOfStockText}>
+                      {t("popupmessage.ProductsOutOfStocMsg")}
+                    </Text>
                     <View style={styles.buttonContainer}>
-                      <PrimaryButton
+                      <TouchableOpacity
+                        activeOpacity={0.88}
                         onPress={() => setShowConformationModal(false)}
+                        style={styles.modalPrimaryBtnWrap}
                       >
-                        {"OKAY"}
-                      </PrimaryButton>
+                        <LinearGradient
+                          colors={["#1E2F8A", "#223794", "#3B5BDB"]}
+                          start={{ x: 0, y: 0 }}
+                          end={{ x: 1, y: 0 }}
+                          style={styles.yesBtn}
+                        >
+                          <Text style={styles.yesBtnText}>
+                            {t("common.okay").toUpperCase()}
+                          </Text>
+                        </LinearGradient>
+                      </TouchableOpacity>
                     </View>
                   </>
                 ) : (
                   <>
-                    <Text style={styles.productOutOfStockText}>{t("popupmessage.ProductsOutOfStocMsg")}-</Text>
+                    <Text style={styles.productOutOfStockText}>
+                      {t("popupmessage.ProductsOutOfStocMsg")}
+                    </Text>
                     <View style={styles.list}>
                       {filterCartItem
                         .filter((item: any) => item?.product?.availability == 0)
-                        .map((item: any, index: any) => (
-                          <Text style={{ color: "#000" }} key={item.id}>
-                            {`${index + 1}) ${item?.product?.name}`}
-                          </Text>
+                        .map((item: any, index: number, arr: any[]) => (
+                          <View
+                            key={item.id}
+                            style={[
+                              styles.outOfStockItemRow,
+                              index < arr.length - 1 && styles.outOfStockItemDivider,
+                            ]}
+                          >
+                            <View style={styles.outOfStockIndexBadge}>
+                              <Text style={styles.outOfStockIndexText}>
+                                {index + 1}
+                              </Text>
+                            </View>
+                            <Text style={styles.outOfStockItemName} numberOfLines={2}>
+                              {item?.product?.name}
+                            </Text>
+                          </View>
                         ))}
                     </View>
-                    <Text style={{ color: "#f72525" }}>
-                      {t("popupmessage.ProcessOrderWithoutProducts")},
-                      <Text style={{ fontSize: 16 }}> {t("popupmessage.PleaseConfirm")}?</Text>
-                    </Text>
+                    <View style={styles.warningNoticeBox}>
+                      <Svg
+                        width={18}
+                        height={18}
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        style={{ marginTop: 1 }}
+                      >
+                        <Circle cx={12} cy={12} r={9.5} stroke="#DC2626" strokeWidth={1.8} />
+                        <Path
+                          d="M12 8v4m0 3.5h.01"
+                          stroke="#DC2626"
+                          strokeWidth={2}
+                          strokeLinecap="round"
+                        />
+                      </Svg>
+                      <Text style={styles.warningNoticeText}>
+                        {t("popupmessage.ProcessOrderWithoutProducts")}
+                      </Text>
+                    </View>
                     <View style={styles.buttonContainer}>
-
-                      <Button
-                        mode="outlined"
+                      <TouchableOpacity
+                        activeOpacity={0.82}
                         onPress={() => setShowConformationModal(false)}
                         style={styles.noBtn}
                       >
-                        <Text style={{ color: COLOURS.blue }}>{t("popupmessage.No")}</Text>
-                      </Button>
-                      <Button
-                        mode="contained"
+                        <Text style={styles.noBtnText}>{t("popupmessage.No")}</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        activeOpacity={0.88}
                         onPress={() => {
                           setShowConformationModal(false);
                           handleSubmit(true);
-                        }} style={styles.yesBtn}
+                        }}
+                        style={styles.modalPrimaryBtnWrap}
                       >
-                        <Text style={{ color: "#fff" }}>{t("popupmessage.Yes")}</Text>
-                      </Button>
-
+                        <LinearGradient
+                          colors={["#1E2F8A", "#223794", "#3B5BDB"]}
+                          start={{ x: 0, y: 0 }}
+                          end={{ x: 1, y: 0 }}
+                          style={styles.yesBtn}
+                        >
+                          <Text style={styles.yesBtnText}>{t("popupmessage.Yes")}</Text>
+                        </LinearGradient>
+                      </TouchableOpacity>
                     </View>
                   </>
                 )}
@@ -1096,7 +1195,7 @@ const CartScreen = () => {
             )}
           </View>
         </View>
-      </Modal >
+      </Modal>
 
       {/* comment: this is the modal of address Form */}
       <Modal
@@ -1173,25 +1272,36 @@ const CartScreen = () => {
           <View style={styles.overlayThank} />
 
           <View style={styles.modalContainerThank}>
-            <GreenTickIcon />
+            <View style={styles.thankTickHalo}>
+              <GreenTickIcon />
+            </View>
 
             <Text style={styles.titleText}>{t("thankyouModal.ThankYou")}!</Text>
             <Text style={styles.subText}>{t("thankyouModal.YourAddressesNowHaveBeenSaved")}.</Text>
 
-            <Text style={styles.tipText}>{t("thankyouModal.TipAddMoreAddresses")}.</Text>
+            <View style={styles.tipBox}>
+              <Text style={styles.tipText}>{t("thankyouModal.TipAddMoreAddresses")}.</Text>
+            </View>
 
-            <Button
-              mode="contained"
+            <TouchableOpacity
+              activeOpacity={0.88}
               onPress={() => {
-                setVisibleThank(false)
-                setGoWithFlow(false)
-              }
-              }
-              style={styles.backButton}
-              labelStyle={styles.buttonLabel}
+                setVisibleThank(false);
+                setGoWithFlow(false);
+              }}
+              style={styles.successBtnWrap}
             >
-              {t("thankyouModal.GOBACKTOCART")}
-            </Button>
+              <LinearGradient
+                colors={["#1E2F8A", "#223794", "#3B5BDB"]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.backButton}
+              >
+                <Text style={styles.buttonLabel}>
+                  {t("thankyouModal.GOBACKTOCART")}
+                </Text>
+              </LinearGradient>
+            </TouchableOpacity>
           </View>
         </View>
       </Modal>
