@@ -7,6 +7,7 @@ import Svg, { Path } from "react-native-svg";
 import { windowWidth } from "../../constants/common.constants";
 import { generateCode128SvgDataUri } from "../../Util/barcode";
 import { printHtmlDocument } from "../../Util/printHtml";
+import { getBottomBarPadding } from "../../Util/safeArea";
 import { formatEuropeNumbers, formatId } from "../../Util/Utilities";
 import InvoiceComponent from "../InvoiceComponent/InvoiceComponent";
 import PrimaryButton from "../PrimaryButton/PrimaryButton";
@@ -412,7 +413,7 @@ const InvoiceContainer = ({ invoice, orderId, lang, invoiceTitle, sellingAmountT
       <View
         style={[
           styles.bottomPrintBar,
-          { paddingBottom: Math.max(insets.bottom, 14) },
+          { paddingBottom: getBottomBarPadding(insets.bottom, 14) },
         ]}
       >
         <View style={styles.bottomPrintInner}>

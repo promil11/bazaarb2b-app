@@ -33,6 +33,7 @@ import { getOrderInfo, resetOrder } from "../../redux/slices/order/orderSlice";
 import { AppDispatch, RootState } from "../../redux/store";
 import { getInvoiceSummary } from "../../services/invoiceCalculations.tsx";
 import { useCollapsibleHeader } from "../../Util/useCollapsibleHeader";
+import { getBottomBarPadding } from "../../Util/safeArea";
 import { formatEuropeNumbers, formatId, useScrollViewScrollToTopOnFocus } from "../../Util/Utilities";
 import DownloadInvoiceButton from "./_component/downloadInvoiceButton.jsx";
 
@@ -827,7 +828,7 @@ const OrderView = ({ route }: any) => {
             <View
               style={[
                 styles.bottomActionBar,
-                { paddingBottom: Math.max(insets.bottom, 14) },
+                { paddingBottom: getBottomBarPadding(insets.bottom, 14) },
               ]}
             >
               <View style={styles.bottomActionInner}>

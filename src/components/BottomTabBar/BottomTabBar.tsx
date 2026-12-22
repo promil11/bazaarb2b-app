@@ -18,6 +18,7 @@ import Tooltip from "react-native-walkthrough-tooltip";
 import { useSelector } from "react-redux";
 import { RootState } from "../../redux/store";
 import { COLOURS } from "../../Util/Color";
+import { getBottomBarPadding } from "../../Util/safeArea";
 import styles from "./index";
 
 const HIDDEN_ROUTES = [
@@ -402,15 +403,7 @@ const BottomTabBar = ({
   const badgeStatus =
     versionUpdateType?.settingSlug === "minor-update" ? "warning" : "error";
 
-  const isStandalonePwa =
-    Platform.OS === "web" &&
-    typeof window !== "undefined" &&
-    (Boolean((window.navigator as any)?.standalone) ||
-      window.matchMedia?.("(display-mode: standalone)")?.matches);
-  const bottomPadding =
-    Platform.OS === "web" && !isStandalonePwa
-      ? 4
-      : Math.max(insets.bottom, 2);
+  const bottomPadding = getBottomBarPadding(insets.bottom, 4);
 
   return (
     <View
