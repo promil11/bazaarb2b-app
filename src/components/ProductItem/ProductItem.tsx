@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Image, Modal, Platform, Pressable, ScrollView, Switch, Text, TouchableOpacity, useColorScheme, useWindowDimensions, View } from "react-native";
 import * as Animatable from 'react-native-animatable';
 import FastImage from 'react-native-fast-image';
-import Swiper from "react-native-swiper";
+import ProductImageCarousel from "../ProductImageCarousel/ProductImageCarousel";
 import { useToast } from "react-native-toast-notifications";
 import { useDispatch, useSelector } from "react-redux";
 import Svg, { Path } from "react-native-svg";
@@ -866,7 +866,6 @@ const ProductItem = React.memo(({ item, session, viewType, removeWishlist = fals
                       overflowY: "auto",
                       overscrollBehavior: "contain",
                       WebkitOverflowScrolling: "touch",
-                      touchAction: "pan-y",
                     } as any)
                   : null,
               ]}
@@ -876,31 +875,12 @@ const ProductItem = React.memo(({ item, session, viewType, removeWishlist = fals
             >
               <View style={styles.imageCard}>
                 <View style={styles.modalGalleryStage}>
-                  <Swiper
+                  <ProductImageCarousel
+                    images={item?.images}
+                    baseUrl={IMAGE_BASE_URL}
                     height={210}
-                    autoplay={false}
-                    showsHorizontalScrollIndicator={false}
-                    showsVerticalScrollIndicator={false}
-                    {...(Platform.OS === "web"
-                      ? ({ scrollViewStyle: { overflowY: "hidden", touchAction: "pan-x pan-y" } } as any)
-                      : {})}
-                    dotColor="#CBD5E1"
-                    activeDotColor="#223794"
-                    paginationStyle={{ bottom: -6 }}
-                  >
-                    {(item?.images?.length ? item.images : [{ imagePath: "images/default-pro.jpg" }]).map((slide: any, index: number) => {
-                      const imageUrl = `${IMAGE_BASE_URL}/${slide?.imagePath || "images/default-pro.jpg"}`;
-                      return (
-                        <View key={index} style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}>
-                          <Image
-                            source={{ uri: imageUrl }}
-                            style={styles.productImage}
-                            resizeMode="contain"
-                          />
-                        </View>
-                      );
-                    })}
-                  </Swiper>
+                    imageStyle={styles.productImage}
+                  />
                 </View>
 
                 {(item?.actualPrice > 0 || item?.ExpiryRule) && (

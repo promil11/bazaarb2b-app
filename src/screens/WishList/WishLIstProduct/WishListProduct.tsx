@@ -16,7 +16,7 @@ import { useTranslation } from "react-i18next"
 import { ActivityIndicator, Image, Modal, Platform, Pressable, ScrollView, Switch, Text, TouchableOpacity, useColorScheme, View } from 'react-native'
 import * as Animatable from 'react-native-animatable'
 import FastImage from 'react-native-fast-image'
-import Swiper from 'react-native-swiper'
+import ProductImageCarousel from "../../../components/ProductImageCarousel/ProductImageCarousel";
 import { useToast } from 'react-native-toast-notifications'
 import { useDispatch, useSelector } from 'react-redux'
 import Svg, { Path } from "react-native-svg";
@@ -562,28 +562,12 @@ const WishListProduct = ({ item, session, currentRouteName }: any) => {
             <ScrollView contentContainerStyle={{ paddingBottom: 40, marginHorizontal: "auto", width: windowWidth - 30 }} showsVerticalScrollIndicator={false}>
               <View style={styles.imageCard}>
                 <View style={{ height: 200, width: '100%' }}>
-                  <Swiper
+                  <ProductImageCarousel
+                    images={item?.images}
+                    baseUrl={IMAGE_BASE_URL}
                     height={200}
-                    autoplay={false}
-                    dotColor="#CBD5E1"
-                    activeDotColor="#223794"
-                    paginationStyle={{ bottom: -10 }}
-                  >
-                    {item?.images.map((slide: any, index: number) => {
-                      const imageUrl = `${IMAGE_BASE_URL}/${slide?.imagePath || "images/default-pro.jpg"}`;
-                      return (
-                        <View key={index} style={{ width: '100%', height: '100%' }}>
-                          <Image
-                            source={{
-                              uri: imageUrl,
-                            }}
-                            style={styles.productImage}
-                            resizeMode="contain"
-                          />
-                        </View>
-                      );
-                    })}
-                  </Swiper>
+                    imageStyle={styles.productImage}
+                  />
                 </View>
                 {item?.actualPrice > 0 && (
                   <View style={{

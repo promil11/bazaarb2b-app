@@ -7,7 +7,7 @@ import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Keyboard, Platform, ScrollView, Switch, Text, TouchableOpacity, View } from "react-native";
 import FastImage from "react-native-fast-image";
-import Swiper from "react-native-swiper";
+import ProductImageCarousel from "../../components/ProductImageCarousel/ProductImageCarousel";
 import { useToast } from "react-native-toast-notifications";
 import { useDispatch, useSelector } from "react-redux";
 import Header from "../../components/AppHeader/Header.tsx";
@@ -286,35 +286,12 @@ const ProductDetails = () => {
       <Header title={t("header.Product")} onScreenChange={() => navigation.navigate("ShoppingWithFilterDrawer")} />
       <ScrollView contentContainerStyle={{ paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
         <View style={styles.imageCard}>
-          {productDetails?.images && productDetails?.images.length > 1 ? (
-            <View style={{ height: 200, width: '100%' }}>
-              <Swiper
-                autoplay={false}
-                dotColor="#CBD5E1"
-                activeDotColor="#223794"
-                paginationStyle={{ bottom: -10 }}
-              >
-                {productDetails?.images.map((slide: any, index: number) => (
-                  <FastImage
-                    key={index}
-                    source={{
-                      uri: `${IMAGE_BASE_URL}/${slide?.imagePath || "images/default-pro.jpg"}`,
-                    }}
-                    style={styles.productImage}
-                    resizeMode="contain"
-                  />
-                ))}
-              </Swiper>
-            </View>
-          ) : (
-            <FastImage
-              source={{
-                uri: `${IMAGE_BASE_URL}/${productDetails?.images?.find((image: any) => image?.primaryImage)?.imagePath || productDetails?.images?.[0]?.imagePath || "images/default-pro.jpg"}`,
-              }}
-              style={styles.productImage}
-              resizeMode="contain"
-            />
-          )}
+          <ProductImageCarousel
+            images={productDetails?.images}
+            baseUrl={IMAGE_BASE_URL}
+            height={210}
+            imageStyle={styles.productImage}
+          />
 
           {/* Expiry deductions */}
           {productDetails?.ExpiryRule && (
