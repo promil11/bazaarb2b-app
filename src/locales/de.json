@@ -351,6 +351,7 @@
     }
   },
   "common": {
+    "ShopNow": "Jetzt Einkaufen",
     "FillInTheForm": "Füllen Sie das Formular aus, und unser Team wird sich in Kürze bei Ihnen melden.",
     "SelectAttachmentSource": "Attachment auswählen",
     "SelectAttachmentDesc": "Wählen Sie aus, woher Sie den Anhang hochladen möchten",

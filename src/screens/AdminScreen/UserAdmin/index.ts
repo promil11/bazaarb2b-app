@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     paddingHorizontal: 14,
     height: 46,
-    marginTop: 6,
+    marginTop: 0,
     justifyContent: "center",
     alignItems: "center",
   },

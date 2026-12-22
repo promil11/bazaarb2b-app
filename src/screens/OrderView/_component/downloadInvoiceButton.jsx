@@ -7,10 +7,10 @@ import {
   Text,
   TouchableOpacity,
 } from "react-native";
-import ReactNativeBlobUtil from "react-native-blob-util";
 import { useToast } from "react-native-toast-notifications";
 import InvoiceIcon from "../../../components/Icons/Invoice/InvoiceIcon";
 import ApiService from "../../../services/ApiService";
+import { downloadPdfFromBase64 } from "../../../Util/downloadPdf";
 
 const DownloadInvoiceButton = ({
   invoiceId,
@@ -46,50 +46,30 @@ const DownloadInvoiceButton = ({
       const config = { accessToken: token };
 
       ApiService.get(`/download-pdf/${id}`, {}, config)
-        .then((response) => response.text())
-        .then(async (base64Data) => {
-          try {
-            const fileName = `invoice-order-${id}-id.pdf`;
-            const tempPath = `${ReactNativeBlobUtil.fs.dirs.CacheDir}/${fileName}`;
-
-            if (await ReactNativeBlobUtil.fs.exists(tempPath)) {
-              await ReactNativeBlobUtil.fs.unlink(tempPath);
-            }
-
-            await ReactNativeBlobUtil.fs.createFile(tempPath, base64Data, "base64");
-
-            if (Platform.OS === "android") {
-              await ReactNativeBlobUtil.MediaCollection.copyToMediaStore(
-                {
-                  name: fileName,
-                  parentFolder: "",
-                  mimeType: "application/pdf",
-                },
-                "Download",
-                tempPath,
-              );
-            } else {
-              const iosPath = `${ReactNativeBlobUtil.fs.dirs.DocumentDir}/${fileName}`;
-              if (await ReactNativeBlobUtil.fs.exists(iosPath)) {
-                await ReactNativeBlobUtil.fs.unlink(iosPath);
-              }
-              await ReactNativeBlobUtil.fs.writeFile(iosPath, base64Data, "base64");
-              ReactNativeBlobUtil.ios.previewDocument(iosPath);
-            }
-
-            toast.show("Invoice downloaded and updated", {
+        .then(async (response) => {
+          if (!response.ok) {
+            throw new Error(`Failed to fetch invoice (${response.status})`);
+          }
+          const base64Data = await response.text();
+          const fileName = `invoice-order-${id}-id.pdf`;
+          await downloadPdfFromBase64(base64Data, fileName);
+          toast.show(
+            Platform.OS === "web"
+              ? "Invoice download started"
+              : "Invoice downloaded and updated",
+            {
               type: "success",
               placement: "bottom",
               duration: 2000,
-            });
-          } catch (err) {
-            toast.show("Failed to save invoice", { type: "danger" });
-          } finally {
-            setLoading(false);
-          }
+            },
+          );
         })
         .catch((error) => {
-          toast.show(error?.message || "Download failed", { type: "danger" });
+          toast.show(error?.message || "Failed to save invoice", {
+            type: "danger",
+          });
+        })
+        .finally(() => {
           setLoading(false);
         });
     } else {

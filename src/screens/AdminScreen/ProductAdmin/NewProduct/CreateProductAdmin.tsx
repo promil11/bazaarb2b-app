@@ -2442,6 +2442,7 @@ const ProductCreate = () => {
                                                                             padding: 18,
                                                                             borderWidth: 1,
                                                                             borderColor: '#E2E8F0',
+                                                                            overflow: 'hidden',
                                                                         }}
                                                                         onPress={() => {}}
                                                                     >
@@ -2453,27 +2454,38 @@ const ProductCreate = () => {
                                                                                 <Text style={{ fontSize: 16, fontWeight: '700', color: COLOURS.blue }}>✕</Text>
                                                                             </TouchableOpacity>
                                                                         </View>
-                                                                        <input
-                                                                            type="date"
-                                                                            value={dayjs(values.expiryDate || date).format('YYYY-MM-DD')}
-                                                                            onChange={(e: any) => {
-                                                                                const val = e?.target?.value;
-                                                                                if (val) {
-                                                                                    const picked = new Date(`${val}T00:00:00`);
-                                                                                    setDate(picked);
-                                                                                    setFieldValue("expiryDate", `${val}T00:00`);
-                                                                                }
-                                                                            }}
-                                                                            style={{
-                                                                                width: '100%',
-                                                                                padding: '10px 12px',
-                                                                                fontSize: 15,
-                                                                                borderRadius: 12,
-                                                                                border: '1px solid #CBD5E1',
-                                                                                color: '#0F172A',
-                                                                                boxSizing: 'border-box',
-                                                                            } as any}
-                                                                        />
+                                                                        <View style={{ width: '100%', overflow: 'hidden', borderRadius: 12 }}>
+                                                                            <input
+                                                                                type="date"
+                                                                                value={dayjs(values.expiryDate || date).format('YYYY-MM-DD')}
+                                                                                onChange={(e: any) => {
+                                                                                    const val = e?.target?.value;
+                                                                                    if (val) {
+                                                                                        const picked = new Date(`${val}T00:00:00`);
+                                                                                        setDate(picked);
+                                                                                        setFieldValue("expiryDate", `${val}T00:00`);
+                                                                                    }
+                                                                                }}
+                                                                                style={{
+                                                                                    display: 'block',
+                                                                                    width: '100%',
+                                                                                    maxWidth: '100%',
+                                                                                    minWidth: 0,
+                                                                                    minHeight: 44,
+                                                                                    margin: 0,
+                                                                                    padding: '10px 12px',
+                                                                                    fontSize: 15,
+                                                                                    borderRadius: 12,
+                                                                                    border: '1px solid #CBD5E1',
+                                                                                    backgroundColor: '#F8FAFC',
+                                                                                    color: '#0F172A',
+                                                                                    boxSizing: 'border-box',
+                                                                                    WebkitAppearance: 'none',
+                                                                                    appearance: 'none',
+                                                                                    textAlign: 'center',
+                                                                                } as any}
+                                                                            />
+                                                                        </View>
                                                                         <TouchableOpacity
                                                                             onPress={() => setShowDatePicker(false)}
                                                                             style={{

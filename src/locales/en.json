@@ -350,6 +350,7 @@
     }
   },
   "common": {
+    "ShopNow": "Shop Now",
     "FillInTheForm": "Fill in the form and our team will reply shortly",
     "SelectAttachmentSource": "Select Attachment Source",
     "SelectAttachmentDesc": "Select where you want to upload the attachment from",

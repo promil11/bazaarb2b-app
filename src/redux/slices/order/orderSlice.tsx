@@ -185,7 +185,23 @@ export const createLexOfficeInvoice = createAsyncThunk(
       {},
       config
     );
-    const data = await response?.json();
+    const rawText = await response?.text();
+    let data: any = null;
+    if (rawText && rawText.trim().length > 0) {
+      try {
+        data = JSON.parse(rawText);
+      } catch {
+        data = null;
+      }
+    }
+    if (!data) {
+      return {
+        status: 0,
+        message: response?.ok
+          ? "Unable to create invoice for this order."
+          : `Failed to create invoice (${response?.status || "unknown error"}).`,
+      };
+    }
     return data;
   }
 );

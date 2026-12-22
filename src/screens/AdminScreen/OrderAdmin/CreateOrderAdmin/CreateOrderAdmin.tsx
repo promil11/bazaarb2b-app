@@ -2352,7 +2352,7 @@ const OrderCreate = ({ route }: any) => {
                                                                 <Text style={styles.printOrderText}>{t("adminMenu.orderSection.createOrderForm.LocalInvoice")}</Text>
                                                             </TouchableOpacity>
                                                         )}
-                                                    {order && (
+                                                    {order && (Number(order?.status) !== 5 || Boolean(order?.invoiceId)) && (
                                                         <CreateLexOfficeInvoice
                                                             orderId={order?.id}
                                                             customerLexId={order?.userDetails?.lexofficeuserId}

@@ -7,10 +7,10 @@ import {
   Platform,
   PermissionsAndroid,
 } from "react-native";
-import ReactNativeBlobUtil from "react-native-blob-util";
 import ApiService from "../../../../services/ApiService";
 import { useToast } from "react-native-toast-notifications";
 import InvoiceIcon from "../../../../components/Icons/Invoice/InvoiceIcon";
+import { downloadPdfFromBase64 } from "../../../../Util/downloadPdf";
 
 const DownloadInvoiceButton = ({
   invoiceId,
@@ -22,7 +22,7 @@ const DownloadInvoiceButton = ({
   const toast = useToast();
 
   const requestStoragePermission = async () => {
-    if (Platform.OS === 'ios') return true;
+    if (Platform.OS === 'ios' || Platform.OS === 'web') return true;
 
     // For Android 10 and below, we need write permission.
     // For Android 11+, MediaCollection handles this, but it's safer to check.
@@ -57,64 +57,33 @@ const DownloadInvoiceButton = ({
       const config = { accessToken: session?.user?.accessToken };
 
       ApiService.get(`/download-pdf/${invoiceId}`, {}, config)
-        .then((response) => response.text())
-        .then(async (base64Data) => {
-          try {
-            const fileName = `invoice-order-${invoiceId}.pdf`;
-            const tempPath = `${ReactNativeBlobUtil.fs.dirs.CacheDir}/${fileName}`;
-
-            // 1. Always clear the temporary cache first to ensure fresh data
-            if (await ReactNativeBlobUtil.fs.exists(tempPath)) {
-              await ReactNativeBlobUtil.fs.unlink(tempPath);
-            }
-
-            // 2. Create the new temporary file
-            await ReactNativeBlobUtil.fs.createFile(tempPath, base64Data, 'base64');
-            if (Platform.OS === 'android') {
-              // 📌 Use MediaCollection for Public Downloads folder
-              await ReactNativeBlobUtil.MediaCollection.copyToMediaStore(
-                {
-                  name: fileName,
-                  parentFolder: '', // Root of Downloads
-                  mimeType: 'application/pdf',
-                },
-                'Download', // Collection type
-                // Use a temporary file to "bridge" to the MediaStore
-                tempPath
-              );
-            } else {
-              // iOS Logic: Save to Document Directory
-              const iosPath = `${ReactNativeBlobUtil.fs.dirs.DocumentDir}/${fileName}`;
-              if (await ReactNativeBlobUtil.fs.exists(iosPath)) {
-                await ReactNativeBlobUtil.fs.unlink(iosPath);
-              }
-              await ReactNativeBlobUtil.fs.writeFile(iosPath, base64Data, 'base64');
-              ReactNativeBlobUtil.ios.previewDocument(iosPath);
-            }
-
-            toast.show(`Invoice updated and saved`, {
-              type: 'success',
-              placement: "bottom",
-              duration: 2000,
-            });
-          } catch (err) {
-            toast.show(`Already Downloaded`, {
-              type: 'error',
-              placement: "bottom",
-              duration: 2000,
-              animationType: "zoom-in",
-            });
-          } finally {
-            setLoading(false);
+        .then(async (response) => {
+          if (!response.ok) {
+            throw new Error(`Failed to fetch invoice (${response.status})`);
           }
+          const base64Data = await response.text();
+          const fileName = `invoice-order-${invoiceId}.pdf`;
+          await downloadPdfFromBase64(base64Data, fileName);
+          toast.show(
+            Platform.OS === "web"
+              ? "Invoice download started"
+              : "Invoice updated and saved",
+            {
+              type: "success",
+              placement: "bottom",
+              duration: 2000,
+            },
+          );
         })
         .catch((error) => {
-          toast.show(`${error.message}`, {
-            type: 'error',
+          toast.show(`${error?.message || "Failed to save invoice"}`, {
+            type: "error",
             placement: "bottom",
             duration: 2000,
             animationType: "zoom-in",
           });
+        })
+        .finally(() => {
           setLoading(false);
         });
     } else {

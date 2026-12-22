@@ -87,8 +87,17 @@ export const checkLexOfficeUserExists = createAsyncThunk(
         {},
         config
       );
-      const data = await response.json();
-      return data;
+      const rawText = await response.text();
+      if (!rawText || rawText.trim().length === 0) {
+        return {
+          status: 0,
+          message: response.ok
+            ? "Empty response while checking LexOffice user"
+            : `Failed to check LexOffice user (${response.status})`,
+          exists: false,
+        };
+      }
+      return JSON.parse(rawText);
     } catch (error: any) {
       return {
         status: 0,
