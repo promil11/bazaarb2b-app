@@ -19,6 +19,7 @@ import { COLOURS } from '../../../../Util/Color';
 import { useCollapsibleHeader } from '../../../../Util/useCollapsibleHeader';
 import { convertToBerlinTime, formatEuropeNumbers, formatId, hasPermission, removeRepetitions, safeParse, useScrollViewScrollToTopOnFocus, validateShippingAddress } from '../../../../Util/Utilities';
 import { generateCode128SvgDataUri } from '../../../../Util/barcode';
+import WebBarcodeScanner from '../../../../components/WebBarcodeScanner/WebBarcodeScanner';
 import AdminAddressBoxs from '../../../../components/AdminAddressBoxs/AdminAddressBoxs';
 import AdminDropdown from '../../../../components/AdminCommonSearch/AdminDropdown';
 import CollapsibleHeaderOverlay from '../../../../components/AppHeader/CollapsibleHeaderOverlay';
@@ -1728,9 +1729,17 @@ const OrderCreate = ({ route }: any) => {
                     return;
                 }
                 if (scannedValue) {
+                    const targetCode = String(scannedValue || "").trim();
+                    const normalizedTarget = targetCode.replace(/^0+/, "");
                     let scannedProduct: any = productList.find(
-                        (item: any) => String(item?.EAN || item?.EANNumber || "").trim() === String(scannedValue || "").trim()
+                        (item: any) => String(item?.EAN || item?.EANNumber || "").trim() === targetCode
                     );
+                    if (!scannedProduct && normalizedTarget) {
+                        scannedProduct = productList.find((item: any) => {
+                            const candidate = String(item?.EAN || item?.EANNumber || "").trim().replace(/^0+/, "");
+                            return Boolean(candidate) && candidate === normalizedTarget;
+                        });
+                    }
 
                     // Product not found in catalogue
                     if (!scannedProduct) {
@@ -3142,17 +3151,27 @@ const OrderCreate = ({ route }: any) => {
                 </Modal>
             }
 
-            {/* Modal for camera — mounted only when active to avoid JSI microtask errors on Hermes */}
+            {/* Modal for camera — use WebBarcodeScanner on web, VisionCamera on native */}
             {
                 showScanner && (
-                    <CameraScanner
-                        hasPermissionCamera={hasPermissionCamera}
-                        onClose={() => setShowScanner(false)}
-                        onCodeScanned={(data) => {
-                            setShowScanner(false); // 👈 CLOSE FIRST
-                            handleCodeScanned(data);
-                        }}
-                    />
+                    Platform.OS === 'web' ? (
+                        <WebBarcodeScanner
+                            onClose={() => setShowScanner(false)}
+                            onCodeScanned={(data) => {
+                                setShowScanner(false);
+                                handleCodeScanned(data);
+                            }}
+                        />
+                    ) : (
+                        <CameraScanner
+                            hasPermissionCamera={hasPermissionCamera}
+                            onClose={() => setShowScanner(false)}
+                            onCodeScanned={(data) => {
+                                setShowScanner(false); // 👈 CLOSE FIRST
+                                handleCodeScanned(data);
+                            }}
+                        />
+                    )
                 )
             }
         </View >

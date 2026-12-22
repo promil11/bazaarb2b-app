@@ -38,6 +38,9 @@ export const EventType = {
 // --- react-native-vision-camera mock ---
 export function Camera() { return null; }
 export const useCameraDevices = () => ({});
+export const useCameraDevice = () => null;
+export const useCameraFormat = () => null;
+export const useCodeScanner = () => ({});
 export const useCameraPermission = () => ({ hasPermission: true, requestPermission: async () => true });
 
 // --- react-native-worklets-core mock ---
