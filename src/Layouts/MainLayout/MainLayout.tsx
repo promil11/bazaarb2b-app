@@ -43,7 +43,10 @@ const MainLayout = ({ isConnected }: any) => {
 
   return (
     <PaperProvider theme={theme}>
-      <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1 }}>
+      <SafeAreaView
+        edges={{ top: "additive", left: "additive", right: "additive", bottom: "off" }}
+        style={{ flex: 1 }}
+      >
         {/* comment: this is the version popup component that popup on top of application for give warning of minor and significant update */}
         <VersionUpdateBanner
           visible={versionUpdateVisible && showUpdateBanner === null && versionUpdateType && isDeleteModalVisible}
