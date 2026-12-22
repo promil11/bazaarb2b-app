@@ -340,6 +340,7 @@ const initialState: any = {
   newProductChecked: false,
   productList: [],
   wishlistProduct: [],
+  wishlistStatusById: {} as Record<string, boolean>,
   randomFourProduct: [],
   bucketListProduct: [],
   productCount: 0,
@@ -438,6 +439,11 @@ export const productSlice = createSlice({
     },
     removeDisplayedWishlistProduct: (state, action) => {
       state.wishlistProduct = action.payload
+    },
+    setWishlistStatus: (state, action) => {
+      const { productId, isWishlisted } = action.payload || {};
+      if (productId === undefined || productId === null) return;
+      state.wishlistStatusById[String(productId)] = Boolean(isWishlisted);
     },
     removeDisplayedBasketProduct: (state, action) => {
       state.bucketListProduct = action.payload
@@ -737,7 +743,15 @@ export const productSlice = createSlice({
     builder.addCase(getAllWishlistProducts.fulfilled, (state, action) => {
       state.loading = false;
       if (action?.payload?.status === 1) {
-        state.wishlistProduct = action?.payload?.data;
+        const list = Array.isArray(action?.payload?.data) ? action.payload.data : [];
+        state.wishlistProduct = list;
+        const nextMap: Record<string, boolean> = {};
+        list.forEach((w: any) => {
+          if (w?.id !== undefined && w?.id !== null) {
+            nextMap[String(w.id)] = true;
+          }
+        });
+        state.wishlistStatusById = nextMap;
       } else {
         //toast.error(`product is not in stock`);
       }
@@ -760,6 +774,7 @@ export const {
   clearProductDetails,
   setPage,
   removeDisplayedWishlistProduct,
+  setWishlistStatus,
   removeDisplayedBasketProduct,
   resetExpiryRules,
   isFromWishList,

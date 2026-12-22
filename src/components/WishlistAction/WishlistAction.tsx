@@ -1,8 +1,11 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import { StyleSheet, TouchableOpacity } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useDispatch, useSelector } from 'react-redux';
-import { getAllWishlistProducts } from '../../redux/slices/productSlice/productSlice';
+import {
+  getAllWishlistProducts,
+  setWishlistStatus,
+} from '../../redux/slices/productSlice/productSlice';
 import { AppDispatch, RootState } from '../../redux/store';
 import ApiService from '../../services/ApiService';
 
@@ -29,6 +32,13 @@ const HeartSvg = ({
 
 const WishlistAction = ({ product, currentRouteName, removeWishlist = false, size = 22, style }: any) => {
   const session = useSelector((state: RootState) => state?.auth?.session);
+  const productKey =
+    product?.id !== undefined && product?.id !== null
+      ? String(product.id)
+      : '';
+  const wishlistStatusFromStore = useSelector((state: RootState) =>
+    productKey ? state?.product?.wishlistStatusById?.[productKey] : undefined,
+  );
   const isInWishlistStore = useSelector((state: RootState) =>
     Array.isArray(state?.product?.wishlistProduct)
       ? state.product.wishlistProduct.some((w: any) => w?.id == product?.id)
@@ -37,22 +47,18 @@ const WishlistAction = ({ product, currentRouteName, removeWishlist = false, siz
   const dispatch: AppDispatch = useDispatch();
   // On WishlistScreen all items are already wishlisted — skip the per-item API check
   const onWishlistScreen = currentRouteName === 'WishListScreen';
-  const [isWishList, setIsWishlist] = useState<boolean>(
-    Boolean(onWishlistScreen || isInWishlistStore),
-  );
+  // Single shared source of truth across card, modal, and all screens
+  const isWishList =
+    wishlistStatusFromStore !== undefined
+      ? wishlistStatusFromStore
+      : Boolean(onWishlistScreen || isInWishlistStore);
   const debounceTimer = useRef<NodeJS.Timeout | null>(null);
   const config = useCallback(() => ({
     accessToken: session?.user?.accessToken,
     'x-skip-log': true,
   }), [session]);
 
-  useEffect(() => {
-    if (isInWishlistStore) {
-      setIsWishlist(true);
-    }
-  }, [isInWishlistStore]);
-
-  const fetchWishlistStatus = async () => {
+  const fetchWishlistStatus = useCallback(async () => {
     if (
       session?.user?.status === 'authenticated' &&
       session?.user?.accessToken &&
@@ -65,19 +71,24 @@ const WishlistAction = ({ product, currentRouteName, removeWishlist = false, siz
           config()
         );
         const data = await response.json();
-        setIsWishlist(!!data?.data);
-      } catch (err) {
-
+        dispatch(
+          setWishlistStatus({
+            productId: product.id,
+            isWishlisted: Boolean(data?.data),
+          }),
+        );
+      } catch {
+        // Leave existing status unchanged on network error
       }
     }
-  };
+  }, [session, product?.id, config, dispatch]);
 
   useEffect(() => {
-    // Skip per-item API check on WishlistScreen — all shown products are wishlisted
-    if (!onWishlistScreen) {
+    // Only fetch when we don't already have a synced status for this product
+    if (!onWishlistScreen && wishlistStatusFromStore === undefined) {
       fetchWishlistStatus();
     }
-  }, [product?.id, session]);
+  }, [product?.id, onWishlistScreen, wishlistStatusFromStore, fetchWishlistStatus]);
 
   useEffect(() => {
     return () => {
@@ -88,18 +99,26 @@ const WishlistAction = ({ product, currentRouteName, removeWishlist = false, siz
   }, []);
 
   const handleWishlistToggle = async () => {
-    setIsWishlist(prev => !prev); // Optimistic update
+    if (!product?.id || !session?.user?.accessToken) return;
+
+    const previousValue = isWishList;
+    const nextValue = !previousValue;
+
+    // Optimistically update shared Redux state so card & modal stay in sync instantly
+    dispatch(
+      setWishlistStatus({
+        productId: product.id,
+        isWishlisted: nextValue,
+      }),
+    );
 
     try {
-      if (!product?.id || !session?.user?.accessToken) return;
-
-      if (isWishList) {
+      if (previousValue) {
         await ApiService.delete(`/remove-product-from-wishlist/${product.id}`, config());
       } else {
         await ApiService.post(`/add-to-wishlist`, { productId: product.id }, config());
       }
 
-      // Debounce getAllWishlistProducts
       if (debounceTimer.current) {
         clearTimeout(debounceTimer.current);
       }
@@ -109,9 +128,14 @@ const WishlistAction = ({ product, currentRouteName, removeWishlist = false, siz
           dispatch(getAllWishlistProducts({ config: config(), userId: session?.user?.userId }));
         }, 1000);
       }
-
-    } catch (error) {
-      setIsWishlist(prev => !prev); // Revert on failure
+    } catch {
+      // Revert shared Redux state on failure
+      dispatch(
+        setWishlistStatus({
+          productId: product.id,
+          isWishlisted: previousValue,
+        }),
+      );
     }
   };
 
