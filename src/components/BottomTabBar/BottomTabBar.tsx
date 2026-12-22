@@ -402,11 +402,21 @@ const BottomTabBar = ({
   const badgeStatus =
     versionUpdateType?.settingSlug === "minor-update" ? "warning" : "error";
 
+  const isStandalonePwa =
+    Platform.OS === "web" &&
+    typeof window !== "undefined" &&
+    (Boolean((window.navigator as any)?.standalone) ||
+      window.matchMedia?.("(display-mode: standalone)")?.matches);
+  const bottomPadding =
+    Platform.OS === "web" && !isStandalonePwa
+      ? 4
+      : Math.max(insets.bottom, 2);
+
   return (
     <View
       style={[
         styles.tabBarContainer,
-        { paddingBottom: Math.max(insets.bottom, 2) },
+        { paddingBottom: bottomPadding },
       ]}
     >
       <View style={styles.tabBar} onLayout={handleBarLayout}>
