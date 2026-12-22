@@ -26,14 +26,74 @@ const SUPPORTED_FORMATS = [
   "qr_code",
 ];
 
+const ZXING_CDN_URL =
+  "https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js";
+
+let zxingLoadPromise: Promise<any> | null = null;
+
+const loadZXingBrowser = (): Promise<any> => {
+  if (typeof window === "undefined") {
+    return Promise.reject(new Error("No window"));
+  }
+  if ((window as any).ZXingBrowser?.BrowserMultiFormatReader) {
+    return Promise.resolve((window as any).ZXingBrowser);
+  }
+  if (zxingLoadPromise) return zxingLoadPromise;
+
+  zxingLoadPromise = new Promise((resolve, reject) => {
+    const existing = document.querySelector(
+      `script[src="${ZXING_CDN_URL}"]`,
+    ) as HTMLScriptElement | null;
+    if (existing) {
+      existing.addEventListener("load", () => {
+        const lib = (window as any).ZXingBrowser;
+        lib?.BrowserMultiFormatReader
+          ? resolve(lib)
+          : reject(new Error("ZXingBrowser missing after load"));
+      });
+      existing.addEventListener("error", () => {
+        zxingLoadPromise = null;
+        reject(new Error("Failed to load ZXingBrowser"));
+      });
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.src = ZXING_CDN_URL;
+    script.async = true;
+    script.crossOrigin = "anonymous";
+    script.onload = () => {
+      const lib = (window as any).ZXingBrowser;
+      if (lib?.BrowserMultiFormatReader) {
+        resolve(lib);
+      } else {
+        zxingLoadPromise = null;
+        reject(new Error("ZXingBrowser global unavailable"));
+      }
+    };
+    script.onerror = () => {
+      zxingLoadPromise = null;
+      reject(new Error("Failed to load ZXingBrowser script"));
+    };
+    document.head.appendChild(script);
+  });
+
+  return zxingLoadPromise;
+};
+
 const WebBarcodeScanner: React.FC<WebBarcodeScannerProps> = ({
   onClose,
   onCodeScanned,
 }) => {
   const videoRef = useRef<any>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const trackRef = useRef<MediaStreamTrack | null>(null);
+  const zxingControlsRef = useRef<any>(null);
   const rafRef = useRef<number | null>(null);
   const scannedRef = useRef(false);
+  const focusTimerRef = useRef<any>(null);
+  const lastInteractionRef = useRef(Date.now());
+  const previewLayoutRef = useRef({ width: 1, height: 1 });
   const onCodeScannedRef = useRef(onCodeScanned);
   onCodeScannedRef.current = onCodeScanned;
 
@@ -42,11 +102,40 @@ const WebBarcodeScanner: React.FC<WebBarcodeScannerProps> = ({
   >("initializing");
   const [statusMessage, setStatusMessage] = useState("Starting camera...");
   const [manualCode, setManualCode] = useState("");
+  const [torchSupported, setTorchSupported] = useState(false);
+  const [torchOn, setTorchOn] = useState(false);
+  const [hasHardwareZoom, setHasHardwareZoom] = useState(false);
+  const [zoomRange, setZoomRange] = useState({ min: 1, max: 3, step: 0.5 });
+  const [zoom, setZoom] = useState(1);
+  const [autoZoom, setAutoZoom] = useState(false);
+  const [focusPoint, setFocusPoint] = useState<{ x: number; y: number } | null>(
+    null,
+  );
 
   const stopCamera = useCallback(() => {
     if (rafRef.current !== null && typeof cancelAnimationFrame === "function") {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
+    }
+    if (focusTimerRef.current) {
+      clearTimeout(focusTimerRef.current);
+      focusTimerRef.current = null;
+    }
+    if (zxingControlsRef.current) {
+      try {
+        zxingControlsRef.current.stop();
+      } catch {
+        // Ignore stop errors
+      }
+      zxingControlsRef.current = null;
+    }
+    if (trackRef.current) {
+      try {
+        trackRef.current.stop();
+      } catch {
+        // Ignore track stop errors
+      }
+      trackRef.current = null;
     }
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => {
@@ -59,6 +148,26 @@ const WebBarcodeScanner: React.FC<WebBarcodeScannerProps> = ({
       streamRef.current = null;
     }
   }, []);
+
+  const applyZoomValue = useCallback(
+    async (nextZoom: number, useHardware = hasHardwareZoom) => {
+      const clamped = Math.min(
+        zoomRange.max,
+        Math.max(zoomRange.min, Number(nextZoom.toFixed(2))),
+      );
+      setZoom(clamped);
+      if (useHardware && trackRef.current) {
+        try {
+          await trackRef.current.applyConstraints({
+            advanced: [{ zoom: clamped } as any],
+          });
+        } catch {
+          // Browser/device rejected zoom constraint; keep visual fallback
+        }
+      }
+    },
+    [hasHardwareZoom, zoomRange.max, zoomRange.min],
+  );
 
   const emitCode = useCallback(
     (rawValue: string) => {
@@ -104,6 +213,37 @@ const WebBarcodeScanner: React.FC<WebBarcodeScannerProps> = ({
         }
 
         streamRef.current = stream;
+        const videoTrack = stream.getVideoTracks?.()?.[0] || null;
+        trackRef.current = videoTrack;
+
+        // Inspect hardware camera capabilities (torch, zoom, focus)
+        if (videoTrack && typeof (videoTrack as any).getCapabilities === "function") {
+          try {
+            const caps = (videoTrack as any).getCapabilities() || {};
+            setTorchSupported(Boolean(caps.torch));
+            if (caps.zoom && typeof caps.zoom.min === "number" && typeof caps.zoom.max === "number" && caps.zoom.max > caps.zoom.min) {
+              const min = caps.zoom.min;
+              const max = Math.min(caps.zoom.max, 5);
+              const step =
+                typeof caps.zoom.step === "number" && caps.zoom.step > 0
+                  ? Math.max(caps.zoom.step, 0.25)
+                  : 0.5;
+              setZoomRange({ min, max, step });
+              setHasHardwareZoom(true);
+              setAutoZoom(true);
+              const initialZoom = Math.min(max, Math.max(min, 1.5));
+              setZoom(initialZoom);
+              videoTrack
+                .applyConstraints({
+                  advanced: [{ zoom: initialZoom } as any],
+                })
+                .catch(() => {});
+            }
+          } catch {
+            // Capabilities unavailable on this browser
+          }
+        }
+
         const videoEl = videoRef.current;
         if (videoEl) {
           videoEl.srcObject = stream;
@@ -113,11 +253,46 @@ const WebBarcodeScanner: React.FC<WebBarcodeScannerProps> = ({
         }
 
         if (!BarcodeDetectorCtor) {
-          setStatus("unsupported");
-          setStatusMessage(
-            "Live barcode detection is not supported in this browser (e.g. Safari/Firefox). Enter or scan the EAN below.",
-          );
-          return;
+          setStatusMessage("Loading scanner...");
+          try {
+            const ZXingBrowser = await loadZXingBrowser();
+            if (cancelled) return;
+            const reader = new ZXingBrowser.BrowserMultiFormatReader();
+            const videoNode = videoRef.current;
+            if (!videoNode) {
+              setStatus("error");
+              setStatusMessage(
+                "Could not initialize video preview. Enter or scan the EAN below.",
+              );
+              return;
+            }
+            const controls = await reader.decodeFromStream(
+              stream,
+              videoNode,
+              (result: any) => {
+                if (cancelled || scannedRef.current) return;
+                const text = result?.getText?.();
+                if (text) {
+                  emitCode(String(text));
+                }
+              },
+            );
+            if (cancelled) {
+              controls?.stop?.();
+              return;
+            }
+            zxingControlsRef.current = controls;
+            setStatus("scanning");
+            setStatusMessage("Align barcode within the frame");
+            return;
+          } catch {
+            if (cancelled) return;
+            setStatus("unsupported");
+            setStatusMessage(
+              "Could not load live barcode scanner. Enter or scan the EAN below.",
+            );
+            return;
+          }
         }
 
         let formats = SUPPORTED_FORMATS;
@@ -180,6 +355,86 @@ const WebBarcodeScanner: React.FC<WebBarcodeScannerProps> = ({
     };
   }, [emitCode, stopCamera]);
 
+  // Auto-zoom search cycle (mirrors native VisionCamera scanner)
+  useEffect(() => {
+    if (!autoZoom || status !== "scanning") return;
+    const interval = setInterval(() => {
+      if (Date.now() - lastInteractionRef.current >= 2500) {
+        const low = Math.min(zoomRange.max, Math.max(zoomRange.min, 1.5));
+        const high = Math.min(zoomRange.max, Math.max(zoomRange.min, 2.5));
+        if (high <= low) return;
+        const next = zoom <= (low + high) / 2 ? high : low;
+        applyZoomValue(next);
+      }
+    }, 2500);
+    return () => clearInterval(interval);
+  }, [autoZoom, status, zoom, zoomRange.max, zoomRange.min, applyZoomValue]);
+
+  const handleToggleTorch = async () => {
+    lastInteractionRef.current = Date.now();
+    if (!torchSupported || !trackRef.current) return;
+    const next = !torchOn;
+    try {
+      await trackRef.current.applyConstraints({
+        advanced: [{ torch: next } as any],
+      });
+      setTorchOn(next);
+    } catch {
+      // Ignore if device refuses torch constraint
+    }
+  };
+
+  const handleZoomOut = () => {
+    lastInteractionRef.current = Date.now();
+    applyZoomValue(zoom - Math.max(zoomRange.step, 0.5));
+  };
+
+  const handleZoomIn = () => {
+    lastInteractionRef.current = Date.now();
+    applyZoomValue(zoom + Math.max(zoomRange.step, 0.5));
+  };
+
+  const handleToggleAutoZoom = () => {
+    lastInteractionRef.current = Date.now();
+    setAutoZoom((prev) => !prev);
+  };
+
+  const handleTapToFocus = async (event: any) => {
+    if (status !== "scanning") return;
+    lastInteractionRef.current = Date.now();
+    const { locationX, locationY } = event?.nativeEvent || {};
+    if (typeof locationX === "number" && typeof locationY === "number") {
+      setFocusPoint({ x: locationX, y: locationY });
+      if (focusTimerRef.current) clearTimeout(focusTimerRef.current);
+      focusTimerRef.current = setTimeout(() => setFocusPoint(null), 900);
+
+      const track = trackRef.current;
+      if (track && typeof track.applyConstraints === "function") {
+        const { width, height } = previewLayoutRef.current;
+        const normX = Math.max(0, Math.min(1, locationX / (width || 1)));
+        const normY = Math.max(0, Math.min(1, locationY / (height || 1)));
+        try {
+          await track.applyConstraints({
+            advanced: [
+              {
+                focusMode: "single-shot",
+                pointsOfInterest: [{ x: normX, y: normY }],
+              } as any,
+            ],
+          });
+        } catch {
+          try {
+            await track.applyConstraints({
+              advanced: [{ focusMode: "continuous" } as any],
+            });
+          } catch {
+            // Focus constraints not supported on this browser/device
+          }
+        }
+      }
+    }
+  };
+
   const handleClose = () => {
     stopCamera();
     onClose();
@@ -217,7 +472,17 @@ const WebBarcodeScanner: React.FC<WebBarcodeScannerProps> = ({
           </TouchableOpacity>
         </View>
 
-        <View style={styles.previewArea}>
+        <View
+          style={styles.previewArea}
+          onLayout={(e) => {
+            previewLayoutRef.current = {
+              width: e.nativeEvent.layout.width || 1,
+              height: e.nativeEvent.layout.height || 1,
+            };
+          }}
+          onStartShouldSetResponder={() => status === "scanning"}
+          onResponderRelease={handleTapToFocus}
+        >
           {Platform.OS === "web" &&
             status !== "error" &&
             React.createElement("video", {
@@ -232,8 +497,20 @@ const WebBarcodeScanner: React.FC<WebBarcodeScannerProps> = ({
                 width: "100%",
                 height: "100%",
                 objectFit: "cover",
+                transform: hasHardwareZoom ? undefined : `scale(${zoom})`,
+                transition: "transform 0.2s ease",
               },
             })}
+
+          {focusPoint && (
+            <View
+              pointerEvents="none"
+              style={[
+                styles.focusRing,
+                { left: focusPoint.x - 27, top: focusPoint.y - 27 },
+              ]}
+            />
+          )}
 
           {status === "initializing" && (
             <View style={styles.centerOverlay}>
@@ -245,13 +522,73 @@ const WebBarcodeScanner: React.FC<WebBarcodeScannerProps> = ({
           {status === "scanning" && (
             <View style={styles.centerOverlay} pointerEvents="none">
               <View style={styles.scanFrame} />
-              <Text style={styles.hintPill}>{statusMessage}</Text>
+              <Text style={styles.hintPill}>
+                {statusMessage} • {zoom.toFixed(1)}x
+              </Text>
             </View>
           )}
 
           {(status === "unsupported" || status === "error") && (
             <View style={styles.noticeCard}>
               <Text style={styles.noticeText}>{statusMessage}</Text>
+            </View>
+          )}
+
+          {status === "scanning" && (
+            <View style={styles.controlsBar}>
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={handleZoomOut}
+                style={styles.controlPill}
+              >
+                <Text style={styles.controlPillText}>Zoom -</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={handleToggleAutoZoom}
+                style={[
+                  styles.controlPill,
+                  autoZoom && styles.controlPillAutoActive,
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.controlPillText,
+                    autoZoom && styles.controlPillTextDark,
+                  ]}
+                >
+                  Auto {autoZoom ? "ON" : "OFF"}
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={handleToggleTorch}
+                disabled={!torchSupported}
+                style={[
+                  styles.controlPill,
+                  torchOn && styles.controlPillTorchActive,
+                  !torchSupported && styles.controlPillDisabled,
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.controlPillText,
+                    torchOn && styles.controlPillTextDark,
+                  ]}
+                >
+                  {!torchSupported ? "No Torch" : torchOn ? "Torch ON" : "Torch"}
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={handleZoomIn}
+                style={styles.controlPill}
+              >
+                <Text style={styles.controlPillText}>Zoom +</Text>
+              </TouchableOpacity>
             </View>
           )}
         </View>
@@ -424,6 +761,58 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "700",
     fontFamily: "SF Pro Text",
+  },
+  focusRing: {
+    position: "absolute",
+    width: 54,
+    height: 54,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: "#FACC15",
+    backgroundColor: "rgba(250, 204, 21, 0.12)",
+    zIndex: 15,
+  },
+  controlsBar: {
+    position: "absolute",
+    bottom: 16,
+    left: 12,
+    right: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 6,
+    zIndex: 12,
+  },
+  controlPill: {
+    flex: 1,
+    paddingVertical: 9,
+    paddingHorizontal: 6,
+    borderRadius: 999,
+    backgroundColor: "rgba(15, 23, 42, 0.72)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.25)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  controlPillAutoActive: {
+    backgroundColor: "#60A5FA",
+    borderColor: "#93C5FD",
+  },
+  controlPillTorchActive: {
+    backgroundColor: "#FACC15",
+    borderColor: "#FDE047",
+  },
+  controlPillDisabled: {
+    opacity: 0.45,
+  },
+  controlPillText: {
+    color: "#FFFFFF",
+    fontSize: 11.5,
+    fontWeight: "700",
+    fontFamily: "SF Pro Text",
+  },
+  controlPillTextDark: {
+    color: "#0F172A",
   },
 });
 
