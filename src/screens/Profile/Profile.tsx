@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { IMAGE_BASE_URL } from "@envModule";
 import {
   NavigationProp,
   ParamListBase,
@@ -8,6 +9,7 @@ import {
 import React, { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  Image,
   Pressable,
   ScrollView,
   Text,
@@ -36,6 +38,7 @@ import {
 import { RootState } from "../../redux/store.ts";
 import ApiService from "../../services/ApiService.tsx";
 import { useCollapsibleHeader } from "../../Util/useCollapsibleHeader";
+import { resolveUserImageUrl } from "../../Util/resolveUserImageUrl";
 import { isJsonValid } from "../../Util/Utilities.tsx";
 import styles from "./index.ts";
 
@@ -59,9 +62,11 @@ const Profile = () => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const [user, setUser] = useState<any>(null);
+  const [avatarError, setAvatarError] = useState(false);
   const [languageModalVisible, setLanguageModalVisible] = useState(false);
   const navigation: NavigationProp<ParamListBase> = useNavigation();
   const session = useSelector((state: RootState) => state?.auth?.session);
+  const reduxUser: any = useSelector((state: RootState) => state?.user?.user);
   const { needUpdateVersion, versionUpdateType }: any = useSelector(
     (state: RootState) => state?.version,
   );
@@ -77,25 +82,38 @@ const Profile = () => {
     resetHeader,
   } = useCollapsibleHeader(60);
 
+  const fetchGetUserData = useCallback(async () => {
+    if (session && session?.user?.accessToken) {
+      const userId = session?.userDetails?.userId || "";
+      const config = {
+        accessToken: session?.user?.accessToken,
+      };
+      const fetchedUser: any = await getUserData(userId, config);
+      if (fetchedUser) {
+        setUser(fetchedUser);
+      }
+    }
+  }, [session?.user?.accessToken, session?.userDetails?.userId]);
+
   useFocusEffect(
     useCallback(() => {
       resetHeader();
-    }, [resetHeader]),
+      fetchGetUserData();
+    }, [resetHeader, fetchGetUserData]),
   );
 
   useEffect(() => {
-    const fetchGetUserData = async () => {
-      if (session && session?.user?.accessToken) {
-        const userId = session?.userDetails?.userId || "";
-        const config = {
-          accessToken: session?.user?.accessToken,
-        };
-        const fetchedUser: any = await getUserData(userId, config);
-        setUser(fetchedUser);
-      }
-    };
     fetchGetUserData();
-  }, [session?.user?.accessToken, session?.userDetails?.userId]);
+  }, [fetchGetUserData]);
+
+  const avatarUri = resolveUserImageUrl(
+    reduxUser?.userImage || user?.userImage || session?.userDetails?.userImage,
+    IMAGE_BASE_URL,
+  );
+
+  useEffect(() => {
+    setAvatarError(false);
+  }, [avatarUri]);
 
   const getUserInitials = (name: any) => {
     if (!name || typeof name !== "string") return "U";
@@ -190,9 +208,18 @@ const Profile = () => {
             <View style={styles.cardAccentBar} />
             <View style={styles.profileHeaderInner}>
               <View style={styles.initialsCircle}>
-                <Text style={styles.initialsText}>
-                  {getUserInitials(displayName)}
-                </Text>
+                {avatarUri && !avatarError ? (
+                  <Image
+                    source={{ uri: avatarUri }}
+                    style={styles.avatarImage}
+                    resizeMode="cover"
+                    onError={() => setAvatarError(true)}
+                  />
+                ) : (
+                  <Text style={styles.initialsText}>
+                    {getUserInitials(displayName)}
+                  </Text>
+                )}
                 <View style={styles.activeStatus} />
               </View>
 

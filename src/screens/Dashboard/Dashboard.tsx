@@ -1,6 +1,8 @@
+import { IMAGE_BASE_URL } from "@envModule";
+import { useFocusEffect } from "@react-navigation/native";
 import React, { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { useSelector } from "react-redux";
 import styles from ".";
@@ -8,6 +10,7 @@ import { usePullToRefresh } from "../../components/PullToRefresh/usePullToRefres
 import Search from "../../components/SearchBar/Search";
 import { RootState } from "../../redux/store";
 import ApiService from "../../services/ApiService";
+import { resolveUserImageUrl } from "../../Util/resolveUserImageUrl";
 import { isJsonValid } from "../../Util/Utilities";
 
 const ChevronRight = ({ color = "#223794" }: { color?: string }) => (
@@ -90,7 +93,9 @@ const StoreCardIcon = () => (
 const Dashboard = ({ navigation }: any) => {
   const { t } = useTranslation();
   const [user, setUser] = useState<any>(null);
+  const [avatarError, setAvatarError] = useState(false);
   const session = useSelector((state: RootState) => state?.auth?.session);
+  const reduxUser: any = useSelector((state: RootState) => state?.user?.user);
   const orderCount = useSelector((state: RootState) =>
     Array.isArray(state?.order?.orderList) ? state.order.orderList.length : 0,
   );
@@ -119,6 +124,21 @@ const Dashboard = ({ navigation }: any) => {
   useEffect(() => {
     fetchGetUserData();
   }, [fetchGetUserData]);
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchGetUserData();
+    }, [fetchGetUserData]),
+  );
+
+  const avatarUri = resolveUserImageUrl(
+    reduxUser?.userImage || user?.userImage || session?.userDetails?.userImage,
+    IMAGE_BASE_URL,
+  );
+
+  useEffect(() => {
+    setAvatarError(false);
+  }, [avatarUri]);
 
   const {
     refreshControl,
@@ -188,7 +208,16 @@ const Dashboard = ({ navigation }: any) => {
                     ) : null}
                   </View>
                   <View style={styles.heroAvatar}>
-                    <Text style={styles.heroAvatarText}>{avatarInitials}</Text>
+                    {avatarUri && !avatarError ? (
+                      <Image
+                        source={{ uri: avatarUri }}
+                        style={styles.heroAvatarImage}
+                        resizeMode="cover"
+                        onError={() => setAvatarError(true)}
+                      />
+                    ) : (
+                      <Text style={styles.heroAvatarText}>{avatarInitials}</Text>
+                    )}
                   </View>
                 </View>
 

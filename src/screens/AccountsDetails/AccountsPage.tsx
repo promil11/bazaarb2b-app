@@ -1,4 +1,5 @@
 import { IMAGE_BASE_URL } from "@envModule";
+import { resolveUserImageUrl } from "../../Util/resolveUserImageUrl";
 import { useFocusEffect } from "@react-navigation/native";
 import { Formik } from "formik";
 import React, { useCallback, useEffect, useState } from "react";
@@ -122,7 +123,22 @@ const AccountPage = ({ userData, navigation }: any) => {
     try {
       if (formValues.userImage) {
         const formdata = new FormData();
-        formdata.append("userImage", formValues.userImage);
+        const imgVal = formValues.userImage;
+        if (Platform.OS === "web") {
+          if (typeof File !== "undefined" && imgVal instanceof File) {
+            formdata.append("userImage", imgVal, imgVal.name);
+          } else if (typeof File !== "undefined" && imgVal?.file instanceof File) {
+            formdata.append("userImage", imgVal.file, imgVal.name || imgVal.file.name);
+          } else if (imgVal?.uri && typeof imgVal.uri === "string" && imgVal.uri.startsWith("blob:")) {
+            const blobRes = await fetch(imgVal.uri);
+            const blob = await blobRes.blob();
+            formdata.append("userImage", blob, imgVal.name || "profile.jpg");
+          } else if (typeof imgVal === "string") {
+            formdata.append("userImage", imgVal);
+          }
+        } else {
+          formdata.append("userImage", imgVal);
+        }
         formdata.append("name", formValues.name ? formValues.name : "");
         formdata.append(
           "last_name",
@@ -164,7 +180,7 @@ const AccountPage = ({ userData, navigation }: any) => {
                   ? user?.businessInfo?.business_registration_number
                   : "",
             });
-            setImageUrl(userData && userData?.userImage ? `${userData?.userImage}` : "");
+            setImageUrl(resolveUserImageUrl(user?.userImage, IMAGE_BASE_URL) || "");
           });
           navigation.navigate("Home");
           toast.show(`${t("popupmessage.ProfileUpdatedSuccessfully")}`, {
@@ -221,7 +237,7 @@ const AccountPage = ({ userData, navigation }: any) => {
                   ? user?.businessInfo?.business_registration_number
                   : "",
             });
-            setImageUrl(userData && userData?.userImage ? `${IMAGE_BASE_URL}/${userData?.userImage || "images/default-pro.jpg"}` : "");
+            setImageUrl(resolveUserImageUrl(user?.userImage, IMAGE_BASE_URL) || "");
           });
           navigation.navigate("Home");
           toast.show(`${t("popupmessage.ProfileUpdatedSuccessfully")}`, {
@@ -517,7 +533,14 @@ const AccountPage = ({ userData, navigation }: any) => {
                   {imageUrl ? (
                     <View style={styles.imageContainer}>
                       <FastImage
-                        source={{ uri: imageUrl.uri || `${IMAGE_BASE_URL}/${values.userImage || "images/default-pro.jpg"}`}}
+                        source={{
+                          uri:
+                            (typeof imageUrl === "string"
+                              ? resolveUserImageUrl(imageUrl, IMAGE_BASE_URL)
+                              : imageUrl?.uri) ||
+                            resolveUserImageUrl(values.userImage, IMAGE_BASE_URL) ||
+                            `${IMAGE_BASE_URL}/images/default-pro.jpg`,
+                        }}
                         style={styles.image}
                         resizeMode="contain"
                       />

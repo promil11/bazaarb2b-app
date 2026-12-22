@@ -30,11 +30,11 @@ import { AppDispatch, RootState } from "../../../redux/store.ts";
 import styles from "./index.ts";
 
 const BackArrowIcon = () => (
-  <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
+  <Svg width={17} height={17} viewBox="0 0 24 24" fill="none">
     <Path
       d="M19 12H5M12 19L5 12L12 5"
-      stroke="#FFFFFF"
-      strokeWidth={2.2}
+      stroke="#334155"
+      strokeWidth={2.1}
       strokeLinecap="round"
       strokeLinejoin="round"
     />
@@ -170,8 +170,8 @@ const Login = () => {
       }) => {
         return (
           <LinearGradient
-            colors={["#DCE6FF", "#EEF3FF", "#F8FAFC"]}
-            locations={[0, 0.4, 1]}
+            colors={["#EEF2FF", "#F5F7FF", "#F8FAFC"]}
+            locations={[0, 0.42, 1]}
             style={styles.screen}
           >
             <View style={styles.ambientOrbTop} pointerEvents="none" />
@@ -189,18 +189,19 @@ const Login = () => {
                 <View style={styles.innerFormContainer}>
                   <View style={styles.authCardShell}>
                     <LinearGradient
-                      colors={["#172578", "#223794", "#3B5BDB"]}
+                      colors={["#1E2F8A", "#223794", "#3B5BDB"]}
                       start={{ x: 0, y: 0 }}
-                      end={{ x: 1, y: 1 }}
-                      style={styles.heroBanner}
-                    >
-                      <View style={styles.heroOrbOne} pointerEvents="none" />
-                      <View style={styles.heroOrbTwo} pointerEvents="none" />
+                      end={{ x: 1, y: 0 }}
+                      style={styles.heroAccentBar}
+                    />
 
+                    <View style={styles.heroBanner}>
                       <View style={styles.heroTopActions}>
                         <TouchableOpacity
-                          activeOpacity={0.8}
+                          activeOpacity={0.75}
                           style={styles.backHomePill}
+                          accessibilityRole="button"
+                          accessibilityLabel="Back"
                           onPress={() => {
                             //@ts-ignore
                             !redirectToLogin && navigation.navigate("Home");
@@ -216,8 +217,8 @@ const Login = () => {
                       </View>
 
                       <TouchableOpacity
-                        activeOpacity={0.85}
-                        style={styles.logoPill}
+                        activeOpacity={0.82}
+                        style={styles.logoWrap}
                         onPress={() => {
                           //@ts-ignore
                           !redirectToLogin && navigation.navigate("Home");
@@ -239,7 +240,9 @@ const Login = () => {
                       <Text style={styles.modalTextSmall}>
                         {t("loginPage.PleaseEnterYourCredentials")}
                       </Text>
-                    </LinearGradient>
+                    </View>
+
+                    <View style={styles.heroDivider} />
 
                     <View style={styles.cardContainer}>
                       {/* Auth Switch Tabs */}

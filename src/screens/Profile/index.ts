@@ -61,6 +61,11 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     fontFamily: "SF Pro Text",
   },
+  avatarImage: {
+    width: "100%",
+    height: "100%",
+    borderRadius: isTablet ? 32 : 29,
+  },
   activeStatus: {
     position: "absolute",
     right: 0,

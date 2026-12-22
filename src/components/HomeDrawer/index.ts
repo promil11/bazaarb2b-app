@@ -72,6 +72,12 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255, 255, 255, 0.45)",
     justifyContent: "center",
     alignItems: "center",
+    overflow: "hidden",
+  },
+  avatarImage: {
+    width: "100%",
+    height: "100%",
+    borderRadius: 23,
   },
   avatarText: {
     color: "#FFFFFF",

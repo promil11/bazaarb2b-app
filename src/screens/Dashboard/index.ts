@@ -131,6 +131,11 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     fontFamily: "SF Pro Text",
   },
+  heroAvatarImage: {
+    width: "100%",
+    height: "100%",
+    borderRadius: isTablet ? 29 : 26,
+  },
   heroMessageBox: {
     marginTop: 14,
     paddingTop: 12,

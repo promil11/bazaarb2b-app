@@ -1,12 +1,15 @@
+import { IMAGE_BASE_URL } from "@envModule";
 import { NavigationProp, ParamListBase, useNavigation } from "@react-navigation/core";
 import { DrawerContentScrollView } from "@react-navigation/drawer";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Image, Pressable, Text, TouchableOpacity, View } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
 import Svg, { Path } from "react-native-svg";
-import { useSelector } from "react-redux";
-import { RootState } from "../../redux/store";
+import { useDispatch, useSelector } from "react-redux";
+import { getUsersDetails } from "../../redux/slices/userSlice/userSlice";
+import { AppDispatch, RootState } from "../../redux/store";
+import { resolveUserImageUrl } from "../../Util/resolveUserImageUrl";
 import AccountDrawerIcon from "../Icons/AccountDrawer/AccountDrawer.tsx";
 import AddressDrawerIcon from "../Icons/AddressDrawer/AddressDrawer.tsx";
 import CrossIcon from "../Icons/Cross/CrossIcon.tsx";
@@ -31,9 +34,12 @@ const ChevronRightIcon = ({ active = false }: { active?: boolean }) => (
 
 const HomeDrawer = (props: any) => {
   const { t } = useTranslation();
+  const dispatch: AppDispatch = useDispatch();
   const navigation: NavigationProp<ParamListBase> = useNavigation();
   const session = useSelector((state: RootState) => state?.auth?.session);
+  const reduxUser: any = useSelector((state: RootState) => state?.user?.user);
   const [languageModalVisible, setLanguageModalVisible] = useState(false);
+  const [avatarError, setAvatarError] = useState(false);
 
   // Get the active route from the navigation state
   const activeRoute = props.state?.routeNames[props.state?.index] ?? "";
@@ -43,6 +49,27 @@ const HomeDrawer = (props: any) => {
       session?.user?.status === "authenticated" &&
       session?.user?.accessToken,
   );
+
+  useEffect(() => {
+    const userId = session?.userDetails?.userId;
+    if (isAuthenticated && userId && !reduxUser?.userImage) {
+      dispatch(
+        getUsersDetails({
+          config: { accessToken: session?.user?.accessToken },
+          userId,
+        }),
+      );
+    }
+  }, [isAuthenticated, session?.user?.accessToken, session?.userDetails?.userId, reduxUser?.userImage, dispatch]);
+
+  const avatarUri = resolveUserImageUrl(
+    reduxUser?.userImage || session?.userDetails?.userImage,
+    IMAGE_BASE_URL,
+  );
+
+  useEffect(() => {
+    setAvatarError(false);
+  }, [avatarUri]);
   const canShowCustomerMenu =
     isAuthenticated &&
     session?.user?.role !== 1 &&
@@ -158,7 +185,16 @@ const HomeDrawer = (props: any) => {
             style={styles.userInfoCard}
           >
             <View style={styles.avatarCircle}>
-              <Text style={styles.avatarText}>{avatarInitial}</Text>
+              {avatarUri && !avatarError ? (
+                <Image
+                  source={{ uri: avatarUri }}
+                  style={styles.avatarImage}
+                  resizeMode="cover"
+                  onError={() => setAvatarError(true)}
+                />
+              ) : (
+                <Text style={styles.avatarText}>{avatarInitial}</Text>
+              )}
             </View>
             <View style={styles.userInfoTextContainer}>
               <Text style={styles.userNameText} numberOfLines={1}>
